@@ -10,12 +10,65 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-paper: #F4F3EE;
+      --bg-surface: #FAF9F5;
+      --bg-subtle: #EAE8E1;
+      --bg-hover: #E2DFD6;
+      --ink: #141413;
+      --ink-secondary: #575652;
+      --ink-muted: #6B6963;
+      --ink-faint: #8A8882;
+      --border-hair: #D6D4CC;
+      --border-soft: #E2DFD6;
+      --btn-hover: #2E2E2B;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg-paper: #141413;
+      --bg-surface: #1B1B19;
+      --bg-subtle: #262623;
+      --bg-hover: #30302C;
+      --ink: #EAE8E1;
+      --ink-secondary: #B5B2A8;
+      --ink-muted: #9C9990;
+      --ink-faint: #78756E;
+      --border-hair: #353531;
+      --border-soft: #2A2A27;
+      --btn-hover: #D6D4CC;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #F4F3EE;
-      color: #141413;
+      background-color: var(--bg-paper);
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
+    /* Map Tailwind arbitrary hex utilities to CSS variables so dark mode is seamless */
+    .bg-\[\#F4F3EE\] { background-color: var(--bg-paper) !important; }
+    .bg-\[\#FAF9F5\] { background-color: var(--bg-surface) !important; }
+    .bg-\[\#EAE8E1\] { background-color: var(--bg-subtle) !important; }
+    .bg-\[\#E2DFD6\] { background-color: var(--bg-hover) !important; }
+    .bg-\[\#141413\] { background-color: var(--ink) !important; }
+    .text-\[\#141413\] { color: var(--ink) !important; }
+    .text-\[\#F4F3EE\] { color: var(--bg-paper) !important; }
+    .text-\[\#575652\] { color: var(--ink-secondary) !important; }
+    .text-\[\#6B6963\] { color: var(--ink-muted) !important; }
+    .text-\[\#8A8882\] { color: var(--ink-faint) !important; }
+    .border-\[\#141413\] { border-color: var(--ink) !important; }
+    .border-\[\#D6D4CC\] { border-color: var(--border-hair) !important; }
+    .border-\[\#E2DFD6\] { border-color: var(--border-soft) !important; }
+    .border-\[\#8A8882\] { border-color: var(--ink-faint) !important; }
+    .border-\[\#575652\] { border-color: var(--ink-secondary) !important; }
+    .divide-\[\#D6D4CC\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-hair) !important; }
+    .hover\:bg-\[\#EAE8E1\]:hover { background-color: var(--bg-subtle) !important; }
+    .hover\:bg-\[\#E2DFD6\]:hover { background-color: var(--bg-hover) !important; }
+    .hover\:bg-\[\#141413\]:hover { background-color: var(--ink) !important; }
+    .hover\:bg-\[\#2E2E2B\]:hover { background-color: var(--btn-hover) !important; }
+    .hover\:text-\[\#F4F3EE\]:hover { color: var(--bg-paper) !important; }
+    .hover\:text-\[\#141413\]:hover { color: var(--ink) !important; }
+    .hover\:border-\[\#141413\]:hover { border-color: var(--ink) !important; }
+    .focus\:bg-white:focus { background-color: var(--bg-surface) !important; }
+    .placeholder\:text-\[\#8A8882\]::placeholder { color: var(--ink-faint) !important; }
     .font-mono-num {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       font-variant-numeric: tabular-nums;
@@ -25,14 +78,14 @@
       width: 5px;
     }
     .timeline-scroll::-webkit-scrollbar-track {
-      background: #F4F3EE;
+      background: var(--bg-paper);
     }
     .timeline-scroll::-webkit-scrollbar-thumb {
-      background: #C4C2B8;
+      background: var(--border-hair);
       border-radius: 0px;
     }
     .timeline-scroll::-webkit-scrollbar-thumb:hover {
-      background: #141413;
+      background: var(--ink);
     }
     input[type="time"]::-webkit-calendar-picker-indicator {
       cursor: pointer;
@@ -111,6 +164,10 @@
           </div>
         </div>
 
+        <button id="themeToggleBtn" type="button" title="Toggle dark mode" class="p-1.5 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors">
+          <i id="themeMoonIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <i id="themeSunIcon" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
+        </button>
         <button id="clearDayBtn" type="button" title="Clear day" class="p-1.5 text-[#6B6963] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
         </button>
@@ -395,6 +452,7 @@
       const STORAGE_KEY = 'daylog_office_entries_v1';
       const OFFICE_HOURS_KEY = 'daylog_office_hours_v1';
       const TIMER_KEY = 'daylog_active_timer_v1';
+      const THEME_KEY = 'daylog_theme_v1';
       const HOUR_HEIGHT = 72; // px per hour
       const START_HOUR = 0;
       const END_HOUR = 24;
@@ -1654,6 +1712,28 @@
         };
         reader.readAsText(file);
         restoreFileInput.value = '';
+      });
+
+      // Theme (E-ink Light / Dark)
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeMoonIcon = document.getElementById('themeMoonIcon');
+      const themeSunIcon = document.getElementById('themeSunIcon');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        themeMoonIcon.classList.toggle('hidden', isDark);
+        themeSunIcon.classList.toggle('hidden', !isDark);
+        themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      }
+
+      let currentTheme = loadJSON(THEME_KEY, 'light');
+      applyTheme(currentTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        saveJSON(THEME_KEY, currentTheme);
+        applyTheme(currentTheme);
       });
 
       // Initialize
