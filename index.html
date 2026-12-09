@@ -94,6 +94,57 @@
     input[type="time"]::-webkit-calendar-picker-indicator:hover {
       opacity: 1;
     }
+
+    /* Crisp E-ink Animations & Micro-interactions */
+    @keyframes inkFadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes inkBlockIn {
+      from { opacity: 0; transform: translateX(-4px) scale(0.99); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes inkModalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .anim-fade-slide {
+      animation: inkFadeSlide 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .entry-block {
+      animation: inkBlockIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .entry-block:active {
+      transform: scale(0.995);
+    }
+    .list-entry-row, .week-day-btn, .repeat-chip {
+      animation: inkFadeSlide 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #editModal:not(.hidden) > div,
+    #clearModal:not(.hidden) > div,
+    #shortcutsModal:not(.hidden) > div,
+    #exportDropdown:not(.hidden) {
+      animation: inkModalIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #doingNowBanner:not(.hidden) {
+      animation: inkFadeSlide 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    button {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 100ms ease;
+    }
+    button:active:not(.entry-block) {
+      transform: scale(0.97);
+    }
+    body, header, section, aside > div {
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#F4F3EE] text-[#141413] min-h-screen flex flex-col">
@@ -164,7 +215,10 @@
           </div>
         </div>
 
-        <button id="themeToggleBtn" type="button" title="Toggle dark mode" class="p-1.5 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors">
+        <button id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)" class="px-2 py-1 text-xs font-mono-num text-[#575652] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors hidden sm:inline-flex">
+          ?
+        </button>
+        <button id="themeToggleBtn" type="button" title="Toggle dark mode (D)" class="p-1.5 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors">
           <i id="themeMoonIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
           <i id="themeSunIcon" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
         </button>
@@ -282,13 +336,17 @@
 
       <!-- Active Doing Now Banner (visible when timer is running) -->
       <div id="doingNowBanner" class="hidden px-4 py-2 bg-[#141413] text-[#F4F3EE] flex items-center justify-between gap-3 shrink-0 border-b border-[#141413]">
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 rounded-full bg-[#F4F3EE] animate-pulse shrink-0"></span>
           <span class="text-[10px] font-mono-num uppercase tracking-wider opacity-75 shrink-0">Doing now</span>
           <span id="doingNowTitle" class="text-xs font-semibold truncate">Task</span>
           <span id="doingNowSince" class="text-[11px] font-mono-num opacity-75 hidden sm:inline">since 09:00</span>
+          <span id="breakNudgeBadge" class="hidden text-[10px] font-mono-num uppercase border border-[#F4F3EE] px-1.5 py-0.5 rounded-sm animate-pulse shrink-0">Break due</span>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="nudgeCycleBtn" type="button" title="Cycle focus break nudge" class="text-[10px] font-mono-num opacity-80 hover:opacity-100 border border-[#F4F3EE]/40 px-1.5 py-0.5 rounded-sm transition-opacity">
+            Nudge: 60m
+          </button>
           <span id="doingNowElapsed" class="text-xs font-mono-num font-semibold">00:00</span>
           <button id="doingNowStopBtn" type="button" class="text-[11px] font-semibold bg-[#F4F3EE] text-[#141413] hover:bg-[#EAE8E1] px-2.5 py-0.5 rounded-sm transition-colors">
             Stop & Log
@@ -320,12 +378,12 @@
       </div>
 
       <!-- Day View: Chronological Today's List -->
-      <div id="todayListContainer" class="hidden flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
+      <div id="todayListContainer" class="hidden anim-fade-slide flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
         <div id="todayListItems" class="space-y-2"></div>
       </div>
 
       <!-- Week View: 7-Day Summary -->
-      <div id="weekViewContainer" class="hidden flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
+      <div id="weekViewContainer" class="hidden anim-fade-slide flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
         <div id="weekDaysList" class="space-y-2.5"></div>
       </div>
     </section>
@@ -338,8 +396,20 @@
           <span id="totalLoggedHeading" class="text-[11px] font-semibold uppercase tracking-wider text-[#6B6963]">Total Logged</span>
           <span id="categoryRatioLabel" class="text-[11px] font-mono-num text-[#6B6963]">Today</span>
         </div>
-        <div class="mt-1 flex items-baseline gap-2">
+        <div class="mt-1 flex items-baseline justify-between gap-2">
           <span id="totalTimeDisplay" class="text-3xl font-semibold tracking-tight text-[#141413] font-mono-num">0h 00m</span>
+          <div id="goalContainer" class="flex items-center gap-1 text-[11px] font-mono-num text-[#575652]">
+            <button id="goalDisplayBtn" type="button" title="Click to set daily hour target" class="hover:text-[#141413] underline decoration-dotted underline-offset-4 transition-colors">
+              Goal: 8h
+            </button>
+            <input id="goalHoursInput" type="number" step="0.5" min="0.5" max="24" class="hidden w-14 bg-[#F4F3EE] border border-[#141413] rounded-sm px-1.5 py-0.5 text-[11px] font-mono-num text-[#141413] focus:outline-none" />
+          </div>
+        </div>
+        <div id="goalProgressWrap" class="mt-2 flex items-center justify-between gap-2 text-[10px] font-mono-num text-[#6B6963]">
+          <div class="flex-1 h-1 bg-[#E2DFD6] overflow-hidden">
+            <div id="goalProgressBar" class="h-full bg-[#141413] transition-all" style="width: 0%"></div>
+          </div>
+          <span id="goalProgressText">0%</span>
         </div>
 
         <!-- Stacked Category Bar -->
@@ -370,14 +440,20 @@
 
       <!-- Time Spent Per Task / Quick Glance -->
       <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex-1 flex flex-col min-h-[260px] max-h-[calc(100vh-380px)]">
-        <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#D6D4CC]">
+        <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#D6D4CC] gap-2">
           <div class="flex items-center gap-2">
             <h2 id="taskBreakdownHeading" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Time by Task</h2>
             <span id="filteredTaskTotal" class="hidden text-[10px] font-mono-num font-semibold border border-[#141413] bg-[#EAE8E1] text-[#141413] px-1.5 py-0.5 rounded-sm">0m</span>
           </div>
-          <button id="groupSortBtn" type="button" title="Toggle sort order" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] transition-colors">
-            Sort: Time ↓
-          </button>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
+              <button id="groupModeTasksBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium bg-[#141413] text-[#F4F3EE]">Tasks</button>
+              <button id="groupModeTagsBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium text-[#575652] hover:text-[#141413]">#Tags</button>
+            </div>
+            <button id="groupSortBtn" type="button" title="Toggle sort order" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] transition-colors">
+              Sort: Time ↓
+            </button>
+          </div>
         </div>
         <!-- Group View Filters -->
         <div class="mb-2.5 space-y-1.5">
@@ -400,6 +476,7 @@
               <i data-lucide="x" class="w-3 h-3"></i>
             </button>
           </div>
+          <div id="tagFilterRow" class="hidden flex items-center gap-1 flex-wrap pt-0.5"></div>
         </div>
         <div id="taskSummaryList" class="flex-1 overflow-y-auto timeline-scroll space-y-2 pr-1">
           <!-- Populated by JS -->
@@ -471,6 +548,27 @@
     </div>
   </div>
 
+  <!-- Shortcuts Modal -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Keyboard Shortcuts</h3>
+        <button id="closeShortcutsBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between"><span class="text-[#575652]">Focus task input</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">/</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Toggle Timeline / List</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">T</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Toggle Day / Week</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">W</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Jump to now</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">N</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Toggle dark mode</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">D</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Close modal / blur</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">Esc</kbd></div>
+      </div>
+      <p class="text-[11px] text-[#6B6963] mt-3 pt-2 border-t border-[#D6D4CC]">Tip: Drag a block on the timeline to move it, or drag its bottom edge to resize. Add <span class="font-mono-num">#project</span> in any task name to group by tag.</p>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#141413] text-[#F4F3EE] text-xs font-mono-num px-3.5 py-2 rounded-sm border border-[#141413]"></div>
 
@@ -480,6 +578,8 @@
       const OFFICE_HOURS_KEY = 'daylog_office_hours_v1';
       const TIMER_KEY = 'daylog_active_timer_v1';
       const THEME_KEY = 'daylog_theme_v1';
+      const GOAL_KEY = 'daylog_goal_hours_v1';
+      const NUDGE_KEY = 'daylog_nudge_mins_v1';
       const HOUR_HEIGHT = 72; // px per hour
       const START_HOUR = 0;
       const END_HOUR = 24;
@@ -534,6 +634,11 @@
       let groupFilterCategory = 'all';
       let groupFilterQuery = '';
       let groupSortBy = 'time'; // 'time' | 'name'
+      let groupMode = 'tasks'; // 'tasks' | 'tags'
+      let groupFilterTag = 'all';
+      let dailyGoalHours = Number(loadJSON(GOAL_KEY, 8)) || 8;
+      let nudgeMinutes = loadJSON(NUDGE_KEY, 60); // 60 | 90 | 0 (off)
+      let dragState = null;
       let lastSidebarEntries = [];
       let lastSidebarLabel = 'Today';
       let editingCategory = 'focus';
@@ -562,6 +667,17 @@
       const groupSortBtn = document.getElementById('groupSortBtn');
       const groupSearchInput = document.getElementById('groupSearchInput');
       const clearGroupSearchBtn = document.getElementById('clearGroupSearchBtn');
+      const groupModeTasksBtn = document.getElementById('groupModeTasksBtn');
+      const groupModeTagsBtn = document.getElementById('groupModeTagsBtn');
+      const tagFilterRow = document.getElementById('tagFilterRow');
+      const goalDisplayBtn = document.getElementById('goalDisplayBtn');
+      const goalHoursInput = document.getElementById('goalHoursInput');
+      const goalProgressWrap = document.getElementById('goalProgressWrap');
+      const goalProgressBar = document.getElementById('goalProgressBar');
+      const goalProgressText = document.getElementById('goalProgressText');
+      const breakNudgeBadge = document.getElementById('breakNudgeBadge');
+      const nudgeCycleBtn = document.getElementById('nudgeCycleBtn');
+      const shortcutsModal = document.getElementById('shortcutsModal');
       const currentDateLabel = document.getElementById('currentDateLabel');
       const categoryRatioLabel = document.getElementById('categoryRatioLabel');
       const toastEl = document.getElementById('toast');
@@ -707,6 +823,11 @@
         if (hour < 12) return `${hour} AM`;
         if (hour === 12) return '12 PM';
         return `${hour - 12} PM`;
+      }
+
+      function extractTags(title) {
+        const matches = String(title).match(/#[a-zA-Z0-9_-]+/g);
+        return matches ? Array.from(new Set(matches.map(t => t.toLowerCase()))) : [];
       }
 
       function escapeHtml(str) {
@@ -990,10 +1111,14 @@
         doingNowBanner.classList.remove('hidden');
         timerToggleBtn.className = 'border border-[#141413] bg-[#141413] text-[#F4F3EE] text-xs font-semibold px-3 py-2 rounded-sm transition-colors flex items-center gap-1.5 shrink-0 font-mono-num';
 
+        nudgeCycleBtn.textContent = nudgeMinutes > 0 ? `Nudge: ${nudgeMinutes}m` : 'Nudge: Off';
         const tick = () => {
-          const str = formatElapsed(Date.now() - activeTimer.startedAt);
+          const elapsedMs = Date.now() - activeTimer.startedAt;
+          const str = formatElapsed(elapsedMs);
           doingNowElapsed.textContent = str;
           timerToggleLabel.textContent = `Stop ${str}`;
+          const elapsedMins = elapsedMs / 60000;
+          breakNudgeBadge.classList.toggle('hidden', !(nudgeMinutes > 0 && elapsedMins >= nudgeMinutes));
         };
         tick();
         timerInterval = setInterval(tick, 1000);
@@ -1082,6 +1207,17 @@
         totalTimeDisplay.textContent = formatDurationClock(totalMins);
         categoryRatioLabel.textContent = labelText;
 
+        const targetMins = (viewMode === 'week' ? dailyGoalHours * 5 : dailyGoalHours) * 60;
+        goalDisplayBtn.textContent = viewMode === 'week' ? `Goal: ${dailyGoalHours * 5}h` : `Goal: ${dailyGoalHours}h`;
+        const goalPct = targetMins > 0 ? Math.min(100, Math.round((totalMins / targetMins) * 100)) : 0;
+        goalProgressBar.style.width = `${goalPct}%`;
+        if (totalMins >= targetMins && targetMins > 0) {
+          goalProgressText.textContent = `${goalPct}% · Goal met ✓`;
+        } else {
+          const rem = Math.max(0, targetMins - totalMins);
+          goalProgressText.textContent = `${goalPct}% · ${formatDuration(rem)} left`;
+        }
+
         if (totalMins === 0) {
           categoryBar.innerHTML = `<div class="w-full h-full bg-[#EAE8E1]"></div>`;
         } else {
@@ -1105,10 +1241,44 @@
           `;
         }).join('');
 
-        let groupedTasks = Array.from(taskMap.values());
+        // Build tag filter pills from current entries
+        const allTagsMap = new Map();
+        for (const item of entries) {
+          const dur = Math.max(0, timeToMinutes(item.end) - timeToMinutes(item.start));
+          for (const tg of extractTags(item.title)) {
+            if (!allTagsMap.has(tg)) allTagsMap.set(tg, { title: tg, mins: 0, count: 0, category: item.category || 'focus' });
+            const r = allTagsMap.get(tg);
+            r.mins += dur;
+            r.count += 1;
+          }
+        }
+        const availableTags = Array.from(allTagsMap.keys()).sort();
+        if (groupFilterTag !== 'all' && !allTagsMap.has(groupFilterTag)) {
+          groupFilterTag = 'all';
+        }
 
-        if (groupFilterCategory !== 'all') {
-          groupedTasks = groupedTasks.filter(t => t.category === groupFilterCategory);
+        if (availableTags.length > 0 && groupMode === 'tasks') {
+          tagFilterRow.classList.remove('hidden');
+          tagFilterRow.innerHTML = ['all', ...availableTags].map(tg => {
+            const active = groupFilterTag === tg;
+            const cls = active
+              ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]'
+              : 'border-[#D6D4CC] text-[#575652] hover:border-[#141413]';
+            return `<button type="button" data-tag-filter="${escapeHtml(tg)}" class="tag-filter-btn px-1.5 py-0.5 text-[10px] font-mono-num rounded-sm border ${cls} transition-colors">${tg === 'all' ? '#all' : escapeHtml(tg)}</button>`;
+          }).join('');
+        } else {
+          tagFilterRow.classList.add('hidden');
+        }
+
+        let groupedTasks = groupMode === 'tags' ? Array.from(allTagsMap.values()) : Array.from(taskMap.values());
+
+        if (groupMode === 'tasks') {
+          if (groupFilterCategory !== 'all') {
+            groupedTasks = groupedTasks.filter(t => t.category === groupFilterCategory);
+          }
+          if (groupFilterTag !== 'all') {
+            groupedTasks = groupedTasks.filter(t => extractTags(t.title).includes(groupFilterTag));
+          }
         }
         if (groupFilterQuery) {
           const q = groupFilterQuery.toLowerCase();
@@ -1121,7 +1291,7 @@
           groupedTasks.sort((a, b) => b.mins - a.mins);
         }
 
-        const isFiltered = groupFilterCategory !== 'all' || groupFilterQuery.length > 0;
+        const isFiltered = (groupMode === 'tasks' && (groupFilterCategory !== 'all' || groupFilterTag !== 'all')) || groupFilterQuery.length > 0;
         if (isFiltered && groupedTasks.length > 0) {
           const filteredMins = groupedTasks.reduce((acc, t) => acc + t.mins, 0);
           filteredTaskTotal.textContent = formatDuration(filteredMins);
@@ -1151,7 +1321,7 @@
                   <span class="text-xs font-semibold font-mono-num text-[#141413] shrink-0">${formatDuration(task.mins)}</span>
                 </div>
                 <div class="mt-1.5 h-1 w-full bg-[#E2DFD6] overflow-hidden">
-                  <div class="${cat.bar} h-full" style="width: ${pct}%"></div>
+                  <div class="${cat.bar} h-full transition-all duration-300 ease-out" style="width: ${pct}%"></div>
                 </div>
               </div>
             `;
@@ -1322,6 +1492,7 @@
                     </div>
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
                   </div>
+                  <div class="resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize"></div>
                 </button>
               `;
             }).join('');
@@ -1334,13 +1505,75 @@
         renderSidebarSummary(entries, selectedDate === toDateKey(new Date()) ? 'Today' : formatDateDisplay(selectedDate));
       }
 
+      // Drag-to-move, drag-bottom-to-resize, and click-to-edit / click-gap
+      blocksLayer.addEventListener('pointerdown', e => {
+        const block = e.target.closest('.entry-block');
+        if (!block) return;
+        const id = block.dataset.entryId;
+        const item = getEntries().find(x => x.id === id);
+        if (!item) return;
+
+        const isResize = Boolean(e.target.closest('.resize-handle'));
+        e.preventDefault();
+        dragState = {
+          id,
+          block,
+          mode: isResize ? 'resize' : 'move',
+          startY: e.clientY,
+          moved: false,
+          origStart: timeToMinutes(item.start),
+          origEnd: timeToMinutes(item.end),
+          newStart: timeToMinutes(item.start),
+          newEnd: timeToMinutes(item.end)
+        };
+      });
+
+      document.addEventListener('pointermove', e => {
+        if (!dragState) return;
+        const dy = e.clientY - dragState.startY;
+        if (Math.abs(dy) > 4) dragState.moved = true;
+        if (!dragState.moved) return;
+
+        const deltaMins = Math.round(((dy / HOUR_HEIGHT) * 60) / 5) * 5;
+        if (dragState.mode === 'move') {
+          const dur = dragState.origEnd - dragState.origStart;
+          const clampedStart = Math.max(0, Math.min(24 * 60 - dur, dragState.origStart + deltaMins));
+          dragState.newStart = clampedStart;
+          dragState.newEnd = clampedStart + dur;
+          dragState.block.style.top = `${(clampedStart / 60) * HOUR_HEIGHT}px`;
+        } else {
+          const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
+          dragState.newEnd = clampedEnd;
+          const dur = clampedEnd - dragState.origStart;
+          dragState.block.style.height = `${Math.max(26, (dur / 60) * HOUR_HEIGHT - 2)}px`;
+        }
+      });
+
+      document.addEventListener('pointerup', () => {
+        if (!dragState) return;
+        const st = dragState;
+        dragState = null;
+        if (!st.moved) {
+          openEditModal(st.id);
+          return;
+        }
+        const entries = getEntries().map(item =>
+          item.id === st.id
+            ? { ...item, start: minutesToTime(st.newStart), end: minutesToTime(st.newEnd) }
+            : item
+        );
+        setEntries(entries);
+        syncSmartDefaultTimes();
+        renderAll();
+        showToast(st.mode === 'move'
+          ? `Moved to ${minutesToTime(st.newStart)} – ${minutesToTime(st.newEnd)}`
+          : `Resized to ${formatDuration(st.newEnd - st.newStart)}`);
+      });
+
       // Click empty gap on timeline to pre-fill start/end
       blocksLayer.addEventListener('click', e => {
         const block = e.target.closest('.entry-block');
-        if (block) {
-          openEditModal(block.dataset.entryId);
-          return;
-        }
+        if (block) return;
         const rect = blocksLayer.getBoundingClientRect();
         const y = e.clientY - rect.top;
         const clickedMins = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
@@ -1473,6 +1706,104 @@
         groupSortBy = groupSortBy === 'time' ? 'name' : 'time';
         groupSortBtn.textContent = groupSortBy === 'time' ? 'Sort: Time ↓' : 'Sort: A–Z';
         renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
+      });
+
+      groupModeTasksBtn.addEventListener('click', () => {
+        groupMode = 'tasks';
+        groupModeTasksBtn.className = 'px-1.5 py-0.5 text-[10px] font-medium bg-[#141413] text-[#F4F3EE]';
+        groupModeTagsBtn.className = 'px-1.5 py-0.5 text-[10px] font-medium text-[#575652] hover:text-[#141413]';
+        renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
+      });
+
+      groupModeTagsBtn.addEventListener('click', () => {
+        groupMode = 'tags';
+        groupModeTagsBtn.className = 'px-1.5 py-0.5 text-[10px] font-medium bg-[#141413] text-[#F4F3EE]';
+        groupModeTasksBtn.className = 'px-1.5 py-0.5 text-[10px] font-medium text-[#575652] hover:text-[#141413]';
+        renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
+      });
+
+      tagFilterRow.addEventListener('click', e => {
+        const btn = e.target.closest('.tag-filter-btn');
+        if (!btn) return;
+        groupFilterTag = btn.dataset.tagFilter;
+        renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
+      });
+
+      goalDisplayBtn.addEventListener('click', () => {
+        goalDisplayBtn.classList.add('hidden');
+        goalHoursInput.value = String(dailyGoalHours);
+        goalHoursInput.classList.remove('hidden');
+        goalHoursInput.focus();
+        goalHoursInput.select();
+      });
+
+      function commitGoalInput() {
+        const val = parseFloat(goalHoursInput.value);
+        if (!isNaN(val) && val >= 0.5 && val <= 24) {
+          dailyGoalHours = Math.round(val * 2) / 2;
+          saveJSON(GOAL_KEY, dailyGoalHours);
+        }
+        goalHoursInput.classList.add('hidden');
+        goalDisplayBtn.classList.remove('hidden');
+        renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
+      }
+
+      goalHoursInput.addEventListener('blur', commitGoalInput);
+      goalHoursInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitGoalInput();
+        } else if (e.key === 'Escape') {
+          goalHoursInput.classList.add('hidden');
+          goalDisplayBtn.classList.remove('hidden');
+        }
+      });
+
+      nudgeCycleBtn.addEventListener('click', () => {
+        nudgeMinutes = nudgeMinutes === 60 ? 90 : (nudgeMinutes === 90 ? 0 : 60);
+        saveJSON(NUDGE_KEY, nudgeMinutes);
+        renderTimerState();
+        showToast(nudgeMinutes > 0 ? `Break nudge set to ${nudgeMinutes}m` : 'Break nudge off');
+      });
+
+      document.getElementById('shortcutsBtn').addEventListener('click', () => {
+        shortcutsModal.classList.toggle('hidden');
+      });
+      document.getElementById('closeShortcutsBtn').addEventListener('click', () => {
+        shortcutsModal.classList.add('hidden');
+      });
+      shortcutsModal.addEventListener('click', e => {
+        if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden');
+      });
+
+      document.addEventListener('keydown', e => {
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea';
+
+        if (e.key === 'Escape') {
+          closeEditModal();
+          clearModal.classList.add('hidden');
+          shortcutsModal.classList.add('hidden');
+          exportDropdown.classList.add('hidden');
+          if (isTyping) document.activeElement.blur();
+          return;
+        }
+        if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === '/') {
+          e.preventDefault();
+          taskInput.focus();
+        } else if (e.key.toLowerCase() === 'd') {
+          themeToggleBtn.click();
+        } else if (e.key.toLowerCase() === 't') {
+          if (viewMode === 'day') setDaySubView(daySubView === 'timeline' ? 'list' : 'timeline');
+        } else if (e.key.toLowerCase() === 'w') {
+          setViewMode(viewMode === 'day' ? 'week' : 'day');
+        } else if (e.key.toLowerCase() === 'n') {
+          scrollToNowBtn.click();
+        } else if (e.key === '?') {
+          shortcutsModal.classList.toggle('hidden');
+        }
       });
 
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1649,11 +1980,11 @@
         const sample = [
           { id: 's1', title: 'Inbox triage & daily planning', start: '09:00', end: '09:30', category: 'admin' },
           { id: 's2', title: 'Morning standup', start: '09:30', end: '09:50', category: 'meeting' },
-          { id: 's3', title: 'Backend API refactor', start: '10:00', end: '11:45', category: 'focus' },
-          { id: 's4', title: 'Design review sync', start: '11:45', end: '12:30', category: 'meeting' },
+          { id: 's3', title: 'Backend API refactor #billing', start: '10:00', end: '11:45', category: 'focus' },
+          { id: 's4', title: 'Design review sync #portal', start: '11:45', end: '12:30', category: 'meeting' },
           { id: 's5', title: 'Lunch break', start: '12:30', end: '13:15', category: 'break' },
-          { id: 's6', title: 'Backend API refactor', start: '13:15', end: '15:00', category: 'focus' },
-          { id: 's7', title: 'PR reviews & documentation', start: '15:15', end: '16:30', category: 'focus' }
+          { id: 's6', title: 'Backend API refactor #billing', start: '13:15', end: '15:00', category: 'focus' },
+          { id: 's7', title: 'PR reviews & documentation #portal', start: '15:15', end: '16:30', category: 'focus' }
         ];
         setEntries(sample);
         officeHoursData[selectedDate] = { entry: '09:00', exit: '17:00' };
