@@ -22,6 +22,15 @@
       --border-hair: #D6D4CC;
       --border-soft: #E2DFD6;
       --btn-hover: #2E2E2B;
+      /* Color E-ink Category Palette */
+      --cat-focus: #2B4C7E;
+      --cat-focus-bg: #E8EEF5;
+      --cat-meeting: #9A5B13;
+      --cat-meeting-bg: #F5EDE0;
+      --cat-admin: #2A6B4F;
+      --cat-admin-bg: #E6F0EB;
+      --cat-break: #7D4E57;
+      --cat-break-bg: #F2EAEB;
     }
     html.dark {
       color-scheme: dark;
@@ -36,6 +45,15 @@
       --border-hair: #353531;
       --border-soft: #2A2A27;
       --btn-hover: #D6D4CC;
+      /* Color E-ink Category Palette (Dark) */
+      --cat-focus: #6E95D1;
+      --cat-focus-bg: #1D2532;
+      --cat-meeting: #D99B4E;
+      --cat-meeting-bg: #2D2419;
+      --cat-admin: #66B38F;
+      --cat-admin-bg: #1B2A23;
+      --cat-break: #C48B96;
+      --cat-break-bg: #2A2022;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -263,20 +281,20 @@
 
             <!-- Category Selector -->
             <div class="flex items-center gap-0.5 border border-[#D6D4CC] rounded-sm p-0.5 bg-[#F4F3EE]" role="group" aria-label="Task category">
-              <button type="button" data-cat="focus" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors bg-[#141413] text-[#F4F3EE]">
-                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+              <button type="button" data-cat="focus" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors bg-[var(--cat-focus)] text-[#FAF9F5]">
+                <span class="w-2 h-2 rounded-full bg-current"></span>
                 <span>Work</span>
               </button>
               <button type="button" data-cat="meeting" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#4A4945]"></span>
+                <span class="w-2 h-2 rounded-full bg-[var(--cat-meeting)]"></span>
                 <span>Meeting</span>
               </button>
               <button type="button" data-cat="admin" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#73716B]"></span>
+                <span class="w-2 h-2 rounded-full bg-[var(--cat-admin)]"></span>
                 <span>Admin</span>
               </button>
               <button type="button" data-cat="break" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-1.5 h-1.5 rounded-full border border-[#575652]"></span>
+                <span class="w-2 h-2 rounded-full bg-[var(--cat-break)]"></span>
                 <span>Break</span>
               </button>
             </div>
@@ -459,10 +477,10 @@
         <div class="mb-2.5 space-y-1.5">
           <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category">
             <button type="button" data-group-cat="all" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] transition-colors">All</button>
-            <button type="button" data-group-cat="focus" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">Work</button>
-            <button type="button" data-group-cat="meeting" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">Meeting</button>
-            <button type="button" data-group-cat="admin" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">Admin</button>
-            <button type="button" data-group-cat="break" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">Break</button>
+            <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-focus)]"></span>Work</button>
+            <button type="button" data-group-cat="meeting" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-meeting)]"></span>Meeting</button>
+            <button type="button" data-group-cat="admin" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-admin)]"></span>Admin</button>
+            <button type="button" data-group-cat="break" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-break)]"></span>Break</button>
           </div>
           <div class="relative">
             <input
@@ -587,39 +605,39 @@
       const CATEGORIES = {
         focus: {
           label: 'Work',
-          dot: 'bg-[#141413]',
-          bar: 'bg-[#141413]',
-          block: 'bg-[#EAE8E1] border-[#141413] hover:bg-[#E2DFD6] text-[#141413]',
-          accent: 'bg-[#141413]',
-          badge: 'bg-[#141413] text-[#F4F3EE]',
-          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+          dot: 'bg-[var(--cat-focus)]',
+          bar: 'bg-[var(--cat-focus)]',
+          block: 'bg-[var(--cat-focus-bg)] border-[var(--cat-focus)] text-[#141413]',
+          accent: 'bg-[var(--cat-focus)]',
+          badge: 'bg-[var(--cat-focus)] text-[#FAF9F5]',
+          pillActive: 'bg-[var(--cat-focus)] text-[#FAF9F5] border-[var(--cat-focus)]'
         },
         meeting: {
           label: 'Meeting',
-          dot: 'bg-[#4A4945]',
-          bar: 'bg-[#575652]',
-          block: 'bg-[#F4F3EE] border-[#141413] hover:bg-[#EAE8E1] text-[#141413]',
-          accent: 'bg-[#575652]',
-          badge: 'border border-[#141413] text-[#141413] bg-[#FAF9F5]',
-          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+          dot: 'bg-[var(--cat-meeting)]',
+          bar: 'bg-[var(--cat-meeting)]',
+          block: 'bg-[var(--cat-meeting-bg)] border-[var(--cat-meeting)] text-[#141413]',
+          accent: 'bg-[var(--cat-meeting)]',
+          badge: 'bg-[var(--cat-meeting)] text-[#FAF9F5]',
+          pillActive: 'bg-[var(--cat-meeting)] text-[#FAF9F5] border-[var(--cat-meeting)]'
         },
         admin: {
           label: 'Admin',
-          dot: 'bg-[#73716B]',
-          bar: 'bg-[#8A8882]',
-          block: 'bg-[#FAF9F5] border-[#575652] hover:border-[#141413] text-[#141413]',
-          accent: 'bg-[#8A8882]',
-          badge: 'border border-[#8A8882] text-[#575652] bg-[#F4F3EE]',
-          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+          dot: 'bg-[var(--cat-admin)]',
+          bar: 'bg-[var(--cat-admin)]',
+          block: 'bg-[var(--cat-admin-bg)] border-[var(--cat-admin)] text-[#141413]',
+          accent: 'bg-[var(--cat-admin)]',
+          badge: 'bg-[var(--cat-admin)] text-[#FAF9F5]',
+          pillActive: 'bg-[var(--cat-admin)] text-[#FAF9F5] border-[var(--cat-admin)]'
         },
         break: {
           label: 'Break',
-          dot: 'border border-[#575652] bg-transparent',
-          bar: 'bg-[#C4C2B8]',
-          block: 'bg-[#F4F3EE] border-dashed border-[#8A8882] hover:border-[#141413] text-[#575652]',
-          accent: 'bg-[#C4C2B8]',
-          badge: 'text-[#6B6963] border border-[#D6D4CC]',
-          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+          dot: 'bg-[var(--cat-break)]',
+          bar: 'bg-[var(--cat-break)]',
+          block: 'bg-[var(--cat-break-bg)] border-dashed border-[var(--cat-break)] text-[#141413]',
+          accent: 'bg-[var(--cat-break)]',
+          badge: 'bg-[var(--cat-break)] text-[#FAF9F5]',
+          pillActive: 'bg-[var(--cat-break)] text-[#FAF9F5] border-[var(--cat-break)]'
         }
       };
 
@@ -1666,10 +1684,13 @@
         selectedCategory = cat;
         document.querySelectorAll('.cat-btn').forEach(b => {
           const k = b.dataset.cat;
+          const dot = b.querySelector('span');
           if (k === selectedCategory) {
             b.className = `cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors ${CATEGORIES[k].pillActive}`;
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-current';
           } else {
             b.className = 'cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]';
+            if (dot) dot.className = `w-2 h-2 rounded-full ${CATEGORIES[k].dot}`;
           }
         });
       }
@@ -1679,10 +1700,15 @@
         btn.addEventListener('click', () => {
           groupFilterCategory = btn.dataset.groupCat;
           document.querySelectorAll('.group-cat-btn').forEach(b => {
-            if (b.dataset.groupCat === groupFilterCategory) {
-              b.className = 'group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] transition-colors';
+            const catKey = b.dataset.groupCat;
+            const isSel = catKey === groupFilterCategory;
+            if (isSel) {
+              const activeCls = catKey === 'all'
+                ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]'
+                : CATEGORIES[catKey].pillActive;
+              b.className = `group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border ${activeCls} transition-colors`;
             } else {
-              b.className = 'group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors';
+              b.className = 'group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors';
             }
           });
           renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
