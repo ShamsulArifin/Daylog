@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayLog — Office Time & Timeline Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F4F3EE;
+      color: #141413;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle E-ink scrollbar */
+    .timeline-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: #F4F3EE;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: #C4C2B8;
+      border-radius: 0px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb:hover {
+      background: #141413;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.6;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F3EE] text-[#141413] min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#F4F3EE] border-b border-[#141413] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] flex items-center justify-center">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h1 class="text-sm font-semibold tracking-tight text-[#141413] leading-none">DayLog</h1>
+          <span class="text-[11px] text-[#6B6963] hidden sm:inline">Timeline</span>
+        </div>
+      </div>
+
+      <!-- Day / Week Switcher + Date Navigation -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center border border-[#141413] rounded-sm bg-[#FAF9F5] divide-x divide-[#D6D4CC]">
+          <button id="modeDayBtn" type="button" class="px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors">Day</button>
+          <button id="modeWeekBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors">Week</button>
+        </div>
+
+        <div class="flex items-center border border-[#141413] rounded-sm bg-[#FAF9F5]">
+          <button id="prevDayBtn" type="button" title="Previous" class="px-2 py-1 border-r border-[#D6D4CC] hover:bg-[#141413] hover:text-[#F4F3EE] text-[#141413] transition-colors">
+            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="todayBtn" type="button" class="px-3 py-1 text-xs font-medium text-[#141413] hover:bg-[#EAE8E1] transition-colors flex items-center gap-1.5 font-mono-num">
+            <span id="currentDateLabel">Today</span>
+          </button>
+          <button id="nextDayBtn" type="button" title="Next" class="px-2 py-1 border-l border-[#D6D4CC] hover:bg-[#141413] hover:text-[#F4F3EE] text-[#141413] transition-colors">
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-1.5 relative">
+        <button id="sampleDayBtn" type="button" class="text-xs font-medium text-[#575652] hover:text-[#141413] hover:underline underline-offset-4 px-2 py-1 transition-colors">
+          Load sample
+        </button>
+        <button id="copySummaryBtn" type="button" class="text-xs font-medium text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] px-2.5 py-1 rounded-sm transition-colors flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3 h-3"></i>
+          <span>Copy summary</span>
+        </button>
+
+        <!-- Export / Backup Menu -->
+        <div class="relative">
+          <button id="exportMenuBtn" type="button" class="text-xs font-medium text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] px-2 py-1 rounded-sm transition-colors flex items-center gap-1">
+            <i data-lucide="download" class="w-3 h-3"></i>
+            <span class="hidden sm:inline">Export</span>
+          </button>
+          <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-44 bg-[#FAF9F5] border border-[#141413] rounded-sm z-40 py-1">
+            <button id="exportCsvBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="backupJsonBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Backup JSON</span>
+            </button>
+            <button id="restoreJsonBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2 border-t border-[#D6D4CC]">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Restore JSON</span>
+            </button>
+            <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <button id="clearDayBtn" type="button" title="Clear day" class="p-1.5 text-[#6B6963] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Add Entry Bar -->
+    <div class="border-t border-[#D6D4CC] bg-[#FAF9F5]">
+      <form id="quickAddForm" class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+          <!-- Task Name -->
+          <div class="flex-1 min-w-0 relative">
+            <input
+              id="taskInput"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="What did you work on?"
+              class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-3 py-1.5 text-sm text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white transition-colors"
+            />
+          </div>
+
+          <!-- Time Range + Quick Duration + Category + Add/Timer -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5">
+              <input id="startTimeInput" type="time" required class="text-xs font-medium text-[#141413] focus:outline-none bg-transparent font-mono-num" />
+              <span class="text-[#8A8882] text-xs">→</span>
+              <input id="endTimeInput" type="time" required class="text-xs font-medium text-[#141413] focus:outline-none bg-transparent font-mono-num" />
+              <span id="durationPreview" class="ml-1 text-[11px] font-semibold text-[#141413] border border-[#141413] bg-[#FAF9F5] px-1.5 py-0.5 rounded-sm font-mono-num">30m</span>
+            </div>
+
+            <!-- Quick Duration Pills -->
+            <div class="hidden sm:flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
+              <button type="button" data-dur="15" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">15m</button>
+              <button type="button" data-dur="30" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">30m</button>
+              <button type="button" data-dur="60" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">1h</button>
+              <button type="button" data-dur="120" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">2h</button>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="flex items-center gap-0.5 border border-[#D6D4CC] rounded-sm p-0.5 bg-[#F4F3EE]" role="group" aria-label="Task category">
+              <button type="button" data-cat="focus" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors bg-[#141413] text-[#F4F3EE]">
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                <span>Work</span>
+              </button>
+              <button type="button" data-cat="meeting" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4A4945]"></span>
+                <span>Meeting</span>
+              </button>
+              <button type="button" data-cat="admin" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#73716B]"></span>
+                <span>Admin</span>
+              </button>
+              <button type="button" data-cat="break" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
+                <span class="w-1.5 h-1.5 rounded-full border border-[#575652]"></span>
+                <span>Break</span>
+              </button>
+            </div>
+
+            <!-- Live Timer Start/Stop -->
+            <button
+              id="timerToggleBtn"
+              type="button"
+              class="border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] text-xs font-semibold px-3 py-2 rounded-sm transition-colors flex items-center gap-1.5 shrink-0 font-mono-num"
+            >
+              <i data-lucide="play" class="w-3 h-3"></i>
+              <span id="timerToggleLabel">Start</span>
+            </button>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-4 py-2 rounded-sm border border-[#141413] transition-colors flex items-center gap-1.5 shrink-0"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- One-Click Repeat Tasks Strip -->
+        <div id="recentTasksRow" class="hidden items-center gap-1.5 flex-wrap pt-0.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8882] mr-0.5">Repeat:</span>
+          <div id="recentTasksList" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </form>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
+
+    <!-- Left/Main: Scrollable Timeline / Today List / Week View -->
+    <section class="lg:col-span-8 bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[68vh] lg:h-[calc(100vh-195px)] min-h-[420px]">
+      <!-- Panel Header -->
+      <div class="px-4 py-2.5 border-b border-[#D6D4CC] flex items-center justify-between bg-[#FAF9F5] shrink-0">
+        <div class="flex items-center gap-2.5">
+          <h2 id="mainPanelTitle" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Timeline</h2>
+          <span id="entryCountBadge" class="text-[11px] font-mono-num text-[#575652] border border-[#D6D4CC] px-1.5 py-0.5 rounded-sm">0 entries</span>
+          <!-- Sub-view toggle in Day mode: Timeline vs Quick List -->
+          <div id="daySubViewToggle" class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC] ml-1">
+            <button id="subViewTimelineBtn" type="button" class="px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors">Timeline</button>
+            <button id="subViewListBtn" type="button" class="px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors">Today's List</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="scrollToNowBtn" type="button" class="text-xs font-medium text-[#141413] hover:underline underline-offset-4 px-1.5 py-0.5 transition-colors">
+            Jump to now
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Doing Now Banner (visible when timer is running) -->
+      <div id="doingNowBanner" class="hidden px-4 py-2 bg-[#141413] text-[#F4F3EE] flex items-center justify-between gap-3 shrink-0 border-b border-[#141413]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#F4F3EE] animate-pulse shrink-0"></span>
+          <span class="text-[10px] font-mono-num uppercase tracking-wider opacity-75 shrink-0">Doing now</span>
+          <span id="doingNowTitle" class="text-xs font-semibold truncate">Task</span>
+          <span id="doingNowSince" class="text-[11px] font-mono-num opacity-75 hidden sm:inline">since 09:00</span>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="doingNowElapsed" class="text-xs font-mono-num font-semibold">00:00</span>
+          <button id="doingNowStopBtn" type="button" class="text-[11px] font-semibold bg-[#F4F3EE] text-[#141413] hover:bg-[#EAE8E1] px-2.5 py-0.5 rounded-sm transition-colors">
+            Stop & Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Day View: Scrollable Hour Grid -->
+      <div id="timelineScroll" class="flex-1 overflow-y-auto timeline-scroll relative bg-[#FAF9F5]">
+        <div id="timelineCanvas" class="relative w-full" style="height: 1728px;">
+          <div id="hourGrid" class="absolute inset-0 pointer-events-none"></div>
+          <!-- Office Entry / Exit markers -->
+          <div id="officeInMarker" class="hidden absolute left-14 right-0 z-10 pointer-events-none flex items-center">
+            <div class="flex-1 border-t border-dashed border-[#141413]"></div>
+            <span id="officeInBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3">In</span>
+          </div>
+          <div id="officeOutMarker" class="hidden absolute left-14 right-0 z-10 pointer-events-none flex items-center">
+            <div class="flex-1 border-t border-dashed border-[#141413]"></div>
+            <span id="officeOutBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3">Out</span>
+          </div>
+          <!-- Current time indicator -->
+          <div id="nowIndicator" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center">
+            <div class="w-2 h-2 bg-[#141413] -ml-1"></div>
+            <div class="flex-1 h-[1.5px] bg-[#141413]"></div>
+          </div>
+          <!-- Task Blocks Layer (clicking empty area pre-fills gap) -->
+          <div id="blocksLayer" class="absolute top-0 bottom-0 left-16 right-3 z-10 cursor-crosshair"></div>
+        </div>
+      </div>
+
+      <!-- Day View: Chronological Today's List -->
+      <div id="todayListContainer" class="hidden flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
+        <div id="todayListItems" class="space-y-2"></div>
+      </div>
+
+      <!-- Week View: 7-Day Summary -->
+      <div id="weekViewContainer" class="hidden flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
+        <div id="weekDaysList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: At a Glance + Summary -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <!-- Total Summary Card -->
+      <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4">
+        <div class="flex items-baseline justify-between">
+          <span id="totalLoggedHeading" class="text-[11px] font-semibold uppercase tracking-wider text-[#6B6963]">Total Logged</span>
+          <span id="categoryRatioLabel" class="text-[11px] font-mono-num text-[#6B6963]">Today</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="totalTimeDisplay" class="text-3xl font-semibold tracking-tight text-[#141413] font-mono-num">0h 00m</span>
+        </div>
+
+        <!-- Stacked Category Bar -->
+        <div id="categoryBar" class="mt-3 h-2 w-full bg-[#EAE8E1] border border-[#D6D4CC] overflow-hidden flex"></div>
+
+        <!-- Category Legend -->
+        <div id="categoryLegend" class="mt-3 grid grid-cols-2 gap-1.5 text-xs"></div>
+
+        <!-- Office Entry & Exit -->
+        <div id="officeHoursSection" class="mt-3 pt-3 border-t border-[#D6D4CC]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B6963]">Office Hours</span>
+            <span id="officeSpanLabel" class="text-[11px] font-mono-num text-[#575652]">Not set</span>
+          </div>
+          <p id="officeUnloggedLabel" class="hidden text-[11px] font-mono-num text-[#575652] mb-2"></p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <label class="flex items-center justify-between gap-1 border border-[#D6D4CC] bg-[#F4F3EE] rounded-sm px-2 py-1">
+              <span class="text-[11px] font-medium text-[#575652]">In</span>
+              <input id="officeInInput" type="time" class="text-xs font-mono-num text-[#141413] bg-transparent focus:outline-none" />
+            </label>
+            <label class="flex items-center justify-between gap-1 border border-[#D6D4CC] bg-[#F4F3EE] rounded-sm px-2 py-1">
+              <span class="text-[11px] font-medium text-[#575652]">Out</span>
+              <input id="officeOutInput" type="time" class="text-xs font-mono-num text-[#141413] bg-transparent focus:outline-none" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Spent Per Task / Quick Glance -->
+      <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex-1 flex flex-col min-h-[220px] max-h-[calc(100vh-400px)]">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+          <h2 id="taskBreakdownHeading" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Time by Task</h2>
+          <span class="text-[11px] text-[#6B6963]">Grouped</span>
+        </div>
+        <div id="taskSummaryList" class="flex-1 overflow-y-auto timeline-scroll space-y-2 pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Edit Entry Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#D6D4CC]">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-[#141413]">Edit Entry</h3>
+        <button id="closeEditModalBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editForm" class="space-y-3.5">
+        <input type="hidden" id="editIdInput" />
+        <div>
+          <label for="editTitleInput" class="block text-xs font-medium text-[#575652] mb-1">Task</label>
+          <input id="editTitleInput" type="text" required class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-3 py-2 text-sm text-[#141413] focus:outline-none focus:bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editStartInput" class="block text-xs font-medium text-[#575652] mb-1">Start</label>
+            <input id="editStartInput" type="time" required class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-3 py-2 text-sm font-mono-num focus:outline-none focus:bg-white" />
+          </div>
+          <div>
+            <label for="editEndInput" class="block text-xs font-medium text-[#575652] mb-1">End</label>
+            <input id="editEndInput" type="time" required class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-3 py-2 text-sm font-mono-num focus:outline-none focus:bg-white" />
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-[#575652] mb-1.5">Category</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-edit-cat="focus" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Work</button>
+            <button type="button" data-edit-cat="meeting" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Meeting</button>
+            <button type="button" data-edit-cat="admin" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Admin</button>
+            <button type="button" data-edit-cat="break" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Break</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#D6D4CC]">
+          <button id="deleteEntryBtn" type="button" class="text-xs font-medium text-[#141413] underline underline-offset-4 hover:opacity-70 px-2 py-1.5 transition">
+            Delete entry
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="cancelEditBtn" type="button" class="text-xs font-medium text-[#575652] border border-[#D6D4CC] hover:border-[#141413] px-3 py-1.5 rounded-sm transition">
+              Cancel
+            </button>
+            <button type="submit" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm border border-[#141413] transition">
+              Save changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
+      <h3 class="text-sm font-semibold uppercase tracking-wider text-[#141413]">Clear all entries?</h3>
+      <p class="text-xs text-[#575652] mt-1.5">This removes all logged tasks for <span id="clearDateLabel" class="font-medium text-[#141413]">this day</span>.</p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button id="cancelClearBtn" type="button" class="text-xs font-medium text-[#575652] border border-[#D6D4CC] hover:border-[#141413] px-3 py-1.5 rounded-sm transition">Cancel</button>
+        <button id="confirmClearBtn" type="button" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm transition">Clear day</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#141413] text-[#F4F3EE] text-xs font-mono-num px-3.5 py-2 rounded-sm border border-[#141413]"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'daylog_office_entries_v1';
+      const OFFICE_HOURS_KEY = 'daylog_office_hours_v1';
+      const TIMER_KEY = 'daylog_active_timer_v1';
+      const HOUR_HEIGHT = 72; // px per hour
+      const START_HOUR = 0;
+      const END_HOUR = 24;
+
+      const CATEGORIES = {
+        focus: {
+          label: 'Work',
+          dot: 'bg-[#141413]',
+          bar: 'bg-[#141413]',
+          block: 'bg-[#EAE8E1] border-[#141413] hover:bg-[#E2DFD6] text-[#141413]',
+          accent: 'bg-[#141413]',
+          badge: 'bg-[#141413] text-[#F4F3EE]',
+          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+        },
+        meeting: {
+          label: 'Meeting',
+          dot: 'bg-[#4A4945]',
+          bar: 'bg-[#575652]',
+          block: 'bg-[#F4F3EE] border-[#141413] hover:bg-[#EAE8E1] text-[#141413]',
+          accent: 'bg-[#575652]',
+          badge: 'border border-[#141413] text-[#141413] bg-[#FAF9F5]',
+          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+        },
+        admin: {
+          label: 'Admin',
+          dot: 'bg-[#73716B]',
+          bar: 'bg-[#8A8882]',
+          block: 'bg-[#FAF9F5] border-[#575652] hover:border-[#141413] text-[#141413]',
+          accent: 'bg-[#8A8882]',
+          badge: 'border border-[#8A8882] text-[#575652] bg-[#F4F3EE]',
+          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+        },
+        break: {
+          label: 'Break',
+          dot: 'border border-[#575652] bg-transparent',
+          bar: 'bg-[#C4C2B8]',
+          block: 'bg-[#F4F3EE] border-dashed border-[#8A8882] hover:border-[#141413] text-[#575652]',
+          accent: 'bg-[#C4C2B8]',
+          badge: 'text-[#6B6963] border border-[#D6D4CC]',
+          pillActive: 'bg-[#141413] text-[#F4F3EE]'
+        }
+      };
+
+      // State
+      let allData = loadJSON(STORAGE_KEY, {});
+      let officeHoursData = loadJSON(OFFICE_HOURS_KEY, {});
+      let activeTimer = loadJSON(TIMER_KEY, null);
+      let selectedDate = toDateKey(new Date());
+      let viewMode = 'day'; // 'day' | 'week'
+      let daySubView = 'timeline'; // 'timeline' | 'list'
+      let selectedCategory = 'focus';
+      let editingCategory = 'focus';
+      let toastTimer = null;
+      let timerInterval = null;
+
+      // DOM Elements
+      const taskInput = document.getElementById('taskInput');
+      const startTimeInput = document.getElementById('startTimeInput');
+      const endTimeInput = document.getElementById('endTimeInput');
+      const durationPreview = document.getElementById('durationPreview');
+      const quickAddForm = document.getElementById('quickAddForm');
+      const timelineScroll = document.getElementById('timelineScroll');
+      const timelineCanvas = document.getElementById('timelineCanvas');
+      const hourGrid = document.getElementById('hourGrid');
+      const blocksLayer = document.getElementById('blocksLayer');
+      const nowIndicator = document.getElementById('nowIndicator');
+      const entryCountBadge = document.getElementById('entryCountBadge');
+      const totalTimeDisplay = document.getElementById('totalTimeDisplay');
+      const totalLoggedHeading = document.getElementById('totalLoggedHeading');
+      const taskBreakdownHeading = document.getElementById('taskBreakdownHeading');
+      const categoryBar = document.getElementById('categoryBar');
+      const categoryLegend = document.getElementById('categoryLegend');
+      const taskSummaryList = document.getElementById('taskSummaryList');
+      const currentDateLabel = document.getElementById('currentDateLabel');
+      const categoryRatioLabel = document.getElementById('categoryRatioLabel');
+      const toastEl = document.getElementById('toast');
+
+      // New feature DOM refs
+      const modeDayBtn = document.getElementById('modeDayBtn');
+      const modeWeekBtn = document.getElementById('modeWeekBtn');
+      const mainPanelTitle = document.getElementById('mainPanelTitle');
+      const daySubViewToggle = document.getElementById('daySubViewToggle');
+      const subViewTimelineBtn = document.getElementById('subViewTimelineBtn');
+      const subViewListBtn = document.getElementById('subViewListBtn');
+      const scrollToNowBtn = document.getElementById('scrollToNowBtn');
+      const todayListContainer = document.getElementById('todayListContainer');
+      const todayListItems = document.getElementById('todayListItems');
+      const weekViewContainer = document.getElementById('weekViewContainer');
+      const weekDaysList = document.getElementById('weekDaysList');
+
+      const officeHoursSection = document.getElementById('officeHoursSection');
+      const officeInInput = document.getElementById('officeInInput');
+      const officeOutInput = document.getElementById('officeOutInput');
+      const officeSpanLabel = document.getElementById('officeSpanLabel');
+      const officeUnloggedLabel = document.getElementById('officeUnloggedLabel');
+      const officeInMarker = document.getElementById('officeInMarker');
+      const officeOutMarker = document.getElementById('officeOutMarker');
+      const officeInBadge = document.getElementById('officeInBadge');
+      const officeOutBadge = document.getElementById('officeOutBadge');
+
+      const timerToggleBtn = document.getElementById('timerToggleBtn');
+      const timerToggleLabel = document.getElementById('timerToggleLabel');
+      const doingNowBanner = document.getElementById('doingNowBanner');
+      const doingNowTitle = document.getElementById('doingNowTitle');
+      const doingNowSince = document.getElementById('doingNowSince');
+      const doingNowElapsed = document.getElementById('doingNowElapsed');
+      const doingNowStopBtn = document.getElementById('doingNowStopBtn');
+
+      const recentTasksRow = document.getElementById('recentTasksRow');
+      const recentTasksList = document.getElementById('recentTasksList');
+
+      const exportMenuBtn = document.getElementById('exportMenuBtn');
+      const exportDropdown = document.getElementById('exportDropdown');
+      const restoreFileInput = document.getElementById('restoreFileInput');
+
+      // Modals
+      const editModal = document.getElementById('editModal');
+      const editForm = document.getElementById('editForm');
+      const editIdInput = document.getElementById('editIdInput');
+      const editTitleInput = document.getElementById('editTitleInput');
+      const editStartInput = document.getElementById('editStartInput');
+      const editEndInput = document.getElementById('editEndInput');
+      const clearModal = document.getElementById('clearModal');
+      const clearDateLabel = document.getElementById('clearDateLabel');
+
+      // Storage helpers
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      // Date & Time Helpers
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function getWeekDates(anchorKey) {
+        const d = parseDateKey(anchorKey);
+        const day = d.getDay(); // 0=Sun..6=Sat
+        const diffToMon = (day === 0 ? -6 : 1 - day);
+        const mon = new Date(d);
+        mon.setDate(d.getDate() + diffToMon);
+        const keys = [];
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(mon);
+          cur.setDate(mon.getDate() + i);
+          keys.push(toDateKey(cur));
+        }
+        return keys;
+      }
+
+      function formatDateDisplay(key) {
+        const todayKey = toDateKey(new Date());
+        const d = parseDateKey(key);
+        if (key === todayKey) {
+          return 'Today · ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatWeekDisplay(anchorKey) {
+        const keys = getWeekDates(anchorKey);
+        const s = parseDateKey(keys[0]);
+        const e = parseDateKey(keys[6]);
+        return `${s.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${e.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      }
+
+      function timeToMinutes(t) {
+        if (!t || !t.includes(':')) return 0;
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function minutesToTime(mins) {
+        const clamped = Math.max(0, Math.min(23 * 60 + 59, mins));
+        const h = Math.floor(clamped / 60);
+        const m = clamped % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function formatDuration(mins) {
+        if (mins <= 0) return '0m';
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m}m`;
+        if (m === 0) return `${h}h`;
+        return `${h}h ${m}m`;
+      }
+
+      function formatDurationClock(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${h}h ${String(m).padStart(2, '0')}m`;
+      }
+
+      function formatHourLabel(hour) {
+        if (hour === 0) return '12 AM';
+        if (hour < 12) return `${hour} AM`;
+        if (hour === 12) return '12 PM';
+        return `${hour - 12} PM`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+        }, 2200);
+      }
+
+      function getEntries(dateKey = selectedDate) {
+        return (allData[dateKey] || []).slice().sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+      }
+
+      function setEntries(list, dateKey = selectedDate) {
+        allData[dateKey] = list;
+        saveJSON(STORAGE_KEY, allData);
+      }
+
+      function getOfficeHours(dateKey = selectedDate) {
+        return officeHoursData[dateKey] || { entry: '', exit: '' };
+      }
+
+      // Compute merged logged minutes inside [winStart, winEnd]
+      function getLoggedWithinWindow(entries, winStart, winEnd) {
+        const intervals = [];
+        for (const e of entries) {
+          const s = Math.max(winStart, timeToMinutes(e.start));
+          const en = Math.min(winEnd, timeToMinutes(e.end));
+          if (en > s) intervals.push([s, en]);
+        }
+        if (intervals.length === 0) return 0;
+        intervals.sort((a, b) => a[0] - b[0]);
+        let merged = 0;
+        let [curS, curE] = intervals[0];
+        for (let i = 1; i < intervals.length; i++) {
+          const [ns, ne] = intervals[i];
+          if (ns <= curE) {
+            curE = Math.max(curE, ne);
+          } else {
+            merged += curE - curS;
+            curS = ns;
+            curE = ne;
+          }
+        }
+        merged += curE - curS;
+        return merged;
+      }
+
+      // Smart default times for quick entry
+      function syncSmartDefaultTimes() {
+        const entries = getEntries();
+        if (entries.length > 0) {
+          const last = entries[entries.length - 1];
+          const lastEnd = timeToMinutes(last.end);
+          const nextEnd = Math.min(23 * 60 + 55, lastEnd + 30);
+          startTimeInput.value = minutesToTime(lastEnd);
+          endTimeInput.value = minutesToTime(nextEnd);
+        } else {
+          const now = new Date();
+          const nowMins = now.getHours() * 60 + now.getMinutes();
+          const roundedEnd = Math.round(nowMins / 5) * 5;
+          const start = Math.max(0, roundedEnd - 30);
+          startTimeInput.value = minutesToTime(start);
+          endTimeInput.value = minutesToTime(Math.max(start + 15, roundedEnd));
+        }
+        updateDurationPreview();
+      }
+
+      function updateDurationPreview() {
+        const s = timeToMinutes(startTimeInput.value);
+        const e = timeToMinutes(endTimeInput.value);
+        const diff = e - s;
+        if (diff > 0) {
+          durationPreview.textContent = formatDuration(diff);
+          durationPreview.className = 'ml-1 text-[11px] font-semibold text-[#141413] border border-[#141413] bg-[#FAF9F5] px-1.5 py-0.5 rounded-sm font-mono-num';
+        } else {
+          durationPreview.textContent = 'Invalid';
+          durationPreview.className = 'ml-1 text-[11px] font-semibold text-[#F4F3EE] bg-[#141413] px-1.5 py-0.5 rounded-sm font-mono-num';
+        }
+      }
+
+      // Build static hour grid
+      function renderHourGrid() {
+        timelineCanvas.style.height = `${(END_HOUR - START_HOUR) * HOUR_HEIGHT}px`;
+        let html = '';
+        for (let h = START_HOUR; h < END_HOUR; h++) {
+          const top = (h - START_HOUR) * HOUR_HEIGHT;
+          html += `
+            <div class="absolute left-0 right-0 flex items-start" style="top: ${top}px; height: ${HOUR_HEIGHT}px;">
+              <div class="w-16 pr-2.5 -mt-2 text-right text-[11px] font-mono-num text-[#6B6963] select-none">${formatHourLabel(h)}</div>
+              <div class="flex-1 border-t border-[#D6D4CC] h-full relative">
+                <div class="absolute left-0 right-0 top-1/2 border-t border-dotted border-[#E2DFD6]"></div>
+              </div>
+            </div>
+          `;
+        }
+        hourGrid.innerHTML = html;
+      }
+
+      function updateNowIndicator() {
+        const todayKey = toDateKey(new Date());
+        if (selectedDate !== todayKey) {
+          nowIndicator.classList.add('hidden');
+          return;
+        }
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const top = (mins / 60) * HOUR_HEIGHT;
+        nowIndicator.style.top = `${top}px`;
+        nowIndicator.classList.remove('hidden');
+      }
+
+      function scrollToHour(hour, smooth = false) {
+        const target = Math.max(0, hour * HOUR_HEIGHT - 40);
+        timelineScroll.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
+      }
+
+      function renderOfficeHours() {
+        const { entry, exit } = getOfficeHours();
+        officeInInput.value = entry || '';
+        officeOutInput.value = exit || '';
+
+        if (entry) {
+          const inMins = timeToMinutes(entry);
+          officeInMarker.style.top = `${(inMins / 60) * HOUR_HEIGHT}px`;
+          officeInBadge.textContent = `Office In · ${entry}`;
+          officeInMarker.classList.remove('hidden');
+        } else {
+          officeInMarker.classList.add('hidden');
+        }
+
+        if (exit) {
+          const outMins = timeToMinutes(exit);
+          officeOutMarker.style.top = `${(outMins / 60) * HOUR_HEIGHT}px`;
+          officeOutBadge.textContent = `Office Out · ${exit}`;
+          officeOutMarker.classList.remove('hidden');
+        } else {
+          officeOutMarker.classList.add('hidden');
+        }
+
+        if (entry && exit) {
+          const inM = timeToMinutes(entry);
+          const outM = timeToMinutes(exit);
+          const diff = outM - inM;
+          if (diff > 0) {
+            officeSpanLabel.textContent = `${formatDuration(diff)} at office`;
+            const loggedInWin = getLoggedWithinWindow(getEntries(), inM, outM);
+            const unlogged = Math.max(0, diff - loggedInWin);
+            officeUnloggedLabel.textContent = `${formatDuration(loggedInWin)} logged · ${formatDuration(unlogged)} unlogged`;
+            officeUnloggedLabel.classList.remove('hidden');
+          } else {
+            officeSpanLabel.textContent = 'Check times';
+            officeUnloggedLabel.classList.add('hidden');
+          }
+        } else if (entry) {
+          officeSpanLabel.textContent = `In at ${entry}`;
+          officeUnloggedLabel.classList.add('hidden');
+        } else if (exit) {
+          officeSpanLabel.textContent = `Out at ${exit}`;
+          officeUnloggedLabel.classList.add('hidden');
+        } else {
+          officeSpanLabel.textContent = 'Not set';
+          officeUnloggedLabel.classList.add('hidden');
+        }
+      }
+
+      // Compute layout columns for overlapping events
+      function layoutEntries(entries) {
+        const items = entries.map(e => ({
+          ...e,
+          startMin: timeToMinutes(e.start),
+          endMin: timeToMinutes(e.end)
+        }));
+
+        const clusters = [];
+        let currentCluster = [];
+        let clusterEnd = -1;
+
+        for (const item of items) {
+          if (currentCluster.length === 0 || item.startMin < clusterEnd) {
+            currentCluster.push(item);
+            clusterEnd = Math.max(clusterEnd, item.endMin);
+          } else {
+            clusters.push(currentCluster);
+            currentCluster = [item];
+            clusterEnd = item.endMin;
+          }
+        }
+        if (currentCluster.length > 0) clusters.push(currentCluster);
+
+        const positioned = [];
+        for (const cluster of clusters) {
+          const colEnds = [];
+          for (const item of cluster) {
+            let col = colEnds.findIndex(end => end <= item.startMin);
+            if (col === -1) {
+              col = colEnds.length;
+              colEnds.push(item.endMin);
+            } else {
+              colEnds[col] = item.endMin;
+            }
+            item._col = col;
+          }
+          const totalCols = colEnds.length;
+          for (const item of cluster) {
+            item._totalCols = totalCols;
+            positioned.push(item);
+          }
+        }
+        return positioned;
+      }
+
+      // Recent Repeat Tasks
+      function renderRecentTasks() {
+        const freq = new Map();
+        const dates = Object.keys(allData).sort().reverse();
+        for (const dk of dates) {
+          const list = allData[dk] || [];
+          for (const item of list) {
+            const key = item.title.trim().toLowerCase();
+            if (!key) continue;
+            if (!freq.has(key)) {
+              freq.set(key, { title: item.title.trim(), category: item.category || 'focus', count: 0 });
+            }
+            freq.get(key).count += 1;
+          }
+        }
+        const top = Array.from(freq.values()).sort((a, b) => b.count - a.count).slice(0, 5);
+        if (top.length === 0) {
+          recentTasksRow.classList.add('hidden');
+          recentTasksRow.classList.remove('flex');
+          return;
+        }
+        recentTasksRow.classList.remove('hidden');
+        recentTasksRow.classList.add('flex');
+        recentTasksList.innerHTML = top.map(t => `
+          <button
+            type="button"
+            data-repeat-title="${escapeHtml(t.title)}"
+            data-repeat-cat="${escapeHtml(t.category)}"
+            class="repeat-chip text-[11px] text-[#575652] hover:text-[#141413] bg-[#F4F3EE] border border-[#D6D4CC] hover:border-[#141413] px-2 py-0.5 rounded-sm transition-colors"
+          >
+            ↻ ${escapeHtml(t.title)}
+          </button>
+        `).join('');
+      }
+
+      // Live Timer UI
+      function formatElapsed(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) {
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderTimerState() {
+        clearInterval(timerInterval);
+        if (!activeTimer) {
+          doingNowBanner.classList.add('hidden');
+          timerToggleBtn.className = 'border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] text-xs font-semibold px-3 py-2 rounded-sm transition-colors flex items-center gap-1.5 shrink-0 font-mono-num';
+          timerToggleLabel.textContent = 'Start';
+          return;
+        }
+
+        doingNowTitle.textContent = activeTimer.title;
+        doingNowSince.textContent = `since ${activeTimer.start}`;
+        doingNowBanner.classList.remove('hidden');
+        timerToggleBtn.className = 'border border-[#141413] bg-[#141413] text-[#F4F3EE] text-xs font-semibold px-3 py-2 rounded-sm transition-colors flex items-center gap-1.5 shrink-0 font-mono-num';
+
+        const tick = () => {
+          const str = formatElapsed(Date.now() - activeTimer.startedAt);
+          doingNowElapsed.textContent = str;
+          timerToggleLabel.textContent = `Stop ${str}`;
+        };
+        tick();
+        timerInterval = setInterval(tick, 1000);
+      }
+
+      function startLiveTimer() {
+        const title = taskInput.value.trim();
+        if (!title) {
+          showToast('Type a task name to start timer');
+          taskInput.focus();
+          return;
+        }
+        const now = new Date();
+        const startStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        activeTimer = {
+          title,
+          category: selectedCategory,
+          start: startStr,
+          dateKey: toDateKey(now),
+          startedAt: Date.now()
+        };
+        saveJSON(TIMER_KEY, activeTimer);
+        taskInput.value = '';
+        renderTimerState();
+        showToast(`Started "${title}"`);
+      }
+
+      function stopLiveTimer() {
+        if (!activeTimer) return;
+        const now = new Date();
+        const endMinsRaw = now.getHours() * 60 + now.getMinutes();
+        const startMins = timeToMinutes(activeTimer.start);
+        const endMins = Math.max(startMins + 1, endMinsRaw);
+        const targetDate = activeTimer.dateKey || selectedDate;
+
+        const newEntry = {
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: activeTimer.title,
+          start: activeTimer.start,
+          end: minutesToTime(endMins),
+          category: activeTimer.category || 'focus'
+        };
+
+        const list = getEntries(targetDate);
+        list.push(newEntry);
+        setEntries(list, targetDate);
+
+        const loggedTitle = activeTimer.title;
+        const dur = endMins - startMins;
+        activeTimer = null;
+        saveJSON(TIMER_KEY, null);
+        renderTimerState();
+        selectedDate = targetDate;
+        syncSmartDefaultTimes();
+        renderAll();
+        showToast(`Logged "${loggedTitle}" (${formatDuration(dur)})`);
+      }
+
+      function renderSidebarSummary(entries, labelText) {
+        let totalMins = 0;
+        const catTotals = { focus: 0, meeting: 0, admin: 0, break: 0 };
+        const taskMap = new Map();
+
+        for (const item of entries) {
+          const dur = Math.max(0, timeToMinutes(item.end) - timeToMinutes(item.start));
+          totalMins += dur;
+          const catKey = CATEGORIES[item.category] ? item.category : 'focus';
+          catTotals[catKey] += dur;
+
+          const normKey = item.title.trim().toLowerCase();
+          if (!taskMap.has(normKey)) {
+            taskMap.set(normKey, {
+              title: item.title.trim(),
+              mins: 0,
+              count: 0,
+              category: catKey
+            });
+          }
+          const rec = taskMap.get(normKey);
+          rec.mins += dur;
+          rec.count += 1;
+        }
+
+        totalTimeDisplay.textContent = formatDurationClock(totalMins);
+        categoryRatioLabel.textContent = labelText;
+
+        if (totalMins === 0) {
+          categoryBar.innerHTML = `<div class="w-full h-full bg-[#EAE8E1]"></div>`;
+        } else {
+          categoryBar.innerHTML = Object.keys(CATEGORIES).map(key => {
+            const pct = (catTotals[key] / totalMins) * 100;
+            if (pct <= 0) return '';
+            return `<div class="${CATEGORIES[key].bar} h-full transition-all" style="width: ${pct}%"></div>`;
+          }).join('');
+        }
+
+        categoryLegend.innerHTML = Object.keys(CATEGORIES).map(key => {
+          const cat = CATEGORIES[key];
+          return `
+            <div class="flex items-center justify-between border border-[#D6D4CC] bg-[#F4F3EE] rounded-sm px-2.5 py-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${cat.dot}"></span>
+                <span class="text-[#575652] font-medium">${cat.label}</span>
+              </div>
+              <span class="font-semibold font-mono-num text-[#141413]">${formatDuration(catTotals[key])}</span>
+            </div>
+          `;
+        }).join('');
+
+        const groupedTasks = Array.from(taskMap.values()).sort((a, b) => b.mins - a.mins);
+        if (groupedTasks.length === 0) {
+          taskSummaryList.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center py-8">
+              <p class="text-xs text-[#8A8882]">Per-task totals will appear here.</p>
+            </div>
+          `;
+        } else {
+          taskSummaryList.innerHTML = groupedTasks.map(task => {
+            const cat = CATEGORIES[task.category] || CATEGORIES.focus;
+            const pct = totalMins > 0 ? Math.round((task.mins / totalMins) * 100) : 0;
+            return `
+              <div class="p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE]">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                    <span class="text-xs font-medium text-[#141413] truncate">${escapeHtml(task.title)}</span>
+                    ${task.count > 1 ? `<span class="text-[10px] font-mono-num text-[#575652] border border-[#D6D4CC] px-1 rounded-sm">×${task.count}</span>` : ''}
+                  </div>
+                  <span class="text-xs font-semibold font-mono-num text-[#141413] shrink-0">${formatDuration(task.mins)}</span>
+                </div>
+                <div class="mt-1.5 h-1 w-full bg-[#E2DFD6] overflow-hidden">
+                  <div class="${cat.bar} h-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderTodayList(entries) {
+        if (entries.length === 0) {
+          todayListItems.innerHTML = `
+            <div class="py-12 text-center border border-dashed border-[#8A8882] bg-[#F4F3EE] rounded-sm">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#141413]">No entries yet</p>
+              <p class="text-xs text-[#575652] mt-1">Add a task above or start a live timer.</p>
+            </div>
+          `;
+          return;
+        }
+
+        todayListItems.innerHTML = entries.map(item => {
+          const cat = CATEGORIES[item.category] || CATEGORIES.focus;
+          const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
+          return `
+            <button
+              type="button"
+              data-entry-id="${escapeHtml(item.id)}"
+              class="list-entry-row w-full text-left p-3 rounded-sm border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] flex items-center justify-between gap-3 transition-colors"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-xs font-mono-num text-[#575652] shrink-0">${item.start} – ${item.end}</span>
+                <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] text-[#6B6963] hidden sm:inline">${cat.label}</span>
+                <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm ${cat.badge}">${formatDuration(dur)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderWeekView() {
+        const weekKeys = getWeekDates(selectedDate);
+        let weekEntries = [];
+        let maxDayMins = 60;
+
+        const dayStats = weekKeys.map(dk => {
+          const list = getEntries(dk);
+          weekEntries = weekEntries.concat(list);
+          const mins = list.reduce((acc, e) => acc + Math.max(0, timeToMinutes(e.end) - timeToMinutes(e.start)), 0);
+          if (mins > maxDayMins) maxDayMins = mins;
+          return { dateKey: dk, entries: list, mins, office: getOfficeHours(dk) };
+        });
+
+        entryCountBadge.textContent = `${weekEntries.length} ${weekEntries.length === 1 ? 'entry' : 'entries'}`;
+        renderSidebarSummary(weekEntries, 'This Week');
+
+        const todayKey = toDateKey(new Date());
+        weekDaysList.innerHTML = dayStats.map(d => {
+          const dt = parseDateKey(d.dateKey);
+          const label = dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          const pct = Math.round((d.mins / maxDayMins) * 100);
+          const isToday = d.dateKey === todayKey;
+          const officeTxt = (d.office.entry && d.office.exit)
+            ? `Office ${d.office.entry}–${d.office.exit}`
+            : (d.office.entry ? `In ${d.office.entry}` : '');
+
+          return `
+            <button
+              type="button"
+              data-jump-date="${d.dateKey}"
+              class="week-day-btn w-full text-left p-3 rounded-sm border ${isToday ? 'border-[#141413] bg-[#EAE8E1]' : 'border-[#D6D4CC] bg-[#F4F3EE]'} hover:border-[#141413] transition-colors"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-[#141413]">${label}</span>
+                  ${isToday ? '<span class="text-[10px] font-mono-num uppercase bg-[#141413] text-[#F4F3EE] px-1.5 py-0.5 rounded-sm">Today</span>' : ''}
+                  ${officeTxt ? `<span class="text-[11px] font-mono-num text-[#6B6963]">${officeTxt}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-[#6B6963]">${d.entries.length} tasks</span>
+                  <span class="text-xs font-semibold font-mono-num text-[#141413]">${formatDurationClock(d.mins)}</span>
+                </div>
+              </div>
+              <div class="h-1.5 w-full bg-[#E2DFD6] overflow-hidden">
+                <div class="bg-[#141413] h-full" style="width: ${pct}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderRecentTasks();
+
+        if (viewMode === 'week') {
+          currentDateLabel.textContent = formatWeekDisplay(selectedDate);
+          mainPanelTitle.textContent = 'Week Overview';
+          daySubViewToggle.classList.add('hidden');
+          scrollToNowBtn.classList.add('hidden');
+          timelineScroll.classList.add('hidden');
+          todayListContainer.classList.add('hidden');
+          weekViewContainer.classList.remove('hidden');
+          officeHoursSection.classList.add('hidden');
+          totalLoggedHeading.textContent = 'Week Total';
+          taskBreakdownHeading.textContent = 'Week by Task';
+          renderWeekView();
+          return;
+        }
+
+        // Day Mode
+        currentDateLabel.textContent = formatDateDisplay(selectedDate);
+        daySubViewToggle.classList.remove('hidden');
+        weekViewContainer.classList.add('hidden');
+        officeHoursSection.classList.remove('hidden');
+        totalLoggedHeading.textContent = 'Total Logged';
+        taskBreakdownHeading.textContent = 'Time by Task';
+
+        const entries = getEntries();
+        entryCountBadge.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
+
+        if (daySubView === 'list') {
+          mainPanelTitle.textContent = "Today's List";
+          scrollToNowBtn.classList.add('hidden');
+          timelineScroll.classList.add('hidden');
+          todayListContainer.classList.remove('hidden');
+          renderTodayList(entries);
+        } else {
+          mainPanelTitle.textContent = 'Timeline';
+          scrollToNowBtn.classList.remove('hidden');
+          todayListContainer.classList.add('hidden');
+          timelineScroll.classList.remove('hidden');
+          updateNowIndicator();
+          renderOfficeHours();
+
+          if (entries.length === 0) {
+            blocksLayer.innerHTML = `
+              <div class="absolute inset-x-0 top-[630px] flex flex-col items-center justify-center text-center px-4 pointer-events-none">
+                <div class="bg-[#F4F3EE] border border-dashed border-[#8A8882] rounded-sm px-6 py-4 max-w-sm">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-[#141413]">No entries yet</p>
+                  <p class="text-xs text-[#575652] mt-1">Type a task above or click any hour slot to log it.</p>
+                </div>
+              </div>
+            `;
+          } else {
+            const positioned = layoutEntries(entries);
+            blocksLayer.innerHTML = positioned.map(item => {
+              const cat = CATEGORIES[item.category] || CATEGORIES.focus;
+              const dur = item.endMin - item.startMin;
+              const top = (item.startMin / 60) * HOUR_HEIGHT;
+              const height = Math.max(26, (dur / 60) * HOUR_HEIGHT - 2);
+              const widthPct = 100 / item._totalCols;
+              const leftPct = item._col * widthPct;
+              const isCompact = height < 44;
+
+              return `
+                <button
+                  type="button"
+                  data-entry-id="${escapeHtml(item.id)}"
+                  style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
+                  class="entry-block absolute rounded-sm border ${cat.block} text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
+                >
+                  <div class="absolute left-0 top-0 bottom-0 w-1 ${cat.accent}"></div>
+                  <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
+                    <div class="flex items-center justify-between gap-2 min-w-0">
+                      <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}</span>
+                      <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm shrink-0 ${cat.badge}">${formatDuration(dur)}</span>
+                    </div>
+                    ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
+                  </div>
+                </button>
+              `;
+            }).join('');
+          }
+        }
+
+        if (daySubView === 'list') {
+          renderOfficeHours();
+        }
+        renderSidebarSummary(entries, selectedDate === toDateKey(new Date()) ? 'Today' : formatDateDisplay(selectedDate));
+      }
+
+      // Click empty gap on timeline to pre-fill start/end
+      blocksLayer.addEventListener('click', e => {
+        const block = e.target.closest('.entry-block');
+        if (block) {
+          openEditModal(block.dataset.entryId);
+          return;
+        }
+        const rect = blocksLayer.getBoundingClientRect();
+        const y = e.clientY - rect.top;
+        const clickedMins = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
+
+        const entries = getEntries();
+        const { entry, exit } = getOfficeHours();
+        let prevBound = entry ? timeToMinutes(entry) : 0;
+        let nextBound = exit ? timeToMinutes(exit) : 24 * 60;
+
+        for (const item of entries) {
+          const s = timeToMinutes(item.start);
+          const en = timeToMinutes(item.end);
+          if (en <= clickedMins && en > prevBound) prevBound = en;
+          if (s >= clickedMins && s < nextBound) nextBound = s;
+        }
+
+        const gapStart = Math.max(prevBound, clickedMins);
+        let gapEnd = nextBound;
+        if (gapEnd - gapStart > 60 || gapEnd === 24 * 60) {
+          gapEnd = Math.min(23 * 60 + 55, gapStart + 30);
+        }
+        if (gapEnd <= gapStart) {
+          gapEnd = Math.min(23 * 60 + 55, gapStart + 30);
+        }
+
+        startTimeInput.value = minutesToTime(gapStart);
+        endTimeInput.value = minutesToTime(gapEnd);
+        updateDurationPreview();
+        taskInput.focus();
+        showToast(`Pre-filled ${startTimeInput.value} – ${endTimeInput.value}`);
+      });
+
+      todayListItems.addEventListener('click', e => {
+        const row = e.target.closest('.list-entry-row');
+        if (row) openEditModal(row.dataset.entryId);
+      });
+
+      weekDaysList.addEventListener('click', e => {
+        const btn = e.target.closest('.week-day-btn');
+        if (!btn) return;
+        selectedDate = btn.dataset.jumpDate;
+        setViewMode('day');
+      });
+
+      function openEditModal(id) {
+        const entries = getEntries();
+        const item = entries.find(x => x.id === id);
+        if (!item) return;
+
+        editIdInput.value = item.id;
+        editTitleInput.value = item.title;
+        editStartInput.value = item.start;
+        editEndInput.value = item.end;
+        setEditCategory(item.category || 'focus');
+        editModal.classList.remove('hidden');
+      }
+
+      // View Mode & Sub-View Toggles
+      function setViewMode(mode) {
+        viewMode = mode;
+        if (mode === 'day') {
+          modeDayBtn.className = 'px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+          modeWeekBtn.className = 'px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        } else {
+          modeWeekBtn.className = 'px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+          modeDayBtn.className = 'px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        }
+        renderAll();
+      }
+
+      function setDaySubView(sub) {
+        daySubView = sub;
+        if (sub === 'timeline') {
+          subViewTimelineBtn.className = 'px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+          subViewListBtn.className = 'px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        } else {
+          subViewListBtn.className = 'px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+          subViewTimelineBtn.className = 'px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        }
+        renderAll();
+      }
+
+      modeDayBtn.addEventListener('click', () => setViewMode('day'));
+      modeWeekBtn.addEventListener('click', () => setViewMode('week'));
+      subViewTimelineBtn.addEventListener('click', () => setDaySubView('timeline'));
+      subViewListBtn.addEventListener('click', () => setDaySubView('list'));
+
+      // Category Pills
+      function setSelectedCategory(cat) {
+        selectedCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          const k = b.dataset.cat;
+          if (k === selectedCategory) {
+            b.className = `cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors ${CATEGORIES[k].pillActive}`;
+          } else {
+            b.className = 'cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]';
+          }
+        });
+      }
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSelectedCategory(btn.dataset.cat));
+      });
+
+      // Repeat Chip Click
+      recentTasksList.addEventListener('click', e => {
+        const chip = e.target.closest('.repeat-chip');
+        if (!chip) return;
+        taskInput.value = chip.dataset.repeatTitle;
+        setSelectedCategory(chip.dataset.repeatCat || 'focus');
+        taskInput.focus();
+      });
+
+      // Quick Duration Pills
+      document.querySelectorAll('.dur-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mins = Number(btn.dataset.dur);
+          const start = timeToMinutes(startTimeInput.value);
+          endTimeInput.value = minutesToTime(start + mins);
+          updateDurationPreview();
+        });
+      });
+
+      startTimeInput.addEventListener('input', updateDurationPreview);
+      endTimeInput.addEventListener('input', updateDurationPreview);
+
+      officeInInput.addEventListener('change', () => {
+        const cur = getOfficeHours();
+        officeHoursData[selectedDate] = { ...cur, entry: officeInInput.value };
+        saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+        renderOfficeHours();
+      });
+      officeOutInput.addEventListener('change', () => {
+        const cur = getOfficeHours();
+        officeHoursData[selectedDate] = { ...cur, exit: officeOutInput.value };
+        saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+        renderOfficeHours();
+      });
+
+      // Live Timer Controls
+      timerToggleBtn.addEventListener('click', () => {
+        if (activeTimer) stopLiveTimer();
+        else startLiveTimer();
+      });
+      doingNowStopBtn.addEventListener('click', stopLiveTimer);
+
+      // Quick Add Submit
+      quickAddForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = taskInput.value.trim();
+        const start = startTimeInput.value;
+        const end = endTimeInput.value;
+        if (!title) return;
+
+        const sMin = timeToMinutes(start);
+        const eMin = timeToMinutes(end);
+        if (eMin <= sMin) {
+          showToast('End time must be after start time');
+          return;
+        }
+
+        const newEntry = {
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          start,
+          end,
+          category: selectedCategory
+        };
+
+        const entries = getEntries();
+        entries.push(newEntry);
+        setEntries(entries);
+
+        taskInput.value = '';
+        syncSmartDefaultTimes();
+        if (viewMode === 'week') setViewMode('day');
+        else renderAll();
+        scrollToHour(Math.max(0, Math.floor(sMin / 60) - 1), true);
+        taskInput.focus();
+        showToast(`Added "${title}" (${formatDuration(eMin - sMin)})`);
+      });
+
+      function setEditCategory(cat) {
+        editingCategory = cat;
+        document.querySelectorAll('.edit-cat-btn').forEach(b => {
+          const k = b.dataset.editCat;
+          if (k === cat) {
+            b.className = `edit-cat-btn py-1.5 rounded-sm text-xs font-semibold border border-[#141413] ${CATEGORIES[k].pillActive}`;
+          } else {
+            b.className = 'edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#575652] hover:border-[#141413]';
+          }
+        });
+      }
+
+      document.querySelectorAll('.edit-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => setEditCategory(btn.dataset.editCat));
+      });
+
+      function closeEditModal() {
+        editModal.classList.add('hidden');
+      }
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+      editModal.addEventListener('click', e => {
+        if (e.target === editModal) closeEditModal();
+      });
+
+      editForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const id = editIdInput.value;
+        const title = editTitleInput.value.trim();
+        const start = editStartInput.value;
+        const end = editEndInput.value;
+
+        if (timeToMinutes(end) <= timeToMinutes(start)) {
+          showToast('End time must be after start time');
+          return;
+        }
+
+        const entries = getEntries().map(item =>
+          item.id === id ? { ...item, title, start, end, category: editingCategory } : item
+        );
+        setEntries(entries);
+        closeEditModal();
+        renderAll();
+        syncSmartDefaultTimes();
+        showToast('Entry updated');
+      });
+
+      document.getElementById('deleteEntryBtn').addEventListener('click', () => {
+        const id = editIdInput.value;
+        const entries = getEntries().filter(item => item.id !== id);
+        setEntries(entries);
+        closeEditModal();
+        renderAll();
+        syncSmartDefaultTimes();
+        showToast('Entry deleted');
+      });
+
+      // Date Navigation
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        const d = parseDateKey(selectedDate);
+        d.setDate(d.getDate() - (viewMode === 'week' ? 7 : 1));
+        selectedDate = toDateKey(d);
+        syncSmartDefaultTimes();
+        renderAll();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const d = parseDateKey(selectedDate);
+        d.setDate(d.getDate() + (viewMode === 'week' ? 7 : 1));
+        selectedDate = toDateKey(d);
+        syncSmartDefaultTimes();
+        renderAll();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        selectedDate = toDateKey(new Date());
+        syncSmartDefaultTimes();
+        renderAll();
+        scrollToHour(Math.max(0, new Date().getHours() - 2), true);
+      });
+
+      scrollToNowBtn.addEventListener('click', () => {
+        const h = new Date().getHours();
+        scrollToHour(Math.max(0, h - 2), true);
+      });
+
+      // Load Sample Day
+      document.getElementById('sampleDayBtn').addEventListener('click', () => {
+        const sample = [
+          { id: 's1', title: 'Inbox triage & daily planning', start: '09:00', end: '09:30', category: 'admin' },
+          { id: 's2', title: 'Morning standup', start: '09:30', end: '09:50', category: 'meeting' },
+          { id: 's3', title: 'Backend API refactor', start: '10:00', end: '11:45', category: 'focus' },
+          { id: 's4', title: 'Design review sync', start: '11:45', end: '12:30', category: 'meeting' },
+          { id: 's5', title: 'Lunch break', start: '12:30', end: '13:15', category: 'break' },
+          { id: 's6', title: 'Backend API refactor', start: '13:15', end: '15:00', category: 'focus' },
+          { id: 's7', title: 'PR reviews & documentation', start: '15:15', end: '16:30', category: 'focus' }
+        ];
+        setEntries(sample);
+        officeHoursData[selectedDate] = { entry: '09:00', exit: '17:00' };
+        saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+        syncSmartDefaultTimes();
+        setViewMode('day');
+        scrollToHour(8, true);
+        showToast('Sample workday loaded');
+      });
+
+      // Clear Day
+      document.getElementById('clearDayBtn').addEventListener('click', () => {
+        if (getEntries().length === 0) {
+          showToast('Nothing to clear');
+          return;
+        }
+        clearDateLabel.textContent = formatDateDisplay(selectedDate);
+        clearModal.classList.remove('hidden');
+      });
+
+      document.getElementById('cancelClearBtn').addEventListener('click', () => {
+        clearModal.classList.add('hidden');
+      });
+
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        setEntries([]);
+        clearModal.classList.add('hidden');
+        syncSmartDefaultTimes();
+        renderAll();
+        showToast('Day cleared');
+      });
+
+      // Copy Summary
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const entries = getEntries();
+        if (entries.length === 0) {
+          showToast('Log at least one entry first');
+          return;
+        }
+        let total = 0;
+        const lines = entries.map(e => {
+          const dur = timeToMinutes(e.end) - timeToMinutes(e.start);
+          total += dur;
+          return `${e.start}–${e.end} (${formatDuration(dur)}) — ${e.title}`;
+        });
+        const text = `DayLog (${formatDateDisplay(selectedDate)}) · Total: ${formatDurationClock(total)}\n` + lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Summary copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Summary copied to clipboard');
+        } catch (e) {
+          showToast('Could not copy summary');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Export & Backup Dropdown
+      exportMenuBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        exportDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => {
+        exportDropdown.classList.add('hidden');
+      });
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const dates = viewMode === 'week' ? getWeekDates(selectedDate) : [selectedDate];
+        const rows = [['Date', 'Start', 'End', 'Duration (min)', 'Category', 'Task', 'Office In', 'Office Out']];
+        let count = 0;
+        for (const dk of dates) {
+          const list = getEntries(dk);
+          const oh = getOfficeHours(dk);
+          for (const e of list) {
+            const dur = timeToMinutes(e.end) - timeToMinutes(e.start);
+            const cat = (CATEGORIES[e.category] || CATEGORIES.focus).label;
+            const safeTitle = `"${String(e.title).replace(/"/g, '""')}"`;
+            rows.push([dk, e.start, e.end, dur, cat, safeTitle, oh.entry || '', oh.exit || '']);
+            count++;
+          }
+        }
+        if (count === 0) {
+          showToast('No entries to export');
+          return;
+        }
+        const csv = rows.map(r => r.join(',')).join('\n');
+        downloadFile(`daylog-${viewMode}-${selectedDate}.csv`, csv, 'text/csv;charset=utf-8');
+        showToast('CSV exported');
+      });
+
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          entries: allData,
+          officeHours: officeHoursData
+        };
+        downloadFile(`daylog-backup-${toDateKey(new Date())}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Backup JSON downloaded');
+      });
+
+      document.getElementById('restoreJsonBtn').addEventListener('click', () => {
+        restoreFileInput.click();
+      });
+
+      restoreFileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && parsed.entries && typeof parsed.entries === 'object') {
+              allData = { ...allData, ...parsed.entries };
+              saveJSON(STORAGE_KEY, allData);
+            }
+            if (parsed && parsed.officeHours && typeof parsed.officeHours === 'object') {
+              officeHoursData = { ...officeHoursData, ...parsed.officeHours };
+              saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+            }
+            renderAll();
+            syncSmartDefaultTimes();
+            showToast('Backup restored');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+        restoreFileInput.value = '';
+      });
+
+      // Initialize
+      renderHourGrid();
+      syncSmartDefaultTimes();
+      renderTimerState();
+      renderAll();
+      scrollToHour(8, false);
+      setInterval(updateNowIndicator, 60000);
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
