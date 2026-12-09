@@ -163,6 +163,21 @@
         transition-duration: 0.01ms !important;
       }
     }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      header > div:nth-child(2),
+      #daySubViewToggle, #scrollToNowBtn, #doingNowBanner,
+      #sampleDayBtn, #copySummaryBtn, #exportMenuBtn, #clearDayBtn,
+      #shortcutsBtn, #themeToggleBtn, #prevDayBtn, #nextDayBtn,
+      #groupSortBtn, #groupSearchInput, #clearGroupSearchBtn, .group-cat-btn,
+      #editModal, #clearModal, #shortcutsModal, #toast {
+        display: none !important;
+      }
+      header { position: static !important; border-bottom: 1px solid #000 !important; background: #fff !important; }
+      main { display: block !important; padding: 12px 0 !important; }
+      section, aside > div { border: 1px solid #000 !important; height: auto !important; max-height: none !important; margin-bottom: 12px !important; background: #fff !important; }
+      #timelineScroll { overflow: visible !important; height: auto !important; }
+    }
   </style>
 </head>
 <body class="bg-[#F4F3EE] text-[#141413] min-h-screen flex flex-col">
@@ -220,6 +235,10 @@
             <button id="exportCsvBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
               <i data-lucide="table" class="w-3.5 h-3.5"></i>
               <span>Export CSV</span>
+            </button>
+            <button id="printSheetBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Print / PDF</span>
             </button>
             <button id="backupJsonBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
               <i data-lucide="save" class="w-3.5 h-3.5"></i>
@@ -299,15 +318,25 @@
               </button>
             </div>
 
-            <!-- Live Timer Start/Stop -->
-            <button
-              id="timerToggleBtn"
-              type="button"
-              class="border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] text-xs font-semibold px-3 py-2 rounded-sm transition-colors flex items-center gap-1.5 shrink-0 font-mono-num"
-            >
-              <i data-lucide="play" class="w-3 h-3"></i>
-              <span id="timerToggleLabel">Start</span>
-            </button>
+            <!-- Live Timer + Pomodoro Mode -->
+            <div class="flex items-center shrink-0">
+              <button
+                id="timerModeBtn"
+                type="button"
+                title="Timer mode: Stopwatch / 25m / 50m"
+                class="border border-r-0 border-[#D6D4CC] bg-[#F4F3EE] hover:bg-[#EAE8E1] text-[#575652] hover:text-[#141413] text-[11px] font-mono-num px-2 py-2 rounded-l-sm transition-colors"
+              >
+                ∞
+              </button>
+              <button
+                id="timerToggleBtn"
+                type="button"
+                class="border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] text-xs font-semibold px-3 py-2 rounded-r-sm transition-colors flex items-center gap-1.5 font-mono-num"
+              >
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span id="timerToggleLabel">Start</span>
+              </button>
+            </div>
 
             <!-- Submit Button -->
             <button
@@ -456,48 +485,81 @@
         </div>
       </div>
 
-      <!-- Time Spent Per Task / Quick Glance -->
+      <!-- Time Spent Per Task & To-Do List -->
       <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex-1 flex flex-col min-h-[260px] max-h-[calc(100vh-380px)]">
-        <div class="flex items-center justify-between mb-2 pb-2 border-b border-[#D6D4CC] gap-2">
-          <div class="flex items-center gap-2">
-            <h2 id="taskBreakdownHeading" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Time by Task</h2>
-            <span id="filteredTaskTotal" class="hidden text-[10px] font-mono-num font-semibold border border-[#141413] bg-[#EAE8E1] text-[#141413] px-1.5 py-0.5 rounded-sm">0m</span>
+        <!-- Sidebar Tab Header -->
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#D6D4CC] gap-2">
+          <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
+            <button id="sidebarTabTasksBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE]">
+              <span id="taskBreakdownHeading">Time by Task</span>
+            </button>
+            <button id="sidebarTabTodoBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1">
+              <span>To-Do</span>
+              <span id="todoCountBadge" class="text-[10px] font-mono-num">0</span>
+            </button>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
-              <button id="groupModeTasksBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium bg-[#141413] text-[#F4F3EE]">Tasks</button>
-              <button id="groupModeTagsBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium text-[#575652] hover:text-[#141413]">#Tags</button>
+          <span id="filteredTaskTotal" class="hidden text-[10px] font-mono-num font-semibold border border-[#141413] bg-[#EAE8E1] text-[#141413] px-1.5 py-0.5 rounded-sm">0m</span>
+        </div>
+
+        <!-- Panel A: Time by Task -->
+        <div id="sidebarTasksPanel" class="flex-1 flex flex-col min-h-0">
+          <div class="mb-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
+                <button id="groupModeTasksBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium bg-[#141413] text-[#F4F3EE]">Tasks</button>
+                <button id="groupModeTagsBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-medium text-[#575652] hover:text-[#141413]">#Tags</button>
+              </div>
+              <button id="groupSortBtn" type="button" title="Toggle sort order" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] transition-colors">
+                Sort: Time ↓
+              </button>
             </div>
-            <button id="groupSortBtn" type="button" title="Toggle sort order" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] transition-colors">
-              Sort: Time ↓
-            </button>
+            <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category">
+              <button type="button" data-group-cat="all" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] transition-colors">All</button>
+              <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-focus)]"></span>Work</button>
+              <button type="button" data-group-cat="meeting" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-meeting)]"></span>Meeting</button>
+              <button type="button" data-group-cat="admin" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-admin)]"></span>Admin</button>
+              <button type="button" data-group-cat="break" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-break)]"></span>Break</button>
+            </div>
+            <div class="relative">
+              <input
+                id="groupSearchInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Filter tasks by name..."
+                class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-2.5 py-1 pr-7 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none transition-colors"
+              />
+              <button id="clearGroupSearchBtn" type="button" title="Clear filter" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-[#6B6963] hover:text-[#141413] p-0.5">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="tagFilterRow" class="hidden flex items-center gap-1 flex-wrap pt-0.5"></div>
+          </div>
+          <div id="taskSummaryList" class="flex-1 overflow-y-auto timeline-scroll space-y-2 pr-1">
+            <!-- Populated by JS -->
           </div>
         </div>
-        <!-- Group View Filters -->
-        <div class="mb-2.5 space-y-1.5">
-          <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category">
-            <button type="button" data-group-cat="all" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] transition-colors">All</button>
-            <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-focus)]"></span>Work</button>
-            <button type="button" data-group-cat="meeting" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-meeting)]"></span>Meeting</button>
-            <button type="button" data-group-cat="admin" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-admin)]"></span>Admin</button>
-            <button type="button" data-group-cat="break" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-break)]"></span>Break</button>
-          </div>
-          <div class="relative">
+
+        <!-- Panel B: To-Do List -->
+        <div id="sidebarTodoPanel" class="hidden anim-fade-slide flex-1 flex flex-col min-h-0">
+          <form id="todoAddForm" class="flex items-center gap-1.5 mb-2.5">
+            <button id="todoCatCycleBtn" type="button" title="Cycle category (Work / Meeting / Admin / Break)" class="p-1.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] rounded-sm shrink-0">
+              <span id="todoCatDot" class="block w-2.5 h-2.5 rounded-full bg-[var(--cat-focus)]"></span>
+            </button>
             <input
-              id="groupSearchInput"
+              id="todoInput"
               type="text"
+              required
               autocomplete="off"
-              placeholder="Filter tasks by name..."
-              class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-2.5 py-1 pr-7 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none transition-colors"
+              placeholder="Add a to-do for later..."
+              class="flex-1 min-w-0 bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-2.5 py-1 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none"
             />
-            <button id="clearGroupSearchBtn" type="button" title="Clear filter" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-[#6B6963] hover:text-[#141413] p-0.5">
-              <i data-lucide="x" class="w-3 h-3"></i>
+            <button type="submit" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-medium px-2.5 py-1 rounded-sm shrink-0">
+              Add
             </button>
+          </form>
+          <div id="todoListContainer" class="flex-1 overflow-y-auto timeline-scroll space-y-1.5 pr-1">
+            <!-- Populated by JS -->
           </div>
-          <div id="tagFilterRow" class="hidden flex items-center gap-1 flex-wrap pt-0.5"></div>
-        </div>
-        <div id="taskSummaryList" class="flex-1 overflow-y-auto timeline-scroll space-y-2 pr-1">
-          <!-- Populated by JS -->
         </div>
       </div>
     </aside>
@@ -537,10 +599,22 @@
             <button type="button" data-edit-cat="break" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Break</button>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-[#D6D4CC]">
-          <button id="deleteEntryBtn" type="button" class="text-xs font-medium text-[#141413] underline underline-offset-4 hover:opacity-70 px-2 py-1.5 transition">
-            Delete entry
-          </button>
+        <div>
+          <label for="editNotesInput" class="block text-xs font-medium text-[#575652] mb-1">Notes</label>
+          <textarea id="editNotesInput" rows="2" placeholder="Optional notes, PR links, or takeaways..." class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-3 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white resize-none"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D6D4CC]">
+          <div class="flex items-center gap-2">
+            <button id="deleteEntryBtn" type="button" class="text-xs font-medium text-[#141413] underline underline-offset-4 hover:opacity-70 py-1.5 transition">
+              Delete entry
+            </button>
+            <button id="splitEntryBtn" type="button" title="Split into two halves" class="text-[11px] font-medium text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-2 py-1 rounded-sm transition">
+              Split
+            </button>
+            <button id="duplicateEntryBtn" type="button" title="Duplicate after this block" class="text-[11px] font-medium text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-2 py-1 rounded-sm transition">
+              Duplicate
+            </button>
+          </div>
           <div class="flex items-center gap-2">
             <button id="cancelEditBtn" type="button" class="text-xs font-medium text-[#575652] border border-[#D6D4CC] hover:border-[#141413] px-3 py-1.5 rounded-sm transition">
               Cancel
@@ -588,7 +662,10 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#141413] text-[#F4F3EE] text-xs font-mono-num px-3.5 py-2 rounded-sm border border-[#141413]"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#141413] text-[#F4F3EE] text-xs font-mono-num px-3.5 py-2 rounded-sm border border-[#141413] flex items-center gap-3">
+    <span id="toastMsg"></span>
+    <button id="toastUndoBtn" type="button" class="hidden underline underline-offset-4 font-semibold hover:opacity-80">Undo</button>
+  </div>
 
   <script>
     (function () {
@@ -598,6 +675,7 @@
       const THEME_KEY = 'daylog_theme_v1';
       const GOAL_KEY = 'daylog_goal_hours_v1';
       const NUDGE_KEY = 'daylog_nudge_mins_v1';
+      const TODO_KEY = 'daylog_todos_v1';
       const HOUR_HEIGHT = 72; // px per hour
       const START_HOUR = 0;
       const END_HOUR = 24;
@@ -645,6 +723,9 @@
       let allData = loadJSON(STORAGE_KEY, {});
       let officeHoursData = loadJSON(OFFICE_HOURS_KEY, {});
       let activeTimer = loadJSON(TIMER_KEY, null);
+      let todos = loadJSON(TODO_KEY, []);
+      let todoCategory = 'focus';
+      let sidebarTab = 'tasks'; // 'tasks' | 'todo'
       let selectedDate = toDateKey(new Date());
       let viewMode = 'day'; // 'day' | 'week'
       let daySubView = 'timeline'; // 'timeline' | 'list'
@@ -657,6 +738,8 @@
       let dailyGoalHours = Number(loadJSON(GOAL_KEY, 8)) || 8;
       let nudgeMinutes = loadJSON(NUDGE_KEY, 60); // 60 | 90 | 0 (off)
       let dragState = null;
+      let timerTargetMins = 0; // 0 = stopwatch, 25 = 25m pomodoro, 50 = 50m
+      let undoSnapshot = null;
       let lastSidebarEntries = [];
       let lastSidebarLabel = 'Today';
       let editingCategory = 'focus';
@@ -696,6 +779,20 @@
       const breakNudgeBadge = document.getElementById('breakNudgeBadge');
       const nudgeCycleBtn = document.getElementById('nudgeCycleBtn');
       const shortcutsModal = document.getElementById('shortcutsModal');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastUndoBtn = document.getElementById('toastUndoBtn');
+      const timerModeBtn = document.getElementById('timerModeBtn');
+      const editNotesInput = document.getElementById('editNotesInput');
+      const sidebarTabTasksBtn = document.getElementById('sidebarTabTasksBtn');
+      const sidebarTabTodoBtn = document.getElementById('sidebarTabTodoBtn');
+      const sidebarTasksPanel = document.getElementById('sidebarTasksPanel');
+      const sidebarTodoPanel = document.getElementById('sidebarTodoPanel');
+      const todoCountBadge = document.getElementById('todoCountBadge');
+      const todoAddForm = document.getElementById('todoAddForm');
+      const todoInput = document.getElementById('todoInput');
+      const todoCatCycleBtn = document.getElementById('todoCatCycleBtn');
+      const todoCatDot = document.getElementById('todoCatDot');
+      const todoListContainer = document.getElementById('todoListContainer');
       const currentDateLabel = document.getElementById('currentDateLabel');
       const categoryRatioLabel = document.getElementById('categoryRatioLabel');
       const toastEl = document.getElementById('toast');
@@ -856,14 +953,35 @@
           .replace(/"/g, '&quot;');
       }
 
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove('opacity-0', 'translate-y-2');
+      function showToast(msg, canUndo = false) {
+        toastMsg.textContent = msg;
+        toastUndoBtn.classList.toggle('hidden', !canUndo);
+        toastEl.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toastEl.classList.add('pointer-events-auto');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toastEl.classList.add('opacity-0', 'translate-y-2');
-        }, 2200);
+          toastEl.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+          toastEl.classList.remove('pointer-events-auto');
+        }, canUndo ? 4500 : 2200);
       }
+
+      function saveUndoSnapshot(dateKey = selectedDate) {
+        undoSnapshot = {
+          dateKey,
+          entries: JSON.parse(JSON.stringify(getEntries(dateKey)))
+        };
+      }
+
+      toastUndoBtn.addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        const snap = undoSnapshot;
+        undoSnapshot = null;
+        setEntries(snap.entries, snap.dateKey);
+        selectedDate = snap.dateKey;
+        syncSmartDefaultTimes();
+        renderAll();
+        showToast('Undone');
+      });
 
       function getEntries(dateKey = selectedDate) {
         return (allData[dateKey] || []).slice().sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
@@ -1132,11 +1250,24 @@
         nudgeCycleBtn.textContent = nudgeMinutes > 0 ? `Nudge: ${nudgeMinutes}m` : 'Nudge: Off';
         const tick = () => {
           const elapsedMs = Date.now() - activeTimer.startedAt;
-          const str = formatElapsed(elapsedMs);
-          doingNowElapsed.textContent = str;
-          timerToggleLabel.textContent = `Stop ${str}`;
-          const elapsedMins = elapsedMs / 60000;
-          breakNudgeBadge.classList.toggle('hidden', !(nudgeMinutes > 0 && elapsedMins >= nudgeMinutes));
+          const tMins = activeTimer.targetMins || 0;
+          if (tMins > 0) {
+            const remMs = tMins * 60000 - elapsedMs;
+            if (remMs <= 0) {
+              stopLiveTimer(true);
+              return;
+            }
+            const remStr = formatElapsed(remMs);
+            doingNowElapsed.textContent = `-${remStr}`;
+            timerToggleLabel.textContent = `Stop -${remStr}`;
+            breakNudgeBadge.classList.add('hidden');
+          } else {
+            const str = formatElapsed(elapsedMs);
+            doingNowElapsed.textContent = str;
+            timerToggleLabel.textContent = `Stop ${str}`;
+            const elapsedMins = elapsedMs / 60000;
+            breakNudgeBadge.classList.toggle('hidden', !(nudgeMinutes > 0 && elapsedMins >= nudgeMinutes));
+          }
         };
         tick();
         timerInterval = setInterval(tick, 1000);
@@ -1156,7 +1287,8 @@
           category: selectedCategory,
           start: startStr,
           dateKey: toDateKey(now),
-          startedAt: Date.now()
+          startedAt: Date.now(),
+          targetMins: timerTargetMins
         };
         saveJSON(TIMER_KEY, activeTimer);
         taskInput.value = '';
@@ -1164,7 +1296,7 @@
         showToast(`Started "${title}"`);
       }
 
-      function stopLiveTimer() {
+      function stopLiveTimer(autoCompleted = false) {
         if (!activeTimer) return;
         const now = new Date();
         const endMinsRaw = now.getHours() * 60 + now.getMinutes();
@@ -1192,7 +1324,7 @@
         selectedDate = targetDate;
         syncSmartDefaultTimes();
         renderAll();
-        showToast(`Logged "${loggedTitle}" (${formatDuration(dur)})`);
+        showToast(autoCompleted ? `Session complete — logged "${loggedTitle}"` : `Logged "${loggedTitle}" (${formatDuration(dur)})`);
       }
 
       function renderSidebarSummary(entries, labelText) {
@@ -1370,7 +1502,7 @@
               <div class="flex items-center gap-3 min-w-0">
                 <span class="text-xs font-mono-num text-[#575652] shrink-0">${item.start} – ${item.end}</span>
                 <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
-                <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}</span>
+                <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="text-[10px] font-normal text-[#6B6963]">· note</span>' : ''}</span>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-[10px] text-[#6B6963] hidden sm:inline">${cat.label}</span>
@@ -1432,8 +1564,50 @@
         }).join('');
       }
 
+      function renderTodos() {
+        const pendingCount = todos.filter(t => !t.done).length;
+        todoCountBadge.textContent = String(pendingCount);
+
+        if (todos.length === 0) {
+          todoListContainer.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center py-8">
+              <p class="text-xs text-[#8A8882]">Add tasks here and push them to your timeline whenever ready.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = todos.slice().sort((a, b) => Number(a.done) - Number(b.done));
+        todoListContainer.innerHTML = sorted.map(t => {
+          const cat = CATEGORIES[t.category] || CATEGORIES.focus;
+          return `
+            <div class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2 ${t.done ? 'opacity-60' : ''}">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <button type="button" data-todo-toggle="${escapeHtml(t.id)}" title="Mark done" class="w-4 h-4 rounded-sm border border-[#141413] flex items-center justify-center shrink-0 ${t.done ? 'bg-[#141413] text-[#F4F3EE]' : 'bg-[#FAF9F5]'}">
+                  ${t.done ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+                </button>
+                <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                <span class="text-xs text-[#141413] truncate ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-todo-schedule="${escapeHtml(t.id)}" title="Send to timeline quick-add" class="text-[10px] font-mono-num font-medium border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-1.5 py-0.5 rounded-sm transition-colors">
+                  → Timeline
+                </button>
+                <button type="button" data-todo-start="${escapeHtml(t.id)}" title="Start timer now" class="text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
+                  ▶
+                </button>
+                <button type="button" data-todo-del="${escapeHtml(t.id)}" title="Remove to-do" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">
+                  ×
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAll() {
         renderRecentTasks();
+        renderTodos();
 
         if (viewMode === 'week') {
           currentDateLabel.textContent = formatWeekDisplay(selectedDate);
@@ -1505,7 +1679,7 @@
                   <div class="absolute left-0 top-0 bottom-0 w-1 ${cat.accent}"></div>
                   <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
                     <div class="flex items-center justify-between gap-2 min-w-0">
-                      <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}</span>
+                      <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="opacity-60 font-normal" title="Has notes">· note</span>' : ''}</span>
                       <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm shrink-0 ${cat.badge}">${formatDuration(dur)}</span>
                     </div>
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
@@ -1575,6 +1749,7 @@
           openEditModal(st.id);
           return;
         }
+        saveUndoSnapshot();
         const entries = getEntries().map(item =>
           item.id === st.id
             ? { ...item, start: minutesToTime(st.newStart), end: minutesToTime(st.newEnd) }
@@ -1585,7 +1760,7 @@
         renderAll();
         showToast(st.mode === 'move'
           ? `Moved to ${minutesToTime(st.newStart)} – ${minutesToTime(st.newEnd)}`
-          : `Resized to ${formatDuration(st.newEnd - st.newStart)}`);
+          : `Resized to ${formatDuration(st.newEnd - st.newStart)}`, true);
       });
 
       // Click empty gap on timeline to pre-fill start/end
@@ -1645,6 +1820,7 @@
         editTitleInput.value = item.title;
         editStartInput.value = item.start;
         editEndInput.value = item.end;
+        editNotesInput.value = item.notes || '';
         setEditCategory(item.category || 'focus');
         editModal.classList.remove('hidden');
       }
@@ -1872,6 +2048,17 @@
       });
 
       // Live Timer Controls
+      timerModeBtn.addEventListener('click', () => {
+        if (activeTimer) return;
+        timerTargetMins = timerTargetMins === 0 ? 25 : (timerTargetMins === 25 ? 50 : 0);
+        timerModeBtn.textContent = timerTargetMins === 0 ? '∞' : `${timerTargetMins}m`;
+        showToast(timerTargetMins === 0 ? 'Timer: Stopwatch' : `Timer: ${timerTargetMins}m countdown`);
+      });
+
+      document.getElementById('printSheetBtn').addEventListener('click', () => {
+        window.print();
+      });
+
       timerToggleBtn.addEventListener('click', () => {
         if (activeTimer) stopLiveTimer();
         else startLiveTimer();
@@ -1952,8 +2139,9 @@
           return;
         }
 
+        const notes = editNotesInput.value.trim();
         const entries = getEntries().map(item =>
-          item.id === id ? { ...item, title, start, end, category: editingCategory } : item
+          item.id === id ? { ...item, title, start, end, category: editingCategory, notes } : item
         );
         setEntries(entries);
         closeEditModal();
@@ -1963,13 +2151,68 @@
       });
 
       document.getElementById('deleteEntryBtn').addEventListener('click', () => {
+        saveUndoSnapshot();
         const id = editIdInput.value;
         const entries = getEntries().filter(item => item.id !== id);
         setEntries(entries);
         closeEditModal();
         renderAll();
         syncSmartDefaultTimes();
-        showToast('Entry deleted');
+        showToast('Entry deleted', true);
+      });
+
+      document.getElementById('splitEntryBtn').addEventListener('click', () => {
+        const id = editIdInput.value;
+        const entries = getEntries();
+        const idx = entries.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const item = entries[idx];
+        const sMin = timeToMinutes(item.start);
+        const eMin = timeToMinutes(item.end);
+        if (eMin - sMin < 10) {
+          showToast('Need at least 10m to split');
+          return;
+        }
+        saveUndoSnapshot();
+        const mid = Math.floor((sMin + eMin) / 2);
+        const first = { ...item, end: minutesToTime(mid) };
+        const second = {
+          ...item,
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          start: minutesToTime(mid)
+        };
+        entries.splice(idx, 1, first, second);
+        setEntries(entries);
+        closeEditModal();
+        renderAll();
+        syncSmartDefaultTimes();
+        showToast('Entry split in two', true);
+      });
+
+      document.getElementById('duplicateEntryBtn').addEventListener('click', () => {
+        const id = editIdInput.value;
+        const entries = getEntries();
+        const item = entries.find(x => x.id === id);
+        if (!item) return;
+        const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
+        const newStart = timeToMinutes(item.end);
+        const newEnd = Math.min(23 * 60 + 59, newStart + dur);
+        if (newEnd <= newStart) {
+          showToast('No room left in day');
+          return;
+        }
+        const copy = {
+          ...item,
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          start: minutesToTime(newStart),
+          end: minutesToTime(newEnd)
+        };
+        entries.push(copy);
+        setEntries(entries);
+        closeEditModal();
+        renderAll();
+        syncSmartDefaultTimes();
+        showToast('Entry duplicated');
       });
 
       // Date Navigation
@@ -2036,11 +2279,12 @@
       });
 
       document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        saveUndoSnapshot();
         setEntries([]);
         clearModal.classList.add('hidden');
         syncSmartDefaultTimes();
         renderAll();
-        showToast('Day cleared');
+        showToast('Day cleared', true);
       });
 
       // Copy Summary
@@ -2131,7 +2375,8 @@
           version: 1,
           exportedAt: new Date().toISOString(),
           entries: allData,
-          officeHours: officeHoursData
+          officeHours: officeHoursData,
+          todos
         };
         downloadFile(`daylog-backup-${toDateKey(new Date())}.json`, JSON.stringify(payload, null, 2), 'application/json');
         showToast('Backup JSON downloaded');
@@ -2155,6 +2400,10 @@
             if (parsed && parsed.officeHours && typeof parsed.officeHours === 'object') {
               officeHoursData = { ...officeHoursData, ...parsed.officeHours };
               saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+            }
+            if (parsed && Array.isArray(parsed.todos)) {
+              todos = parsed.todos;
+              saveJSON(TODO_KEY, todos);
             }
             renderAll();
             syncSmartDefaultTimes();
@@ -2187,6 +2436,99 @@
         currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
         saveJSON(THEME_KEY, currentTheme);
         applyTheme(currentTheme);
+      });
+
+      // Sidebar Tabs & To-Do List Listeners
+      function setSidebarTab(tab) {
+        sidebarTab = tab;
+        const isTasks = tab === 'tasks';
+        sidebarTasksPanel.classList.toggle('hidden', !isTasks);
+        sidebarTodoPanel.classList.toggle('hidden', isTasks);
+        sidebarTabTasksBtn.className = isTasks
+          ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE]'
+          : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413]';
+        sidebarTabTodoBtn.className = !isTasks
+          ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE] flex items-center gap-1'
+          : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1';
+      }
+
+      sidebarTabTasksBtn.addEventListener('click', () => setSidebarTab('tasks'));
+      sidebarTabTodoBtn.addEventListener('click', () => {
+        setSidebarTab('todo');
+        todoInput.focus();
+      });
+
+      const catKeys = ['focus', 'meeting', 'admin', 'break'];
+      todoCatCycleBtn.addEventListener('click', () => {
+        const idx = catKeys.indexOf(todoCategory);
+        todoCategory = catKeys[(idx + 1) % catKeys.length];
+        todoCatDot.className = `block w-2.5 h-2.5 rounded-full ${CATEGORIES[todoCategory].dot}`;
+      });
+
+      todoAddForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = todoInput.value.trim();
+        if (!title) return;
+        todos.unshift({
+          id: 'td_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title,
+          category: todoCategory,
+          done: false
+        });
+        saveJSON(TODO_KEY, todos);
+        todoInput.value = '';
+        renderTodos();
+        showToast('Added to To-Do list');
+      });
+
+      todoListContainer.addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-todo-toggle]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.todoToggle;
+          todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-todo-del]');
+        if (delBtn) {
+          const id = delBtn.dataset.todoDel;
+          todos = todos.filter(t => t.id !== id);
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+          return;
+        }
+
+        const schedBtn = e.target.closest('[data-todo-schedule]');
+        if (schedBtn) {
+          const id = schedBtn.dataset.todoSchedule;
+          const item = todos.find(t => t.id === id);
+          if (!item) return;
+          taskInput.value = item.title;
+          setSelectedCategory(item.category || 'focus');
+          if (viewMode === 'week') setViewMode('day');
+          taskInput.focus();
+          showToast('Ready in quick-add — adjust time & press Add');
+          return;
+        }
+
+        const startBtn = e.target.closest('[data-todo-start]');
+        if (startBtn) {
+          if (activeTimer) {
+            showToast('Stop current timer first');
+            return;
+          }
+          const id = startBtn.dataset.todoStart;
+          const item = todos.find(t => t.id === id);
+          if (!item) return;
+          taskInput.value = item.title;
+          setSelectedCategory(item.category || 'focus');
+          startLiveTimer();
+          todos = todos.map(t => t.id === id ? { ...t, done: true } : t);
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+        }
       });
 
       // Initialize
