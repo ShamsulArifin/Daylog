@@ -313,7 +313,7 @@
       <form id="quickAddForm" class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
           <!-- Task Name -->
-          <div class="flex-1 min-w-0 relative">
+          <div class="flex-1 min-w-[200px] relative">
             <input
               id="taskInput"
               type="text"
@@ -324,8 +324,8 @@
             />
           </div>
 
-          <!-- Time Range + Quick Duration + Category + Add/Timer -->
-          <div class="flex flex-wrap items-center gap-2">
+          <!-- Time Range + Quick Duration + Timer + Add -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div class="flex items-center gap-1.5 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5">
               <input id="startTimeInput" type="time" required class="text-xs font-medium text-[#141413] focus:outline-none bg-transparent font-mono-num" />
               <span class="text-[#8A8882] text-xs">→</span>
@@ -339,12 +339,6 @@
               <button type="button" data-dur="30" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">30m</button>
               <button type="button" data-dur="60" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">1h</button>
               <button type="button" data-dur="120" class="dur-pill px-2 py-1 text-[11px] font-medium font-mono-num text-[#575652] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">2h</button>
-            </div>
-
-            <!-- Category Selector -->
-            <div class="flex items-center gap-0.5 border border-[#D6D4CC] rounded-sm p-0.5 bg-[#F4F3EE] flex-wrap" role="group" aria-label="Task category">
-              <div id="quickCatGroup" class="flex items-center gap-0.5 flex-wrap"></div>
-              <button id="manageCatsQuickBtn" type="button" title="Add or edit categories" class="px-1.5 py-1 rounded-sm text-xs font-mono-num text-[#6B6963] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">+</button>
             </div>
 
             <!-- Live Timer + Pomodoro Mode -->
@@ -376,6 +370,12 @@
               <span>Add</span>
             </button>
           </div>
+        </div>
+
+        <!-- Category Selector Row (wraps cleanly for any number of categories) -->
+        <div class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Task category">
+          <div id="quickCatGroup" class="flex items-center gap-1 flex-wrap"></div>
+          <button id="manageCatsQuickBtn" type="button" title="Add or edit categories" class="px-2 py-0.5 rounded-sm text-xs font-mono-num border border-dashed border-[#D6D4CC] hover:border-[#141413] text-[#6B6963] hover:text-[#141413] transition-colors">+</button>
         </div>
 
         <!-- One-Click Repeat Tasks Strip -->
@@ -503,7 +503,7 @@
         <div id="categoryBar" class="mt-3 h-2 w-full bg-[#EAE8E1] border border-[#D6D4CC] overflow-hidden flex"></div>
 
         <!-- Category Legend -->
-        <div id="categoryLegend" class="mt-3 grid grid-cols-2 gap-1.5 text-xs"></div>
+        <div id="categoryLegend" class="mt-3 grid grid-cols-2 gap-1.5 text-xs max-h-28 overflow-y-auto timeline-scroll pr-0.5"></div>
 
         <!-- Office Entry & Exit -->
         <div id="officeHoursSection" class="mt-3 pt-3 border-t border-[#D6D4CC]">
