@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -200,6 +200,7 @@
         <div class="flex items-center border border-[#141413] rounded-sm bg-[#FAF9F5] divide-x divide-[#D6D4CC]">
           <button id="modeDayBtn" type="button" class="px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors">Day</button>
           <button id="modeWeekBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors">Week</button>
+          <button id="modeMonthBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors">Month</button>
         </div>
 
         <div class="flex items-center border border-[#141413] rounded-sm bg-[#FAF9F5]">
@@ -247,6 +248,24 @@
             <button id="restoreJsonBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2 border-t border-[#D6D4CC]">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Restore JSON</span>
+            </button>
+            <div class="border-t border-[#D6D4CC] my-1"></div>
+            <button id="copyMarkdownBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Copy Markdown</span>
+            </button>
+            <button id="copyByTagBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="hash" class="w-3.5 h-3.5"></i>
+              <span>Copy by #Tag</span>
+            </button>
+            <div class="border-t border-[#D6D4CC] my-1"></div>
+            <button id="openTemplatesBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>Routines</span>
+            </button>
+            <button id="openLabelsBtn" type="button" class="w-full text-left px-3 py-1.5 text-xs text-[#141413] hover:bg-[#EAE8E1] flex items-center gap-2">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+              <span>Category Labels</span>
             </button>
             <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
           </div>
@@ -375,6 +394,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs">
+          <button id="zoomToggleBtn" type="button" title="Toggle timeline zoom (Compact / Normal / Expanded)" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
+            Zoom: 1×
+          </button>
           <button id="scrollToNowBtn" type="button" class="text-xs font-medium text-[#141413] hover:underline underline-offset-4 px-1.5 py-0.5 transition-colors">
             Jump to now
           </button>
@@ -432,6 +454,14 @@
       <!-- Week View: 7-Day Summary -->
       <div id="weekViewContainer" class="hidden anim-fade-slide flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
         <div id="weekDaysList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Month View: Calendar Heatmap -->
+      <div id="monthViewContainer" class="hidden anim-fade-slide flex-1 overflow-y-auto timeline-scroll p-4 bg-[#FAF9F5]">
+        <div class="grid grid-cols-7 gap-1.5 mb-2 text-center text-[10px] font-mono-num uppercase text-[#6B6963]">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5"></div>
       </div>
     </section>
 
@@ -514,8 +544,8 @@
               </button>
             </div>
             <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category">
-              <button type="button" data-group-cat="all" class="group-cat-btn px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] transition-colors">All</button>
-              <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-focus)]"></span>Work</button>
+              <button type="button" data-group-cat="all" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">All</button>
+              <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border bg-[var(--cat-focus)] text-[#FAF9F5] border-[var(--cat-focus)] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>Work</button>
               <button type="button" data-group-cat="meeting" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-meeting)]"></span>Meeting</button>
               <button type="button" data-group-cat="admin" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-admin)]"></span>Admin</button>
               <button type="button" data-group-cat="break" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-break)]"></span>Break</button>
@@ -640,6 +670,57 @@
     </div>
   </div>
 
+  <!-- Routines / Templates Modal -->
+  <div id="templatesModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Daily Routines</h3>
+        <button id="closeTemplatesBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="saveTemplateForm" class="flex items-center gap-2 mb-3">
+        <input id="templateNameInput" type="text" required autocomplete="off" placeholder="Save today as routine (e.g., Standard Day)" class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
+        <button type="submit" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-3 py-1.5 rounded-sm shrink-0">Save</button>
+      </form>
+      <div id="templatesList" class="space-y-2 max-h-60 overflow-y-auto timeline-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Custom Category Labels Modal -->
+  <div id="labelsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Category Labels</h3>
+        <button id="closeLabelsBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="labelsForm" class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[var(--cat-focus)] shrink-0"></span>
+          <input id="labelFocusInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[var(--cat-meeting)] shrink-0"></span>
+          <input id="labelMeetingInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[var(--cat-admin)] shrink-0"></span>
+          <input id="labelAdminInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[var(--cat-break)] shrink-0"></span>
+          <input id="labelBreakInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#D6D4CC]">
+          <button id="cancelLabelsBtn" type="button" class="text-xs font-medium text-[#575652] border border-[#D6D4CC] px-3 py-1.5 rounded-sm">Cancel</button>
+          <button type="submit" class="bg-[#141413] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm">Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Shortcuts Modal -->
   <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
     <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
@@ -676,7 +757,12 @@
       const GOAL_KEY = 'daylog_goal_hours_v1';
       const NUDGE_KEY = 'daylog_nudge_mins_v1';
       const TODO_KEY = 'daylog_todos_v1';
-      const HOUR_HEIGHT = 72; // px per hour
+      const TEMPLATES_KEY = 'daylog_templates_v1';
+      const CAT_LABELS_KEY = 'daylog_cat_labels_v1';
+      const ZOOM_KEY = 'daylog_zoom_v1';
+      const ZOOM_LEVELS = { compact: 42, normal: 72, expanded: 108 };
+      let zoomMode = loadJSON(ZOOM_KEY, 'normal');
+      let HOUR_HEIGHT = ZOOM_LEVELS[zoomMode] || 72;
       const START_HOUR = 0;
       const END_HOUR = 24;
 
@@ -727,10 +813,12 @@
       let todoCategory = 'focus';
       let sidebarTab = 'tasks'; // 'tasks' | 'todo'
       let selectedDate = toDateKey(new Date());
-      let viewMode = 'day'; // 'day' | 'week'
+      let viewMode = 'day'; // 'day' | 'week' | 'month'
+      let templates = loadJSON(TEMPLATES_KEY, []);
+      let customLabels = loadJSON(CAT_LABELS_KEY, null);
       let daySubView = 'timeline'; // 'timeline' | 'list'
       let selectedCategory = 'focus';
-      let groupFilterCategory = 'all';
+      let groupFilterCategory = 'focus';
       let groupFilterQuery = '';
       let groupSortBy = 'time'; // 'time' | 'name'
       let groupMode = 'tasks'; // 'tasks' | 'tags'
@@ -800,6 +888,14 @@
       // New feature DOM refs
       const modeDayBtn = document.getElementById('modeDayBtn');
       const modeWeekBtn = document.getElementById('modeWeekBtn');
+      const modeMonthBtn = document.getElementById('modeMonthBtn');
+      const monthViewContainer = document.getElementById('monthViewContainer');
+      const monthHeatmapGrid = document.getElementById('monthHeatmapGrid');
+      const zoomToggleBtn = document.getElementById('zoomToggleBtn');
+      const templatesModal = document.getElementById('templatesModal');
+      const templatesList = document.getElementById('templatesList');
+      const templateNameInput = document.getElementById('templateNameInput');
+      const labelsModal = document.getElementById('labelsModal');
       const mainPanelTitle = document.getElementById('mainPanelTitle');
       const daySubViewToggle = document.getElementById('daySubViewToggle');
       const subViewTimelineBtn = document.getElementById('subViewTimelineBtn');
@@ -896,6 +992,36 @@
           return 'Today · ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         }
         return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function applyCustomLabels() {
+        if (customLabels && typeof customLabels === 'object') {
+          for (const k of ['focus', 'meeting', 'admin', 'break']) {
+            if (customLabels[k]) CATEGORIES[k].label = customLabels[k];
+          }
+        }
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          const sp = b.querySelector('span:last-child');
+          if (sp && CATEGORIES[b.dataset.cat]) sp.textContent = CATEGORIES[b.dataset.cat].label;
+        });
+        document.querySelectorAll('.group-cat-btn').forEach(b => {
+          const k = b.dataset.groupCat;
+          if (k !== 'all' && CATEGORIES[k]) {
+            const dot = b.querySelector('span');
+            b.innerHTML = '';
+            if (dot) b.appendChild(dot);
+            b.appendChild(document.createTextNode(CATEGORIES[k].label));
+          }
+        });
+        document.querySelectorAll('.edit-cat-btn').forEach(b => {
+          const k = b.dataset.editCat;
+          if (CATEGORIES[k]) b.textContent = CATEGORIES[k].label;
+        });
+      }
+
+      function formatMonthDisplay(anchorKey) {
+        const d = parseDateKey(anchorKey);
+        return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
       }
 
       function formatWeekDisplay(anchorKey) {
@@ -1605,17 +1731,80 @@
         }).join('');
       }
 
+      function renderMonthView() {
+        const anchor = parseDateKey(selectedDate);
+        const year = anchor.getFullYear();
+        const month = anchor.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startOffset = (firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1);
+        const daysInMonth = lastDay.getDate();
+
+        let monthEntries = [];
+        const dayCells = [];
+        for (let i = 0; i < startOffset; i++) {
+          dayCells.push('<div class="h-16 rounded-sm border border-transparent"></div>');
+        }
+
+        const todayKey = toDateKey(new Date());
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dk = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const list = getEntries(dk);
+          monthEntries = monthEntries.concat(list);
+          const mins = list.reduce((acc, e) => acc + Math.max(0, timeToMinutes(e.end) - timeToMinutes(e.start)), 0);
+          const hrs = mins / 60;
+          let bgCls = 'bg-[#F4F3EE] border-[#D6D4CC]';
+          if (hrs >= 6) bgCls = 'bg-[#141413] text-[#F4F3EE] border-[#141413]';
+          else if (hrs >= 3) bgCls = 'bg-[#EAE8E1] border-[#141413]';
+          else if (hrs > 0) bgCls = 'bg-[#FAF9F5] border-[#575652]';
+
+          const isToday = dk === todayKey;
+          dayCells.push(`
+            <button type="button" data-jump-date="${dk}" class="month-day-btn h-16 p-1.5 rounded-sm border ${bgCls} hover:border-[#141413] flex flex-col justify-between text-left transition-colors">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[11px] font-mono-num font-semibold">${day}</span>
+                ${isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-focus)]"></span>' : ''}
+              </div>
+              <span class="text-[10px] font-mono-num opacity-80">${mins > 0 ? formatDuration(mins) : '—'}</span>
+            </button>
+          `);
+        }
+
+        monthHeatmapGrid.innerHTML = dayCells.join('');
+        entryCountBadge.textContent = `${monthEntries.length} ${monthEntries.length === 1 ? 'entry' : 'entries'}`;
+        renderSidebarSummary(monthEntries, formatMonthDisplay(selectedDate));
+      }
+
       function renderAll() {
         renderRecentTasks();
         renderTodos();
+
+        if (viewMode === 'month') {
+          currentDateLabel.textContent = formatMonthDisplay(selectedDate);
+          mainPanelTitle.textContent = 'Month Heatmap';
+          daySubViewToggle.classList.add('hidden');
+          scrollToNowBtn.classList.add('hidden');
+          zoomToggleBtn.classList.add('hidden');
+          timelineScroll.classList.add('hidden');
+          todayListContainer.classList.add('hidden');
+          weekViewContainer.classList.add('hidden');
+          monthViewContainer.classList.remove('hidden');
+          officeHoursSection.classList.add('hidden');
+          totalLoggedHeading.textContent = 'Month Total';
+          taskBreakdownHeading.textContent = 'Month by Task';
+          renderMonthView();
+          return;
+        }
 
         if (viewMode === 'week') {
           currentDateLabel.textContent = formatWeekDisplay(selectedDate);
           mainPanelTitle.textContent = 'Week Overview';
           daySubViewToggle.classList.add('hidden');
           scrollToNowBtn.classList.add('hidden');
+          zoomToggleBtn.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.add('hidden');
+          monthViewContainer.classList.add('hidden');
           weekViewContainer.classList.remove('hidden');
           officeHoursSection.classList.add('hidden');
           totalLoggedHeading.textContent = 'Week Total';
@@ -1627,7 +1816,9 @@
         // Day Mode
         currentDateLabel.textContent = formatDateDisplay(selectedDate);
         daySubViewToggle.classList.remove('hidden');
+        zoomToggleBtn.classList.remove('hidden');
         weekViewContainer.classList.add('hidden');
+        monthViewContainer.classList.add('hidden');
         officeHoursSection.classList.remove('hidden');
         totalLoggedHeading.textContent = 'Total Logged';
         taskBreakdownHeading.textContent = 'Time by Task';
@@ -1828,13 +2019,11 @@
       // View Mode & Sub-View Toggles
       function setViewMode(mode) {
         viewMode = mode;
-        if (mode === 'day') {
-          modeDayBtn.className = 'px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
-          modeWeekBtn.className = 'px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors';
-        } else {
-          modeWeekBtn.className = 'px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
-          modeDayBtn.className = 'px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors';
-        }
+        const activeCls = 'px-2.5 py-1 text-xs font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+        const idleCls = 'px-2.5 py-1 text-xs font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        modeDayBtn.className = mode === 'day' ? activeCls : idleCls;
+        modeWeekBtn.className = mode === 'week' ? activeCls : idleCls;
+        modeMonthBtn.className = mode === 'month' ? activeCls : idleCls;
         renderAll();
       }
 
@@ -1852,6 +2041,14 @@
 
       modeDayBtn.addEventListener('click', () => setViewMode('day'));
       modeWeekBtn.addEventListener('click', () => setViewMode('week'));
+      modeMonthBtn.addEventListener('click', () => setViewMode('month'));
+
+      monthHeatmapGrid.addEventListener('click', e => {
+        const btn = e.target.closest('.month-day-btn');
+        if (!btn) return;
+        selectedDate = btn.dataset.jumpDate;
+        setViewMode('day');
+      });
       subViewTimelineBtn.addEventListener('click', () => setDaySubView('timeline'));
       subViewListBtn.addEventListener('click', () => setDaySubView('list'));
 
@@ -1878,13 +2075,16 @@
           document.querySelectorAll('.group-cat-btn').forEach(b => {
             const catKey = b.dataset.groupCat;
             const isSel = catKey === groupFilterCategory;
+            const dot = b.querySelector('span');
             if (isSel) {
               const activeCls = catKey === 'all'
                 ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]'
                 : CATEGORIES[catKey].pillActive;
               b.className = `group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border ${activeCls} transition-colors`;
+              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-current';
             } else {
               b.className = 'group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors';
+              if (dot && CATEGORIES[catKey]) dot.className = `w-1.5 h-1.5 rounded-full ${CATEGORIES[catKey].dot}`;
             }
           });
           renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
@@ -1986,6 +2186,8 @@
           closeEditModal();
           clearModal.classList.add('hidden');
           shortcutsModal.classList.add('hidden');
+          templatesModal.classList.add('hidden');
+          labelsModal.classList.add('hidden');
           exportDropdown.classList.add('hidden');
           if (isTyping) document.activeElement.blur();
           return;
@@ -2218,7 +2420,8 @@
       // Date Navigation
       document.getElementById('prevDayBtn').addEventListener('click', () => {
         const d = parseDateKey(selectedDate);
-        d.setDate(d.getDate() - (viewMode === 'week' ? 7 : 1));
+        if (viewMode === 'month') d.setMonth(d.getMonth() - 1);
+        else d.setDate(d.getDate() - (viewMode === 'week' ? 7 : 1));
         selectedDate = toDateKey(d);
         syncSmartDefaultTimes();
         renderAll();
@@ -2226,7 +2429,8 @@
 
       document.getElementById('nextDayBtn').addEventListener('click', () => {
         const d = parseDateKey(selectedDate);
-        d.setDate(d.getDate() + (viewMode === 'week' ? 7 : 1));
+        if (viewMode === 'month') d.setMonth(d.getMonth() + 1);
+        else d.setDate(d.getDate() + (viewMode === 'week' ? 7 : 1));
         selectedDate = toDateKey(d);
         syncSmartDefaultTimes();
         renderAll();
@@ -2429,7 +2633,7 @@
         themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
       }
 
-      let currentTheme = loadJSON(THEME_KEY, 'light');
+      let currentTheme = loadJSON(THEME_KEY, 'dark');
       applyTheme(currentTheme);
 
       themeToggleBtn.addEventListener('click', () => {
@@ -2531,7 +2735,160 @@
         }
       });
 
+      // Zoom Toggle
+      function updateZoomLabel() {
+        zoomToggleBtn.textContent = zoomMode === 'compact' ? 'Zoom: 0.6×' : (zoomMode === 'expanded' ? 'Zoom: 1.5×' : 'Zoom: 1×');
+      }
+      updateZoomLabel();
+      zoomToggleBtn.addEventListener('click', () => {
+        zoomMode = zoomMode === 'normal' ? 'compact' : (zoomMode === 'compact' ? 'expanded' : 'normal');
+        HOUR_HEIGHT = ZOOM_LEVELS[zoomMode];
+        saveJSON(ZOOM_KEY, zoomMode);
+        updateZoomLabel();
+        renderHourGrid();
+        renderAll();
+      });
+
+      // Formatted Standup Copy (Markdown & Grouped by #Tag)
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      document.getElementById('copyMarkdownBtn').addEventListener('click', () => {
+        const entries = getEntries();
+        if (entries.length === 0) { showToast('Log at least one entry first'); return; }
+        let total = 0;
+        const lines = entries.map(e => {
+          const dur = timeToMinutes(e.end) - timeToMinutes(e.start);
+          total += dur;
+          const cat = (CATEGORIES[e.category] || CATEGORIES.focus).label;
+          return `- **${e.start}–${e.end}** (${formatDuration(dur)}, ${cat}): ${e.title}${e.notes ? ' — ' + e.notes : ''}`;
+        });
+        copyText(`### DayLog · ${formatDateDisplay(selectedDate)} (${formatDurationClock(total)})\n` + lines.join('\n'), 'Markdown summary copied');
+      });
+
+      document.getElementById('copyByTagBtn').addEventListener('click', () => {
+        const entries = getEntries();
+        if (entries.length === 0) { showToast('Log at least one entry first'); return; }
+        const tagGroups = new Map();
+        for (const e of entries) {
+          const dur = timeToMinutes(e.end) - timeToMinutes(e.start);
+          const tags = extractTags(e.title);
+          const keys = tags.length > 0 ? tags : ['#untagged'];
+          for (const k of keys) {
+            if (!tagGroups.has(k)) tagGroups.set(k, { mins: 0, items: [] });
+            const g = tagGroups.get(k);
+            g.mins += dur;
+            g.items.push(`${e.title} (${formatDuration(dur)})`);
+          }
+        }
+        const blocks = Array.from(tagGroups.entries()).map(([tg, g]) => `${tg} · ${formatDuration(g.mins)}\n  - ${g.items.join('\n  - ')}`);
+        copyText(`DayLog (${formatDateDisplay(selectedDate)})\n` + blocks.join('\n'), '#Tag summary copied');
+      });
+
+      // Daily Routines / Templates
+      function renderTemplatesList() {
+        if (templates.length === 0) {
+          templatesList.innerHTML = '<p class="text-xs text-[#8A8882] py-4 text-center">No routines saved yet. Save today\'s entries above.</p>';
+          return;
+        }
+        templatesList.innerHTML = templates.map(tpl => `
+          <div class="p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(tpl.name)}</div>
+              <div class="text-[10px] font-mono-num text-[#6B6963]">${tpl.entries.length} blocks</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-tpl-apply="${escapeHtml(tpl.id)}" class="text-[11px] font-medium border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-2 py-0.5 rounded-sm transition-colors">Apply</button>
+              <button type="button" data-tpl-del="${escapeHtml(tpl.id)}" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('openTemplatesBtn').addEventListener('click', () => {
+        renderTemplatesList();
+        templatesModal.classList.remove('hidden');
+      });
+      document.getElementById('closeTemplatesBtn').addEventListener('click', () => templatesModal.classList.add('hidden'));
+      templatesModal.addEventListener('click', e => { if (e.target === templatesModal) templatesModal.classList.add('hidden'); });
+
+      document.getElementById('saveTemplateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const entries = getEntries();
+        if (entries.length === 0) { showToast('Log at least one entry first'); return; }
+        const name = templateNameInput.value.trim();
+        if (!name) return;
+        templates.unshift({
+          id: 'tpl_' + Date.now(),
+          name,
+          entries: entries.map(({ title, start, end, category, notes }) => ({ title, start, end, category, notes: notes || '' }))
+        });
+        saveJSON(TEMPLATES_KEY, templates);
+        templateNameInput.value = '';
+        renderTemplatesList();
+        showToast(`Saved routine "${name}"`);
+      });
+
+      templatesList.addEventListener('click', e => {
+        const applyBtn = e.target.closest('[data-tpl-apply]');
+        if (applyBtn) {
+          const tpl = templates.find(t => t.id === applyBtn.dataset.tplApply);
+          if (!tpl) return;
+          saveUndoSnapshot();
+          const cur = getEntries();
+          const added = tpl.entries.map((item, i) => ({
+            ...item,
+            id: 't_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5)
+          }));
+          setEntries(cur.concat(added));
+          templatesModal.classList.add('hidden');
+          setViewMode('day');
+          syncSmartDefaultTimes();
+          showToast(`Applied "${tpl.name}"`, true);
+          return;
+        }
+        const delBtn = e.target.closest('[data-tpl-del]');
+        if (delBtn) {
+          templates = templates.filter(t => t.id !== delBtn.dataset.tplDel);
+          saveJSON(TEMPLATES_KEY, templates);
+          renderTemplatesList();
+        }
+      });
+
+      // Custom Category Labels
+      document.getElementById('openLabelsBtn').addEventListener('click', () => {
+        document.getElementById('labelFocusInput').value = CATEGORIES.focus.label;
+        document.getElementById('labelMeetingInput').value = CATEGORIES.meeting.label;
+        document.getElementById('labelAdminInput').value = CATEGORIES.admin.label;
+        document.getElementById('labelBreakInput').value = CATEGORIES.break.label;
+        labelsModal.classList.remove('hidden');
+      });
+      document.getElementById('closeLabelsBtn').addEventListener('click', () => labelsModal.classList.add('hidden'));
+      document.getElementById('cancelLabelsBtn').addEventListener('click', () => labelsModal.classList.add('hidden'));
+      labelsModal.addEventListener('click', e => { if (e.target === labelsModal) labelsModal.classList.add('hidden'); });
+
+      document.getElementById('labelsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        customLabels = {
+          focus: document.getElementById('labelFocusInput').value.trim() || 'Work',
+          meeting: document.getElementById('labelMeetingInput').value.trim() || 'Meeting',
+          admin: document.getElementById('labelAdminInput').value.trim() || 'Admin',
+          break: document.getElementById('labelBreakInput').value.trim() || 'Break'
+        };
+        saveJSON(CAT_LABELS_KEY, customLabels);
+        applyCustomLabels();
+        renderAll();
+        labelsModal.classList.add('hidden');
+        showToast('Category labels updated');
+      });
+
       // Initialize
+      applyCustomLabels();
       renderHourGrid();
       syncSmartDefaultTimes();
       renderTimerState();
