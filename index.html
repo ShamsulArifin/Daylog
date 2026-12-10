@@ -55,6 +55,28 @@
       --cat-break: #C48B96;
       --cat-break-bg: #2A2022;
     }
+    html.sepia {
+      color-scheme: dark;
+      --bg-paper: #221B14;
+      --bg-surface: #2B2219;
+      --bg-subtle: #362B20;
+      --bg-hover: #423528;
+      --ink: #E0CFAF;
+      --ink-secondary: #B5A186;
+      --ink-muted: #96826A;
+      --ink-faint: #73624E;
+      --border-hair: #4A3B2C;
+      --border-soft: #382C21;
+      --btn-hover: #C8B594;
+      --cat-focus: #7C9BC4;
+      --cat-focus-bg: #2D2A24;
+      --cat-meeting: #D49A54;
+      --cat-meeting-bg: #362A1D;
+      --cat-admin: #72A88A;
+      --cat-admin-bg: #272D23;
+      --cat-break: #C28A91;
+      --cat-break-bg: #352624;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: var(--bg-paper);
@@ -274,9 +296,11 @@
         <button id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)" class="px-2 py-1 text-xs font-mono-num text-[#575652] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors hidden sm:inline-flex">
           ?
         </button>
-        <button id="themeToggleBtn" type="button" title="Toggle dark mode (D)" class="p-1.5 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors">
-          <i id="themeMoonIcon" data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <i id="themeSunIcon" data-lucide="sun" class="w-3.5 h-3.5 hidden"></i>
+        <button id="themeToggleBtn" type="button" title="Cycle theme: Dark / Sepia / Light (D)" class="px-2 py-1 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num">
+          <i id="themeMoonIcon" data-lucide="moon" class="w-3 h-3"></i>
+          <i id="themeSepiaIcon" data-lucide="book-open" class="w-3 h-3 hidden"></i>
+          <i id="themeSunIcon" data-lucide="sun" class="w-3 h-3 hidden"></i>
+          <span id="themeLabel">Dark</span>
         </button>
         <button id="clearDayBtn" type="button" title="Clear day" class="p-1.5 text-[#6B6963] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -318,23 +342,9 @@
             </div>
 
             <!-- Category Selector -->
-            <div class="flex items-center gap-0.5 border border-[#D6D4CC] rounded-sm p-0.5 bg-[#F4F3EE]" role="group" aria-label="Task category">
-              <button type="button" data-cat="focus" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors bg-[var(--cat-focus)] text-[#FAF9F5]">
-                <span class="w-2 h-2 rounded-full bg-current"></span>
-                <span>Work</span>
-              </button>
-              <button type="button" data-cat="meeting" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-2 h-2 rounded-full bg-[var(--cat-meeting)]"></span>
-                <span>Meeting</span>
-              </button>
-              <button type="button" data-cat="admin" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-2 h-2 rounded-full bg-[var(--cat-admin)]"></span>
-                <span>Admin</span>
-              </button>
-              <button type="button" data-cat="break" class="cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]">
-                <span class="w-2 h-2 rounded-full bg-[var(--cat-break)]"></span>
-                <span>Break</span>
-              </button>
+            <div class="flex items-center gap-0.5 border border-[#D6D4CC] rounded-sm p-0.5 bg-[#F4F3EE] flex-wrap" role="group" aria-label="Task category">
+              <div id="quickCatGroup" class="flex items-center gap-0.5 flex-wrap"></div>
+              <button id="manageCatsQuickBtn" type="button" title="Add or edit categories" class="px-1.5 py-1 rounded-sm text-xs font-mono-num text-[#6B6963] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">+</button>
             </div>
 
             <!-- Live Timer + Pomodoro Mode -->
@@ -543,13 +553,7 @@
                 Sort: Time ↓
               </button>
             </div>
-            <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category">
-              <button type="button" data-group-cat="all" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors">All</button>
-              <button type="button" data-group-cat="focus" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border bg-[var(--cat-focus)] text-[#FAF9F5] border-[var(--cat-focus)] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>Work</button>
-              <button type="button" data-group-cat="meeting" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-meeting)]"></span>Meeting</button>
-              <button type="button" data-group-cat="admin" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-admin)]"></span>Admin</button>
-              <button type="button" data-group-cat="break" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-[var(--cat-break)]"></span>Break</button>
-            </div>
+            <div id="groupCatFilterRow" class="flex items-center gap-1 flex-wrap" role="group" aria-label="Filter grouped tasks by category"></div>
             <div class="relative">
               <input
                 id="groupSearchInput"
@@ -622,12 +626,7 @@
         </div>
         <div>
           <span class="block text-xs font-medium text-[#575652] mb-1.5">Category</span>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" data-edit-cat="focus" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Work</button>
-            <button type="button" data-edit-cat="meeting" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Meeting</button>
-            <button type="button" data-edit-cat="admin" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Admin</button>
-            <button type="button" data-edit-cat="break" class="edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">Break</button>
-          </div>
+          <div id="editCatGrid" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div>
           <label for="editNotesInput" class="block text-xs font-medium text-[#575652] mb-1">Notes</label>
@@ -687,35 +686,25 @@
     </div>
   </div>
 
-  <!-- Custom Category Labels Modal -->
+  <!-- Manage Categories Modal -->
   <div id="labelsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
-    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-md p-5">
       <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Category Labels</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Manage Categories</h3>
         <button id="closeLabelsBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="labelsForm" class="space-y-2.5">
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-[var(--cat-focus)] shrink-0"></span>
-          <input id="labelFocusInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-[var(--cat-meeting)] shrink-0"></span>
-          <input id="labelMeetingInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-[var(--cat-admin)] shrink-0"></span>
-          <input id="labelAdminInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-[var(--cat-break)] shrink-0"></span>
-          <input id="labelBreakInput" type="text" maxlength="16" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
-        </div>
+      <form id="addCategoryForm" class="flex items-center gap-2 mb-3 pb-3 border-b border-[#D6D4CC]">
+        <div id="newCatSwatchPicker" class="flex items-center gap-1 shrink-0"></div>
+        <input id="newCatNameInput" type="text" maxlength="18" required autocomplete="off" placeholder="New category name..." class="flex-1 min-w-0 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
+        <button type="submit" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-3 py-1.5 rounded-sm shrink-0">Add</button>
+      </form>
+      <form id="labelsForm" class="space-y-2">
+        <div id="manageCatsList" class="space-y-2 max-h-56 overflow-y-auto timeline-scroll pr-1"></div>
         <div class="flex justify-end gap-2 pt-2 border-t border-[#D6D4CC]">
           <button id="cancelLabelsBtn" type="button" class="text-xs font-medium text-[#575652] border border-[#D6D4CC] px-3 py-1.5 rounded-sm">Cancel</button>
-          <button type="submit" class="bg-[#141413] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm">Apply</button>
+          <button type="submit" class="bg-[#141413] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm">Save</button>
         </div>
       </form>
     </div>
@@ -766,44 +755,43 @@
       const START_HOUR = 0;
       const END_HOUR = 24;
 
-      const CATEGORIES = {
-        focus: {
-          label: 'Work',
-          dot: 'bg-[var(--cat-focus)]',
-          bar: 'bg-[var(--cat-focus)]',
-          block: 'bg-[var(--cat-focus-bg)] border-[var(--cat-focus)] text-[#141413]',
-          accent: 'bg-[var(--cat-focus)]',
-          badge: 'bg-[var(--cat-focus)] text-[#FAF9F5]',
-          pillActive: 'bg-[var(--cat-focus)] text-[#FAF9F5] border-[var(--cat-focus)]'
-        },
-        meeting: {
-          label: 'Meeting',
-          dot: 'bg-[var(--cat-meeting)]',
-          bar: 'bg-[var(--cat-meeting)]',
-          block: 'bg-[var(--cat-meeting-bg)] border-[var(--cat-meeting)] text-[#141413]',
-          accent: 'bg-[var(--cat-meeting)]',
-          badge: 'bg-[var(--cat-meeting)] text-[#FAF9F5]',
-          pillActive: 'bg-[var(--cat-meeting)] text-[#FAF9F5] border-[var(--cat-meeting)]'
-        },
-        admin: {
-          label: 'Admin',
-          dot: 'bg-[var(--cat-admin)]',
-          bar: 'bg-[var(--cat-admin)]',
-          block: 'bg-[var(--cat-admin-bg)] border-[var(--cat-admin)] text-[#141413]',
-          accent: 'bg-[var(--cat-admin)]',
-          badge: 'bg-[var(--cat-admin)] text-[#FAF9F5]',
-          pillActive: 'bg-[var(--cat-admin)] text-[#FAF9F5] border-[var(--cat-admin)]'
-        },
-        break: {
-          label: 'Break',
-          dot: 'bg-[var(--cat-break)]',
-          bar: 'bg-[var(--cat-break)]',
-          block: 'bg-[var(--cat-break-bg)] border-dashed border-[var(--cat-break)] text-[#141413]',
-          accent: 'bg-[var(--cat-break)]',
-          badge: 'bg-[var(--cat-break)] text-[#FAF9F5]',
-          pillActive: 'bg-[var(--cat-break)] text-[#FAF9F5] border-[var(--cat-break)]'
+      const CAT_SWATCHES = [
+        { light: '#2B4C7E', dark: '#6E95D1' },
+        { light: '#9A5B13', dark: '#D99B4E' },
+        { light: '#2A6B4F', dark: '#66B38F' },
+        { light: '#7D4E57', dark: '#C48B96' },
+        { light: '#5E4375', dark: '#A78BFA' },
+        { light: '#1F6E75', dark: '#5CB8C0' },
+        { light: '#9C4A36', dark: '#D97E68' },
+        { light: '#4A4945', dark: '#9C9990' }
+      ];
+      const DEFAULT_CATEGORIES = [
+        { id: 'focus', label: 'Work', light: '#2B4C7E', dark: '#6E95D1', dashed: false },
+        { id: 'meeting', label: 'Meeting', light: '#9A5B13', dark: '#D99B4E', dashed: false },
+        { id: 'admin', label: 'Admin', light: '#2A6B4F', dark: '#66B38F', dashed: false },
+        { id: 'break', label: 'Break', light: '#7D4E57', dark: '#C48B96', dashed: true }
+      ];
+      const CATEGORIES_KEY = 'daylog_categories_v1';
+      let categoriesList = loadJSON(CATEGORIES_KEY, null);
+      if (!Array.isArray(categoriesList) || categoriesList.length === 0) {
+        categoriesList = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      }
+      const CATEGORIES = {};
+      function rebuildCategoriesMap() {
+        for (const k of Object.keys(CATEGORIES)) delete CATEGORIES[k];
+        const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('sepia');
+        for (const c of categoriesList) {
+          const hex = isDark ? (c.dark || c.light) : c.light;
+          CATEGORIES[c.id] = {
+            ...c,
+            hex,
+            bgMix: `color-mix(in srgb, ${hex} 14%, var(--bg-surface))`
+          };
         }
-      };
+      }
+      function getCategory(id) {
+        return CATEGORIES[id] || CATEGORIES[categoriesList[0].id] || { id: 'focus', label: 'Work', hex: '#6E95D1', bgMix: 'var(--bg-subtle)', dashed: false };
+      }
 
       // State
       let allData = loadJSON(STORAGE_KEY, {});
@@ -994,29 +982,60 @@
         return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
       }
 
+      const quickCatGroup = document.getElementById('quickCatGroup');
+      const groupCatFilterRow = document.getElementById('groupCatFilterRow');
+      const editCatGrid = document.getElementById('editCatGrid');
+      const manageCatsList = document.getElementById('manageCatsList');
+      const newCatSwatchPicker = document.getElementById('newCatSwatchPicker');
+      const newCatNameInput = document.getElementById('newCatNameInput');
+      let selectedNewSwatchIdx = 4;
+
       function applyCustomLabels() {
         if (customLabels && typeof customLabels === 'object') {
-          for (const k of ['focus', 'meeting', 'admin', 'break']) {
-            if (customLabels[k]) CATEGORIES[k].label = customLabels[k];
+          for (const c of categoriesList) {
+            if (customLabels[c.id]) c.label = customLabels[c.id];
           }
         }
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          const sp = b.querySelector('span:last-child');
-          if (sp && CATEGORIES[b.dataset.cat]) sp.textContent = CATEGORIES[b.dataset.cat].label;
-        });
-        document.querySelectorAll('.group-cat-btn').forEach(b => {
-          const k = b.dataset.groupCat;
-          if (k !== 'all' && CATEGORIES[k]) {
-            const dot = b.querySelector('span');
-            b.innerHTML = '';
-            if (dot) b.appendChild(dot);
-            b.appendChild(document.createTextNode(CATEGORIES[k].label));
-          }
-        });
-        document.querySelectorAll('.edit-cat-btn').forEach(b => {
-          const k = b.dataset.editCat;
-          if (CATEGORIES[k]) b.textContent = CATEGORIES[k].label;
-        });
+        rebuildCategoriesMap();
+        renderCategoryControls();
+      }
+
+      function renderCategoryControls() {
+        if (!CATEGORIES[selectedCategory]) selectedCategory = categoriesList[0].id;
+        if (groupFilterCategory !== 'all' && !CATEGORIES[groupFilterCategory]) groupFilterCategory = 'all';
+
+        quickCatGroup.innerHTML = categoriesList.map(c => {
+          const cat = getCategory(c.id);
+          const active = c.id === selectedCategory;
+          const style = active ? `background-color: ${cat.hex}; color: var(--bg-surface);` : '';
+          const cls = active
+            ? 'cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors'
+            : 'cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]';
+          return `<button type="button" data-cat="${escapeHtml(c.id)}" style="${style}" class="${cls}">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${active ? 'currentColor' : cat.hex};"></span>
+            <span>${escapeHtml(cat.label)}</span>
+          </button>`;
+        }).join('');
+
+        const allActive = groupFilterCategory === 'all';
+        let groupHtml = `<button type="button" data-group-cat="all" class="group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border ${allActive ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]' : 'border-[#D6D4CC] text-[#575652] hover:border-[#141413]'} transition-colors">All</button>`;
+        groupHtml += categoriesList.map(c => {
+          const cat = getCategory(c.id);
+          const active = groupFilterCategory === c.id;
+          const style = active ? `background-color: ${cat.hex}; border-color: ${cat.hex}; color: var(--bg-surface);` : '';
+          const cls = active
+            ? 'group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border transition-colors'
+            : 'group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors';
+          return `<button type="button" data-group-cat="${escapeHtml(c.id)}" style="${style}" class="${cls}"><span class="w-1.5 h-1.5 rounded-full" style="background-color: ${active ? 'currentColor' : cat.hex};"></span>${escapeHtml(cat.label)}</button>`;
+        }).join('');
+        groupCatFilterRow.innerHTML = groupHtml;
+
+        editCatGrid.innerHTML = categoriesList.map(c => {
+          const cat = getCategory(c.id);
+          const active = c.id === editingCategory;
+          const style = active ? `background-color: ${cat.hex}; border-color: ${cat.hex}; color: var(--bg-surface);` : '';
+          return `<button type="button" data-edit-cat="${escapeHtml(c.id)}" style="${style}" class="edit-cat-btn px-2.5 py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#141413]">${escapeHtml(cat.label)}</button>`;
+        }).join('');
       }
 
       function formatMonthDisplay(anchorKey) {
@@ -1457,14 +1476,15 @@
         lastSidebarEntries = entries;
         lastSidebarLabel = labelText;
         let totalMins = 0;
-        const catTotals = { focus: 0, meeting: 0, admin: 0, break: 0 };
+        const catTotals = {};
+        for (const c of categoriesList) catTotals[c.id] = 0;
         const taskMap = new Map();
 
         for (const item of entries) {
           const dur = Math.max(0, timeToMinutes(item.end) - timeToMinutes(item.start));
           totalMins += dur;
-          const catKey = CATEGORIES[item.category] ? item.category : 'focus';
-          catTotals[catKey] += dur;
+          const catKey = CATEGORIES[item.category] ? item.category : categoriesList[0].id;
+          catTotals[catKey] = (catTotals[catKey] || 0) + dur;
 
           const normKey = item.title.trim().toLowerCase();
           if (!taskMap.has(normKey)) {
@@ -1497,22 +1517,23 @@
         if (totalMins === 0) {
           categoryBar.innerHTML = `<div class="w-full h-full bg-[#EAE8E1]"></div>`;
         } else {
-          categoryBar.innerHTML = Object.keys(CATEGORIES).map(key => {
-            const pct = (catTotals[key] / totalMins) * 100;
+          categoryBar.innerHTML = categoriesList.map(c => {
+            const cat = getCategory(c.id);
+            const pct = ((catTotals[c.id] || 0) / totalMins) * 100;
             if (pct <= 0) return '';
-            return `<div class="${CATEGORIES[key].bar} h-full transition-all" style="width: ${pct}%"></div>`;
+            return `<div class="h-full transition-all" style="width: ${pct}%; background-color: ${cat.hex};"></div>`;
           }).join('');
         }
 
-        categoryLegend.innerHTML = Object.keys(CATEGORIES).map(key => {
-          const cat = CATEGORIES[key];
+        categoryLegend.innerHTML = categoriesList.map(c => {
+          const cat = getCategory(c.id);
           return `
             <div class="flex items-center justify-between border border-[#D6D4CC] bg-[#F4F3EE] rounded-sm px-2.5 py-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full ${cat.dot}"></span>
-                <span class="text-[#575652] font-medium">${cat.label}</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
+                <span class="text-[#575652] font-medium truncate">${escapeHtml(cat.label)}</span>
               </div>
-              <span class="font-semibold font-mono-num text-[#141413]">${formatDuration(catTotals[key])}</span>
+              <span class="font-semibold font-mono-num text-[#141413] shrink-0">${formatDuration(catTotals[c.id] || 0)}</span>
             </div>
           `;
         }).join('');
@@ -1584,20 +1605,20 @@
           `;
         } else {
           taskSummaryList.innerHTML = groupedTasks.map(task => {
-            const cat = CATEGORIES[task.category] || CATEGORIES.focus;
+            const cat = getCategory(task.category);
             const pct = totalMins > 0 ? Math.round((task.mins / totalMins) * 100) : 0;
             return `
               <div class="p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE]">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
                     <span class="text-xs font-medium text-[#141413] truncate">${escapeHtml(task.title)}</span>
                     ${task.count > 1 ? `<span class="text-[10px] font-mono-num text-[#575652] border border-[#D6D4CC] px-1 rounded-sm">×${task.count}</span>` : ''}
                   </div>
                   <span class="text-xs font-semibold font-mono-num text-[#141413] shrink-0">${formatDuration(task.mins)}</span>
                 </div>
                 <div class="mt-1.5 h-1 w-full bg-[#E2DFD6] overflow-hidden">
-                  <div class="${cat.bar} h-full transition-all duration-300 ease-out" style="width: ${pct}%"></div>
+                  <div class="h-full transition-all duration-300 ease-out" style="width: ${pct}%; background-color: ${cat.hex};"></div>
                 </div>
               </div>
             `;
@@ -1617,7 +1638,7 @@
         }
 
         todayListItems.innerHTML = entries.map(item => {
-          const cat = CATEGORIES[item.category] || CATEGORIES.focus;
+          const cat = getCategory(item.category);
           const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
           return `
             <button
@@ -1627,12 +1648,12 @@
             >
               <div class="flex items-center gap-3 min-w-0">
                 <span class="text-xs font-mono-num text-[#575652] shrink-0">${item.start} – ${item.end}</span>
-                <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
                 <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="text-[10px] font-normal text-[#6B6963]">· note</span>' : ''}</span>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] text-[#6B6963] hidden sm:inline">${cat.label}</span>
-                <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm ${cat.badge}">${formatDuration(dur)}</span>
+                <span class="text-[10px] text-[#6B6963] hidden sm:inline">${escapeHtml(cat.label)}</span>
+                <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
               </div>
             </button>
           `;
@@ -1705,14 +1726,14 @@
 
         const sorted = todos.slice().sort((a, b) => Number(a.done) - Number(b.done));
         todoListContainer.innerHTML = sorted.map(t => {
-          const cat = CATEGORIES[t.category] || CATEGORIES.focus;
+          const cat = getCategory(t.category);
           return `
             <div class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2 ${t.done ? 'opacity-60' : ''}">
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 <button type="button" data-todo-toggle="${escapeHtml(t.id)}" title="Mark done" class="w-4 h-4 rounded-sm border border-[#141413] flex items-center justify-center shrink-0 ${t.done ? 'bg-[#141413] text-[#F4F3EE]' : 'bg-[#FAF9F5]'}">
                   ${t.done ? '<span class="text-[10px] leading-none">✓</span>' : ''}
                 </button>
-                <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
                 <span class="text-xs text-[#141413] truncate ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1852,7 +1873,7 @@
           } else {
             const positioned = layoutEntries(entries);
             blocksLayer.innerHTML = positioned.map(item => {
-              const cat = CATEGORIES[item.category] || CATEGORIES.focus;
+              const cat = getCategory(item.category);
               const dur = item.endMin - item.startMin;
               const top = (item.startMin / 60) * HOUR_HEIGHT;
               const height = Math.max(26, (dur / 60) * HOUR_HEIGHT - 2);
@@ -1864,14 +1885,14 @@
                 <button
                   type="button"
                   data-entry-id="${escapeHtml(item.id)}"
-                  style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
-                  class="entry-block absolute rounded-sm border ${cat.block} text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
+                  style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px); background-color: ${cat.bgMix}; border-color: ${cat.hex};"
+                  class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
                 >
-                  <div class="absolute left-0 top-0 bottom-0 w-1 ${cat.accent}"></div>
+                  <div class="absolute left-0 top-0 bottom-0 w-1" style="background-color: ${cat.hex};"></div>
                   <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="opacity-60 font-normal" title="Has notes">· note</span>' : ''}</span>
-                      <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm shrink-0 ${cat.badge}">${formatDuration(dur)}</span>
+                      <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm shrink-0" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                     </div>
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
                   </div>
@@ -2054,41 +2075,22 @@
 
       // Category Pills
       function setSelectedCategory(cat) {
-        selectedCategory = cat;
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          const k = b.dataset.cat;
-          const dot = b.querySelector('span');
-          if (k === selectedCategory) {
-            b.className = `cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors ${CATEGORIES[k].pillActive}`;
-            if (dot) dot.className = 'w-2 h-2 rounded-full bg-current';
-          } else {
-            b.className = 'cat-btn flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs font-medium transition-colors text-[#575652] hover:text-[#141413]';
-            if (dot) dot.className = `w-2 h-2 rounded-full ${CATEGORIES[k].dot}`;
-          }
-        });
+        selectedCategory = CATEGORIES[cat] ? cat : categoriesList[0].id;
+        renderCategoryControls();
       }
 
+      quickCatGroup.addEventListener('click', e => {
+        const btn = e.target.closest('.cat-btn');
+        if (btn) setSelectedCategory(btn.dataset.cat);
+      });
+
       // Group View Filters & Sort
-      document.querySelectorAll('.group-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          groupFilterCategory = btn.dataset.groupCat;
-          document.querySelectorAll('.group-cat-btn').forEach(b => {
-            const catKey = b.dataset.groupCat;
-            const isSel = catKey === groupFilterCategory;
-            const dot = b.querySelector('span');
-            if (isSel) {
-              const activeCls = catKey === 'all'
-                ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]'
-                : CATEGORIES[catKey].pillActive;
-              b.className = `group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border ${activeCls} transition-colors`;
-              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-current';
-            } else {
-              b.className = 'group-cat-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-sm border border-[#D6D4CC] text-[#575652] hover:border-[#141413] transition-colors';
-              if (dot && CATEGORIES[catKey]) dot.className = `w-1.5 h-1.5 rounded-full ${CATEGORIES[catKey].dot}`;
-            }
-          });
-          renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
-        });
+      groupCatFilterRow.addEventListener('click', e => {
+        const btn = e.target.closest('.group-cat-btn');
+        if (!btn) return;
+        groupFilterCategory = btn.dataset.groupCat;
+        renderCategoryControls();
+        renderSidebarSummary(lastSidebarEntries, lastSidebarLabel);
       });
 
       groupSearchInput.addEventListener('input', () => {
@@ -2210,9 +2212,7 @@
         }
       });
 
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => setSelectedCategory(btn.dataset.cat));
-      });
+
 
       // Repeat Chip Click
       recentTasksList.addEventListener('click', e => {
@@ -2304,19 +2304,13 @@
       });
 
       function setEditCategory(cat) {
-        editingCategory = cat;
-        document.querySelectorAll('.edit-cat-btn').forEach(b => {
-          const k = b.dataset.editCat;
-          if (k === cat) {
-            b.className = `edit-cat-btn py-1.5 rounded-sm text-xs font-semibold border border-[#141413] ${CATEGORIES[k].pillActive}`;
-          } else {
-            b.className = 'edit-cat-btn py-1.5 rounded-sm text-xs font-medium border border-[#D6D4CC] text-[#575652] hover:border-[#141413]';
-          }
-        });
+        editingCategory = CATEGORIES[cat] ? cat : categoriesList[0].id;
+        renderCategoryControls();
       }
 
-      document.querySelectorAll('.edit-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => setEditCategory(btn.dataset.editCat));
+      editCatGrid.addEventListener('click', e => {
+        const btn = e.target.closest('.edit-cat-btn');
+        if (btn) setEditCategory(btn.dataset.editCat);
       });
 
       function closeEditModal() {
@@ -2620,26 +2614,34 @@
         restoreFileInput.value = '';
       });
 
-      // Theme (E-ink Light / Dark)
+      // Theme (E-ink Dark / Sepia / Light)
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeMoonIcon = document.getElementById('themeMoonIcon');
+      const themeSepiaIcon = document.getElementById('themeSepiaIcon');
       const themeSunIcon = document.getElementById('themeSunIcon');
+      const themeLabel = document.getElementById('themeLabel');
 
       function applyTheme(theme) {
-        const isDark = theme === 'dark';
-        document.documentElement.classList.toggle('dark', isDark);
-        themeMoonIcon.classList.toggle('hidden', isDark);
-        themeSunIcon.classList.toggle('hidden', !isDark);
-        themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        const t = ['dark', 'sepia', 'light'].includes(theme) ? theme : 'dark';
+        document.documentElement.classList.toggle('dark', t === 'dark');
+        document.documentElement.classList.toggle('sepia', t === 'sepia');
+        themeMoonIcon.classList.toggle('hidden', t !== 'dark');
+        themeSepiaIcon.classList.toggle('hidden', t !== 'sepia');
+        themeSunIcon.classList.toggle('hidden', t !== 'light');
+        themeLabel.textContent = t === 'dark' ? 'Dark' : (t === 'sepia' ? 'Sepia' : 'Light');
+        themeToggleBtn.title = `Theme: ${themeLabel.textContent} (click or press D to cycle)`;
       }
 
       let currentTheme = loadJSON(THEME_KEY, 'dark');
       applyTheme(currentTheme);
 
       themeToggleBtn.addEventListener('click', () => {
-        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        currentTheme = currentTheme === 'dark' ? 'sepia' : (currentTheme === 'sepia' ? 'light' : 'dark');
         saveJSON(THEME_KEY, currentTheme);
         applyTheme(currentTheme);
+        rebuildCategoriesMap();
+        renderCategoryControls();
+        renderAll();
       });
 
       // Sidebar Tabs & To-Do List Listeners
@@ -2662,11 +2664,11 @@
         todoInput.focus();
       });
 
-      const catKeys = ['focus', 'meeting', 'admin', 'break'];
       todoCatCycleBtn.addEventListener('click', () => {
-        const idx = catKeys.indexOf(todoCategory);
-        todoCategory = catKeys[(idx + 1) % catKeys.length];
-        todoCatDot.className = `block w-2.5 h-2.5 rounded-full ${CATEGORIES[todoCategory].dot}`;
+        const keys = categoriesList.map(c => c.id);
+        const idx = keys.indexOf(todoCategory);
+        todoCategory = keys[(idx + 1) % keys.length];
+        todoCatDot.style.backgroundColor = getCategory(todoCategory).hex;
       });
 
       todoAddForm.addEventListener('submit', e => {
@@ -2860,31 +2862,95 @@
         }
       });
 
-      // Custom Category Labels
-      document.getElementById('openLabelsBtn').addEventListener('click', () => {
-        document.getElementById('labelFocusInput').value = CATEGORIES.focus.label;
-        document.getElementById('labelMeetingInput').value = CATEGORIES.meeting.label;
-        document.getElementById('labelAdminInput').value = CATEGORIES.admin.label;
-        document.getElementById('labelBreakInput').value = CATEGORIES.break.label;
+      // Manage Categories (Add, Rename, Delete)
+      function renderNewCatSwatches() {
+        const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('sepia');
+        newCatSwatchPicker.innerHTML = CAT_SWATCHES.slice(0, 6).map((sw, idx) => {
+          const hex = isDark ? sw.dark : sw.light;
+          const active = idx === selectedNewSwatchIdx;
+          return `<button type="button" data-swatch-idx="${idx}" class="w-4 h-4 rounded-full ${active ? 'ring-2 ring-[#141413] ring-offset-1' : ''}" style="background-color: ${hex};"></button>`;
+        }).join('');
+      }
+
+      function renderManageCatsList() {
+        const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('sepia');
+        manageCatsList.innerHTML = categoriesList.map(c => {
+          const hex = isDark ? (c.dark || c.light) : c.light;
+          const canDel = categoriesList.length > 1;
+          return `
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${hex};"></span>
+              <input type="text" data-cat-rename="${escapeHtml(c.id)}" value="${escapeHtml(c.label)}" maxlength="18" required class="flex-1 bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1 text-xs text-[#141413] focus:outline-none" />
+              ${canDel ? `<button type="button" data-cat-del="${escapeHtml(c.id)}" title="Remove category" class="text-xs text-[#6B6963] hover:text-[#141413] px-1.5 py-1">×</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openManageCategories() {
+        renderNewCatSwatches();
+        renderManageCatsList();
         labelsModal.classList.remove('hidden');
-      });
+      }
+
+      document.getElementById('openLabelsBtn').addEventListener('click', openManageCategories);
+      document.getElementById('manageCatsQuickBtn').addEventListener('click', openManageCategories);
       document.getElementById('closeLabelsBtn').addEventListener('click', () => labelsModal.classList.add('hidden'));
       document.getElementById('cancelLabelsBtn').addEventListener('click', () => labelsModal.classList.add('hidden'));
       labelsModal.addEventListener('click', e => { if (e.target === labelsModal) labelsModal.classList.add('hidden'); });
 
+      newCatSwatchPicker.addEventListener('click', e => {
+        const btn = e.target.closest('[data-swatch-idx]');
+        if (!btn) return;
+        selectedNewSwatchIdx = Number(btn.dataset.swatchIdx);
+        renderNewCatSwatches();
+      });
+
+      document.getElementById('addCategoryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = newCatNameInput.value.trim();
+        if (!name) return;
+        const sw = CAT_SWATCHES[selectedNewSwatchIdx] || CAT_SWATCHES[4];
+        const id = 'cat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+        categoriesList.push({ id, label: name, light: sw.light, dark: sw.dark, dashed: false });
+        saveJSON(CATEGORIES_KEY, categoriesList);
+        newCatNameInput.value = '';
+        selectedNewSwatchIdx = (selectedNewSwatchIdx + 1) % 6;
+        rebuildCategoriesMap();
+        renderCategoryControls();
+        renderNewCatSwatches();
+        renderManageCatsList();
+        renderAll();
+        showToast(`Added category "${name}"`);
+      });
+
+      manageCatsList.addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-cat-del]');
+        if (!delBtn || categoriesList.length <= 1) return;
+        const id = delBtn.dataset.catDel;
+        categoriesList = categoriesList.filter(c => c.id !== id);
+        saveJSON(CATEGORIES_KEY, categoriesList);
+        rebuildCategoriesMap();
+        renderCategoryControls();
+        renderManageCatsList();
+        renderAll();
+        showToast('Category removed');
+      });
+
       document.getElementById('labelsForm').addEventListener('submit', e => {
         e.preventDefault();
-        customLabels = {
-          focus: document.getElementById('labelFocusInput').value.trim() || 'Work',
-          meeting: document.getElementById('labelMeetingInput').value.trim() || 'Meeting',
-          admin: document.getElementById('labelAdminInput').value.trim() || 'Admin',
-          break: document.getElementById('labelBreakInput').value.trim() || 'Break'
-        };
-        saveJSON(CAT_LABELS_KEY, customLabels);
-        applyCustomLabels();
+        manageCatsList.querySelectorAll('[data-cat-rename]').forEach(inp => {
+          const id = inp.dataset.catRename;
+          const val = inp.value.trim();
+          const target = categoriesList.find(c => c.id === id);
+          if (target && val) target.label = val;
+        });
+        saveJSON(CATEGORIES_KEY, categoriesList);
+        rebuildCategoriesMap();
+        renderCategoryControls();
         renderAll();
         labelsModal.classList.add('hidden');
-        showToast('Category labels updated');
+        showToast('Categories saved');
       });
 
       // Initialize
