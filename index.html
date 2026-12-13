@@ -385,6 +385,12 @@
           <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8882] mr-0.5">Repeat:</span>
           <div id="recentTasksList" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
+
+        <!-- Paused Tasks Strip (Resume anytime) -->
+        <div id="pausedTasksRow" class="hidden items-center gap-1.5 flex-wrap pt-0.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#141413] mr-0.5">Paused:</span>
+          <div id="pausedTasksList" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
       </form>
     </div>
   </header>
@@ -429,6 +435,9 @@
             Nudge: 60m
           </button>
           <span id="doingNowElapsed" class="text-xs font-mono-num font-semibold">00:00</span>
+          <button id="doingNowPauseBtn" type="button" class="text-[11px] font-semibold border border-[#F4F3EE] text-[#F4F3EE] hover:bg-[#F4F3EE] hover:text-[#141413] px-2 py-0.5 rounded-sm transition-colors">
+            Pause
+          </button>
           <button id="doingNowStopBtn" type="button" class="text-[11px] font-semibold bg-[#F4F3EE] text-[#141413] hover:bg-[#EAE8E1] px-2.5 py-0.5 rounded-sm transition-colors">
             Stop & Log
           </button>
@@ -749,6 +758,7 @@
       const GOAL_KEY = 'daylog_goal_hours_v1';
       const NUDGE_KEY = 'daylog_nudge_mins_v1';
       const TODO_KEY = 'daylog_todos_v1';
+      const PAUSED_KEY = 'daylog_paused_v1';
       const TEMPLATES_KEY = 'daylog_templates_v1';
       const CAT_LABELS_KEY = 'daylog_cat_labels_v1';
       const ZOOM_KEY = 'daylog_zoom_v1';
@@ -801,6 +811,7 @@
       let officeHoursData = loadJSON(OFFICE_HOURS_KEY, {});
       let activeTimer = loadJSON(TIMER_KEY, null);
       let todos = loadJSON(TODO_KEY, []);
+      let pausedTasks = loadJSON(PAUSED_KEY, []);
       let todoCategory = 'focus';
       let sidebarTab = 'tasks'; // 'tasks' | 'todo'
       let selectedDate = toDateKey(new Date());
@@ -918,6 +929,9 @@
       const doingNowSince = document.getElementById('doingNowSince');
       const doingNowElapsed = document.getElementById('doingNowElapsed');
       const doingNowStopBtn = document.getElementById('doingNowStopBtn');
+      const doingNowPauseBtn = document.getElementById('doingNowPauseBtn');
+      const pausedTasksRow = document.getElementById('pausedTasksRow');
+      const pausedTasksList = document.getElementById('pausedTasksList');
 
       const recentTasksRow = document.getElementById('recentTasksRow');
       const recentTasksList = document.getElementById('recentTasksList');
@@ -1443,55 +1457,116 @@
         timerInterval = setInterval(tick, 1000);
       }
 
-      function startLiveTimer() {
-        const title = taskInput.value.trim();
-        if (!title) {
-          showToast('Type a task name to start timer');
-          taskInput.focus();
+      function renderPausedTasks() {
+        if (!pausedTasks || pausedTasks.length === 0) {
+          pausedTasksRow.classList.add('hidden');
+          pausedTasksRow.classList.remove('flex');
           return;
         }
-        const now = new Date();
-        const startStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        activeTimer = {
-          title,
-          category: selectedCategory,
-          start: startStr,
-          dateKey: toDateKey(now),
-          startedAt: Date.now(),
-          targetMins: timerTargetMins
-        };
-        saveJSON(TIMER_KEY, activeTimer);
-        taskInput.value = '';
-        renderTimerState();
-        showToast(`Started "${title}"`);
+        pausedTasksRow.classList.remove('hidden');
+        pausedTasksRow.classList.add('flex');
+        pausedTasksList.innerHTML = pausedTasks.map(p => {
+          const cat = getCategory(p.category);
+          const remTag = p.remainingMs > 0 ? ` · ${Math.ceil(p.remainingMs / 60000)}m left` : '';
+          return `
+            <div class="inline-flex items-center border border-[#141413] bg-[#FAF9F5] rounded-sm text-[11px] overflow-hidden">
+              <button type="button" data-resume-id="${escapeHtml(p.id)}" title="Resume ${escapeHtml(p.title)}" class="px-2 py-0.5 hover:bg-[#141413] hover:text-[#F4F3EE] flex items-center gap-1.5 transition-colors">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
+                <span class="font-medium">${escapeHtml(p.title)}</span>
+                <span class="font-mono-num text-[10px] opacity-75">▶ Resume${remTag}</span>
+              </button>
+              <button type="button" data-dismiss-paused="${escapeHtml(p.id)}" title="Dismiss paused task" class="px-1.5 py-0.5 border-l border-[#D6D4CC] text-[#6B6963] hover:text-[#141413] hover:bg-[#EAE8E1] transition-colors">×</button>
+            </div>
+          `;
+        }).join('');
       }
 
-      function stopLiveTimer(autoCompleted = false) {
-        if (!activeTimer) return;
+      function commitTimerSegment(timerObj) {
         const now = new Date();
         const endMinsRaw = now.getHours() * 60 + now.getMinutes();
-        const startMins = timeToMinutes(activeTimer.start);
+        const startMins = timeToMinutes(timerObj.start);
         const endMins = Math.max(startMins + 1, endMinsRaw);
-        const targetDate = activeTimer.dateKey || selectedDate;
+        const targetDate = timerObj.dateKey || selectedDate;
 
         const newEntry = {
           id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title: activeTimer.title,
-          start: activeTimer.start,
+          title: timerObj.title,
+          start: timerObj.start,
           end: minutesToTime(endMins),
-          category: activeTimer.category || 'focus'
+          category: timerObj.category || categoriesList[0].id
         };
 
         const list = getEntries(targetDate);
         list.push(newEntry);
         setEntries(list, targetDate);
+        selectedDate = targetDate;
+        return { dur: endMins - startMins, title: timerObj.title };
+      }
 
-        const loggedTitle = activeTimer.title;
-        const dur = endMins - startMins;
+      function pauseLiveTimer(silent = false) {
+        if (!activeTimer) return;
+        const elapsedMs = Date.now() - activeTimer.startedAt;
+        const tMins = activeTimer.targetMins || 0;
+        const remainingMs = tMins > 0 ? Math.max(60000, tMins * 60000 - elapsedMs) : 0;
+
+        commitTimerSegment(activeTimer);
+
+        const existingIdx = pausedTasks.findIndex(p => p.title.toLowerCase() === activeTimer.title.toLowerCase());
+        const parked = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title: activeTimer.title,
+          category: activeTimer.category || categoriesList[0].id,
+          remainingMs,
+          targetMins: tMins
+        };
+        if (existingIdx !== -1) pausedTasks.splice(existingIdx, 1);
+        pausedTasks.unshift(parked);
+        saveJSON(PAUSED_KEY, pausedTasks);
+
+        const pausedTitle = activeTimer.title;
         activeTimer = null;
         saveJSON(TIMER_KEY, null);
         renderTimerState();
-        selectedDate = targetDate;
+        syncSmartDefaultTimes();
+        renderAll();
+        if (!silent) showToast(`Paused "${pausedTitle}" — segment logged`);
+      }
+
+      function startLiveTimer(override = null) {
+        const title = override ? override.title : taskInput.value.trim();
+        if (!title) {
+          showToast('Type a task name to start timer');
+          taskInput.focus();
+          return;
+        }
+        let autoPausedTitle = '';
+        if (activeTimer) {
+          autoPausedTitle = activeTimer.title;
+          pauseLiveTimer(true);
+        }
+        const now = new Date();
+        const startStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        activeTimer = {
+          title,
+          category: override ? override.category : selectedCategory,
+          start: startStr,
+          dateKey: toDateKey(now),
+          startedAt: Date.now(),
+          targetMins: override ? (override.remainingMs > 0 ? Math.ceil(override.remainingMs / 60000) : 0) : timerTargetMins
+        };
+        saveJSON(TIMER_KEY, activeTimer);
+        if (!override) taskInput.value = '';
+        renderTimerState();
+        renderPausedTasks();
+        showToast(autoPausedTitle ? `Paused "${autoPausedTitle}" · Started "${title}"` : `Started "${title}"`);
+      }
+
+      function stopLiveTimer(autoCompleted = false) {
+        if (!activeTimer) return;
+        const { dur, title: loggedTitle } = commitTimerSegment(activeTimer);
+        activeTimer = null;
+        saveJSON(TIMER_KEY, null);
+        renderTimerState();
         syncSmartDefaultTimes();
         renderAll();
         showToast(autoCompleted ? `Session complete — logged "${loggedTitle}"` : `Logged "${loggedTitle}" (${formatDuration(dur)})`);
@@ -1824,6 +1899,7 @@
       function renderAll() {
         renderRecentTasks();
         renderTodos();
+        renderPausedTasks();
 
         if (viewMode === 'month') {
           currentDateLabel.textContent = formatMonthDisplay(selectedDate);
@@ -2290,7 +2366,28 @@
         if (activeTimer) stopLiveTimer();
         else startLiveTimer();
       });
-      doingNowStopBtn.addEventListener('click', stopLiveTimer);
+      doingNowStopBtn.addEventListener('click', () => stopLiveTimer(false));
+      doingNowPauseBtn.addEventListener('click', () => pauseLiveTimer(false));
+
+      pausedTasksList.addEventListener('click', e => {
+        const resumeBtn = e.target.closest('[data-resume-id]');
+        if (resumeBtn) {
+          const id = resumeBtn.dataset.resumeId;
+          const item = pausedTasks.find(p => p.id === id);
+          if (!item) return;
+          pausedTasks = pausedTasks.filter(p => p.id !== id);
+          saveJSON(PAUSED_KEY, pausedTasks);
+          startLiveTimer(item);
+          return;
+        }
+        const dismissBtn = e.target.closest('[data-dismiss-paused]');
+        if (dismissBtn) {
+          const id = dismissBtn.dataset.dismissPaused;
+          pausedTasks = pausedTasks.filter(p => p.id !== id);
+          saveJSON(PAUSED_KEY, pausedTasks);
+          renderPausedTasks();
+        }
+      });
 
       // Quick Add Submit
       quickAddForm.addEventListener('submit', e => {
@@ -2746,10 +2843,6 @@
 
         const startBtn = e.target.closest('[data-todo-start]');
         if (startBtn) {
-          if (activeTimer) {
-            showToast('Stop current timer first');
-            return;
-          }
           const id = startBtn.dataset.todoStart;
           const item = todos.find(t => t.id === id);
           if (!item) return;
