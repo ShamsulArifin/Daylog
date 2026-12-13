@@ -311,7 +311,11 @@
     </div>
 
     <!-- Quick Add Entry Bar -->
-    <div class="border-t border-[#D6D4CC] bg-[#FAF9F5]">
+    <div id="quickAddWrapper" class="border-t border-[#D6D4CC] bg-[#FAF9F5]">
+      <div class="sm:hidden flex items-center justify-between px-4 py-1.5 border-b border-[#D6D4CC]">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#575652]">Quick Add</span>
+        <button id="mobileQuickToggleBtn" type="button" class="text-[11px] font-mono-num text-[#141413] border border-[#D6D4CC] px-2 py-0.5 rounded-sm">Hide ▴</button>
+      </div>
       <form id="quickAddForm" class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
           <!-- Task Name -->
@@ -399,7 +403,7 @@
   <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
 
     <!-- Left/Main: Scrollable Timeline / Today List / Week View -->
-    <section class="lg:col-span-8 bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[68vh] lg:h-[calc(100vh-195px)] min-h-[420px]">
+    <section id="mainTimelineSection" class="lg:col-span-8 bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[68vh] lg:h-[calc(100vh-195px)] min-h-[420px]">
       <!-- Panel Header -->
       <div class="px-4 py-2.5 border-b border-[#D6D4CC] flex items-center justify-between bg-[#FAF9F5] shrink-0">
         <div class="flex items-center gap-2.5">
@@ -412,6 +416,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs">
+          <button id="zenModeBtn" type="button" title="Zen / Focus mode (F)" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
+            Zen
+          </button>
           <button id="zoomToggleBtn" type="button" title="Toggle timeline zoom (Compact / Normal / Expanded)" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
             Zoom: 1×
           </button>
@@ -448,14 +455,14 @@
       <div id="timelineScroll" class="flex-1 overflow-y-auto timeline-scroll relative bg-[#FAF9F5]">
         <div id="timelineCanvas" class="relative w-full" style="height: 1728px;">
           <div id="hourGrid" class="absolute inset-0 pointer-events-none"></div>
-          <!-- Office Entry / Exit markers -->
-          <div id="officeInMarker" class="hidden absolute left-14 right-0 z-10 pointer-events-none flex items-center">
+          <!-- Office Entry / Exit markers (above task cards, click-through) -->
+          <div id="officeInMarker" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
             <div class="flex-1 border-t border-dashed border-[#141413]"></div>
-            <span id="officeInBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3">In</span>
+            <span id="officeInBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3 rounded-sm">In</span>
           </div>
-          <div id="officeOutMarker" class="hidden absolute left-14 right-0 z-10 pointer-events-none flex items-center">
+          <div id="officeOutMarker" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
             <div class="flex-1 border-t border-dashed border-[#141413]"></div>
-            <span id="officeOutBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3">Out</span>
+            <span id="officeOutBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3 rounded-sm">Out</span>
           </div>
           <!-- Current time indicator -->
           <div id="nowIndicator" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
@@ -465,6 +472,10 @@
           </div>
           <!-- Task Blocks Layer (clicking empty area pre-fills gap) -->
           <div id="blocksLayer" class="absolute top-0 bottom-0 left-16 right-3 z-10 cursor-crosshair"></div>
+          <div id="dragCreateGhost" class="hidden absolute left-16 right-3 z-20 pointer-events-none border border-dashed border-[#141413] bg-[#EAE8E1]/60 rounded-sm px-2.5 py-1 flex items-start justify-between">
+            <span id="dragCreateLabel" class="text-[11px] font-mono-num font-semibold text-[#141413]"></span>
+          </div>
+          <div id="dragTooltip" class="hidden absolute right-5 z-30 pointer-events-none bg-[#141413] text-[#F4F3EE] text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-sm"></div>
         </div>
       </div>
 
@@ -488,7 +499,7 @@
     </section>
 
     <!-- Right Sidebar: At a Glance + Summary -->
-    <aside class="lg:col-span-4 flex flex-col gap-4">
+    <aside id="mainSidebar" class="lg:col-span-4 flex flex-col gap-4">
       <!-- Total Summary Card -->
       <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4">
         <div class="flex items-baseline justify-between">
@@ -737,6 +748,7 @@
         <div class="flex justify-between"><span class="text-[#575652]">Toggle Day / Week</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">W</kbd></div>
         <div class="flex justify-between"><span class="text-[#575652]">Jump to now</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">N</kbd></div>
         <div class="flex justify-between"><span class="text-[#575652]">Toggle dark mode</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">D</kbd></div>
+        <div class="flex justify-between"><span class="text-[#575652]">Zen / Focus mode</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">F</kbd></div>
         <div class="flex justify-between"><span class="text-[#575652]">Close modal / blur</span><kbd class="font-mono-num border border-[#141413] px-1.5 py-0.5 rounded-sm">Esc</kbd></div>
       </div>
       <p class="text-[11px] text-[#6B6963] mt-3 pt-2 border-t border-[#D6D4CC]">Tip: Drag a block on the timeline to move it, or drag its bottom edge to resize. Add <span class="font-mono-num">#project</span> in any task name to group by tag.</p>
@@ -828,6 +840,10 @@
       let dailyGoalHours = Number(loadJSON(GOAL_KEY, 8)) || 8;
       let nudgeMinutes = loadJSON(NUDGE_KEY, 60); // 60 | 90 | 0 (off)
       let dragState = null;
+      let createDrag = null;
+      let suppressNextBlockClick = false;
+      let zenMode = false;
+      let mobileQuickCollapsed = false;
       let timerTargetMins = 0; // 0 = stopwatch, 25 = 25m pomodoro, 50 = 50m
       let undoSnapshot = null;
       let lastSidebarEntries = [];
@@ -932,6 +948,14 @@
       const doingNowPauseBtn = document.getElementById('doingNowPauseBtn');
       const pausedTasksRow = document.getElementById('pausedTasksRow');
       const pausedTasksList = document.getElementById('pausedTasksList');
+      const dragCreateGhost = document.getElementById('dragCreateGhost');
+      const dragCreateLabel = document.getElementById('dragCreateLabel');
+      const dragTooltip = document.getElementById('dragTooltip');
+      const zenModeBtn = document.getElementById('zenModeBtn');
+      const mainTimelineSection = document.getElementById('mainTimelineSection');
+      const mainSidebar = document.getElementById('mainSidebar');
+      const quickAddWrapper = document.getElementById('quickAddWrapper');
+      const mobileQuickToggleBtn = document.getElementById('mobileQuickToggleBtn');
 
       const recentTasksRow = document.getElementById('recentTasksRow');
       const recentTasksList = document.getElementById('recentTasksList');
@@ -1993,7 +2017,13 @@
                   <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
                     <div class="flex items-center justify-between gap-2 min-w-0">
                       <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="opacity-60 font-normal" title="Has notes">· note</span>' : ''}</span>
-                      <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm shrink-0" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
+                          <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
+                          <span role="button" tabindex="-1" data-quick-del-id="${escapeHtml(item.id)}" title="Delete entry" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">×</span>
+                        </span>
+                        <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+                      </div>
                     </div>
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
                   </div>
@@ -2010,76 +2040,150 @@
         renderSidebarSummary(entries, selectedDate === toDateKey(new Date()) ? 'Today' : formatDateDisplay(selectedDate));
       }
 
-      // Drag-to-move, drag-bottom-to-resize, and click-to-edit / click-gap
+      // Drag-to-move, drag-bottom-to-resize, drag-to-create, quick actions, and click-to-edit / click-gap
       blocksLayer.addEventListener('pointerdown', e => {
-        const block = e.target.closest('.entry-block');
-        if (!block) return;
-        const id = block.dataset.entryId;
-        const item = getEntries().find(x => x.id === id);
-        if (!item) return;
+        const quickStart = e.target.closest('[data-quick-start-id]');
+        if (quickStart) {
+          e.stopPropagation();
+          e.preventDefault();
+          const item = getEntries().find(x => x.id === quickStart.dataset.quickStartId);
+          if (item) startLiveTimer({ title: item.title, category: item.category, remainingMs: 0 });
+          return;
+        }
+        const quickDel = e.target.closest('[data-quick-del-id]');
+        if (quickDel) {
+          e.stopPropagation();
+          e.preventDefault();
+          saveUndoSnapshot();
+          setEntries(getEntries().filter(x => x.id !== quickDel.dataset.quickDelId));
+          syncSmartDefaultTimes();
+          renderAll();
+          showToast('Entry deleted', true);
+          return;
+        }
 
-        const isResize = Boolean(e.target.closest('.resize-handle'));
+        const block = e.target.closest('.entry-block');
+        if (block) {
+          const id = block.dataset.entryId;
+          const item = getEntries().find(x => x.id === id);
+          if (!item) return;
+
+          const isResize = Boolean(e.target.closest('.resize-handle'));
+          e.preventDefault();
+          dragState = {
+            id,
+            block,
+            mode: isResize ? 'resize' : 'move',
+            startY: e.clientY,
+            moved: false,
+            origStart: timeToMinutes(item.start),
+            origEnd: timeToMinutes(item.end),
+            newStart: timeToMinutes(item.start),
+            newEnd: timeToMinutes(item.end)
+          };
+          return;
+        }
+
+        // Empty timeline area: start drag-to-create
         e.preventDefault();
-        dragState = {
-          id,
-          block,
-          mode: isResize ? 'resize' : 'move',
-          startY: e.clientY,
-          moved: false,
-          origStart: timeToMinutes(item.start),
-          origEnd: timeToMinutes(item.end),
-          newStart: timeToMinutes(item.start),
-          newEnd: timeToMinutes(item.end)
-        };
+        const rect = blocksLayer.getBoundingClientRect();
+        const y = e.clientY - rect.top;
+        const anchorMin = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
+        createDrag = { startY: e.clientY, anchorMin, curMin: anchorMin, moved: false };
       });
 
       document.addEventListener('pointermove', e => {
-        if (!dragState) return;
-        const dy = e.clientY - dragState.startY;
-        if (Math.abs(dy) > 4) dragState.moved = true;
-        if (!dragState.moved) return;
+        if (dragState) {
+          const dy = e.clientY - dragState.startY;
+          if (Math.abs(dy) > 4) dragState.moved = true;
+          if (!dragState.moved) return;
 
-        const deltaMins = Math.round(((dy / HOUR_HEIGHT) * 60) / 5) * 5;
-        if (dragState.mode === 'move') {
-          const dur = dragState.origEnd - dragState.origStart;
-          const clampedStart = Math.max(0, Math.min(24 * 60 - dur, dragState.origStart + deltaMins));
-          dragState.newStart = clampedStart;
-          dragState.newEnd = clampedStart + dur;
-          dragState.block.style.top = `${(clampedStart / 60) * HOUR_HEIGHT}px`;
-        } else {
-          const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
-          dragState.newEnd = clampedEnd;
-          const dur = clampedEnd - dragState.origStart;
-          dragState.block.style.height = `${Math.max(26, (dur / 60) * HOUR_HEIGHT - 2)}px`;
+          const deltaMins = Math.round(((dy / HOUR_HEIGHT) * 60) / 5) * 5;
+          if (dragState.mode === 'move') {
+            const dur = dragState.origEnd - dragState.origStart;
+            const clampedStart = Math.max(0, Math.min(24 * 60 - dur, dragState.origStart + deltaMins));
+            dragState.newStart = clampedStart;
+            dragState.newEnd = clampedStart + dur;
+            dragState.block.style.top = `${(clampedStart / 60) * HOUR_HEIGHT}px`;
+          } else {
+            const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
+            dragState.newEnd = clampedEnd;
+            const dur = clampedEnd - dragState.origStart;
+            dragState.block.style.height = `${Math.max(26, (dur / 60) * HOUR_HEIGHT - 2)}px`;
+          }
+          const tipTop = Math.max(4, (dragState.newStart / 60) * HOUR_HEIGHT - 22);
+          dragTooltip.style.top = `${tipTop}px`;
+          dragTooltip.textContent = `${minutesToTime(dragState.newStart)} – ${minutesToTime(dragState.newEnd)} · ${formatDuration(dragState.newEnd - dragState.newStart)}`;
+          dragTooltip.classList.remove('hidden');
+          return;
+        }
+
+        if (createDrag) {
+          const dy = e.clientY - createDrag.startY;
+          if (Math.abs(dy) > 6) createDrag.moved = true;
+          if (!createDrag.moved) return;
+
+          const rect = blocksLayer.getBoundingClientRect();
+          const y = e.clientY - rect.top;
+          createDrag.curMin = Math.max(0, Math.min(23 * 60 + 55, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
+          const sMin = Math.min(createDrag.anchorMin, createDrag.curMin);
+          const eMin = Math.max(createDrag.anchorMin, createDrag.curMin);
+          if (eMin > sMin) {
+            dragCreateGhost.style.top = `${(sMin / 60) * HOUR_HEIGHT}px`;
+            dragCreateGhost.style.height = `${Math.max(18, ((eMin - sMin) / 60) * HOUR_HEIGHT)}px`;
+            dragCreateLabel.textContent = `${minutesToTime(sMin)} – ${minutesToTime(eMin)} · ${formatDuration(eMin - sMin)}`;
+            dragCreateGhost.classList.remove('hidden');
+          }
         }
       });
 
       document.addEventListener('pointerup', () => {
-        if (!dragState) return;
-        const st = dragState;
-        dragState = null;
-        if (!st.moved) {
-          openEditModal(st.id);
+        if (dragState) {
+          const st = dragState;
+          dragState = null;
+          dragTooltip.classList.add('hidden');
+          if (!st.moved) {
+            openEditModal(st.id);
+            return;
+          }
+          saveUndoSnapshot();
+          const entries = getEntries().map(item =>
+            item.id === st.id
+              ? { ...item, start: minutesToTime(st.newStart), end: minutesToTime(st.newEnd) }
+              : item
+          );
+          setEntries(entries);
+          syncSmartDefaultTimes();
+          renderAll();
+          showToast(st.mode === 'move'
+            ? `Moved to ${minutesToTime(st.newStart)} – ${minutesToTime(st.newEnd)}`
+            : `Resized to ${formatDuration(st.newEnd - st.newStart)}`, true);
           return;
         }
-        saveUndoSnapshot();
-        const entries = getEntries().map(item =>
-          item.id === st.id
-            ? { ...item, start: minutesToTime(st.newStart), end: minutesToTime(st.newEnd) }
-            : item
-        );
-        setEntries(entries);
-        syncSmartDefaultTimes();
-        renderAll();
-        showToast(st.mode === 'move'
-          ? `Moved to ${minutesToTime(st.newStart)} – ${minutesToTime(st.newEnd)}`
-          : `Resized to ${formatDuration(st.newEnd - st.newStart)}`, true);
+
+        if (createDrag) {
+          const cd = createDrag;
+          createDrag = null;
+          dragCreateGhost.classList.add('hidden');
+          if (cd.moved) {
+            suppressNextBlockClick = true;
+            setTimeout(() => { suppressNextBlockClick = false; }, 0);
+            const sMin = Math.min(cd.anchorMin, cd.curMin);
+            const eMin = Math.max(cd.anchorMin, cd.curMin);
+            if (eMin - sMin >= 15) {
+              startTimeInput.value = minutesToTime(sMin);
+              endTimeInput.value = minutesToTime(eMin);
+              updateDurationPreview();
+              taskInput.focus();
+              showToast(`Selected ${startTimeInput.value} – ${endTimeInput.value} — type task & Add`);
+            }
+          }
+        }
       });
 
       // Click empty gap on timeline to pre-fill start/end
       blocksLayer.addEventListener('click', e => {
-        const block = e.target.closest('.entry-block');
-        if (block) return;
+        if (suppressNextBlockClick || e.target.closest('.entry-block') || e.target.closest('.quick-block-action')) return;
         const rect = blocksLayer.getBoundingClientRect();
         const y = e.clientY - rect.top;
         const clickedMins = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
@@ -2302,6 +2406,8 @@
           taskInput.focus();
         } else if (e.key.toLowerCase() === 'd') {
           themeToggleBtn.click();
+        } else if (e.key.toLowerCase() === 'f') {
+          zenModeBtn.click();
         } else if (e.key.toLowerCase() === 't') {
           if (viewMode === 'day') setDaySubView(daySubView === 'timeline' ? 'list' : 'timeline');
         } else if (e.key.toLowerCase() === 'w') {
@@ -2860,6 +2966,32 @@
         zoomToggleBtn.textContent = zoomMode === 'compact' ? 'Zoom: 0.6×' : (zoomMode === 'expanded' ? 'Zoom: 1.5×' : 'Zoom: 1×');
       }
       updateZoomLabel();
+      // Zen / Focus Mode
+      zenModeBtn.addEventListener('click', () => {
+        zenMode = !zenMode;
+        mainSidebar.classList.toggle('hidden', zenMode);
+        quickAddWrapper.classList.toggle('hidden', zenMode);
+        if (zenMode) {
+          mainTimelineSection.classList.remove('lg:col-span-8');
+          mainTimelineSection.classList.add('lg:col-span-12', 'lg:h-[calc(100vh-110px)]');
+          zenModeBtn.textContent = 'Exit Zen';
+          zenModeBtn.className = 'text-[11px] font-mono-num bg-[#141413] text-[#F4F3EE] border border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
+        } else {
+          mainTimelineSection.classList.remove('lg:col-span-12', 'lg:h-[calc(100vh-110px)]');
+          mainTimelineSection.classList.add('lg:col-span-8');
+          zenModeBtn.textContent = 'Zen';
+          zenModeBtn.className = 'text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
+        }
+      });
+
+      // Mobile Quick-Add Collapse
+      mobileQuickToggleBtn.addEventListener('click', () => {
+        mobileQuickCollapsed = !mobileQuickCollapsed;
+        quickAddForm.classList.toggle('hidden', mobileQuickCollapsed);
+        quickAddForm.classList.toggle('sm:flex', mobileQuickCollapsed);
+        mobileQuickToggleBtn.textContent = mobileQuickCollapsed ? 'Show ▾' : 'Hide ▴';
+      });
+
       zoomToggleBtn.addEventListener('click', () => {
         zoomMode = zoomMode === 'normal' ? 'compact' : (zoomMode === 'compact' ? 'expanded' : 'normal');
         HOUR_HEIGHT = ZOOM_LEVELS[zoomMode];
