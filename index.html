@@ -213,7 +213,9 @@
         </div>
         <div class="flex items-baseline gap-2">
           <h1 class="text-sm font-semibold tracking-tight text-[#141413] leading-none">DayLog</h1>
-          <span class="text-[11px] text-[#6B6963] hidden sm:inline">Timeline</span>
+          <button id="liveClockBtn" type="button" title="Click to toggle 12h / 24h clock" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
+            --:--:--
+          </button>
         </div>
       </div>
 
@@ -447,9 +449,10 @@
             <span id="officeOutBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3">Out</span>
           </div>
           <!-- Current time indicator -->
-          <div id="nowIndicator" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center">
-            <div class="w-2 h-2 bg-[#141413] -ml-1"></div>
+          <div id="nowIndicator" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
+            <div class="w-2 h-2 bg-[#141413] -ml-1 shrink-0"></div>
             <div class="flex-1 h-[1.5px] bg-[#141413]"></div>
+            <span id="nowTimeBadge" class="text-[10px] font-mono-num font-semibold bg-[#141413] text-[#F4F3EE] px-1.5 py-0.5 mr-3 rounded-sm"></span>
           </div>
           <!-- Task Blocks Layer (clicking empty area pre-fills gap) -->
           <div id="blocksLayer" class="absolute top-0 bottom-0 left-16 right-3 z-10 cursor-crosshair"></div>
@@ -833,6 +836,10 @@
       const hourGrid = document.getElementById('hourGrid');
       const blocksLayer = document.getElementById('blocksLayer');
       const nowIndicator = document.getElementById('nowIndicator');
+      const nowTimeBadge = document.getElementById('nowTimeBadge');
+      const liveClockBtn = document.getElementById('liveClockBtn');
+      const CLOCK_FMT_KEY = 'daylog_clock_24h_v1';
+      let use24hClock = loadJSON(CLOCK_FMT_KEY, false);
       const entryCountBadge = document.getElementById('entryCountBadge');
       const totalTimeDisplay = document.getElementById('totalTimeDisplay');
       const totalLoggedHeading = document.getElementById('totalLoggedHeading');
@@ -1218,6 +1225,23 @@
         hourGrid.innerHTML = html;
       }
 
+      function formatClockTime(d, withSeconds = false) {
+        const h24 = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const sec = String(d.getSeconds()).padStart(2, '0');
+        if (use24hClock) {
+          return withSeconds ? `${String(h24).padStart(2, '0')}:${m}:${sec}` : `${String(h24).padStart(2, '0')}:${m}`;
+        }
+        const ampm = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 || 12;
+        return withSeconds ? `${h12}:${m}:${sec} ${ampm}` : `${h12}:${m} ${ampm}`;
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        liveClockBtn.textContent = formatClockTime(now, true);
+      }
+
       function updateNowIndicator() {
         const todayKey = toDateKey(new Date());
         if (selectedDate !== todayKey) {
@@ -1225,9 +1249,10 @@
           return;
         }
         const now = new Date();
-        const mins = now.getHours() * 60 + now.getMinutes();
+        const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
         const top = (mins / 60) * HOUR_HEIGHT;
         nowIndicator.style.top = `${top}px`;
+        nowTimeBadge.textContent = formatClockTime(now, false);
         nowIndicator.classList.remove('hidden');
       }
 
@@ -2959,8 +2984,19 @@
       syncSmartDefaultTimes();
       renderTimerState();
       renderAll();
-      scrollToHour(8, false);
-      setInterval(updateNowIndicator, 60000);
+      liveClockBtn.addEventListener('click', () => {
+        use24hClock = !use24hClock;
+        saveJSON(CLOCK_FMT_KEY, use24hClock);
+        updateLiveClock();
+        updateNowIndicator();
+        showToast(use24hClock ? 'Clock: 24-hour' : 'Clock: 12-hour');
+      });
+
+      updateLiveClock();
+      updateNowIndicator();
+      scrollToHour(Math.max(0, new Date().getHours() - 2), false);
+      setInterval(updateLiveClock, 1000);
+      setInterval(updateNowIndicator, 15000);
 
       if (window.lucide) {
         window.lucide.createIcons();
