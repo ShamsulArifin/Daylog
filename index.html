@@ -464,6 +464,7 @@
           <!-- Sub-view toggle in Day mode: Timeline vs Quick List -->
           <div id="daySubViewToggle" class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC] ml-1">
             <button id="subViewTimelineBtn" type="button" class="px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors">Timeline</button>
+            <button id="subViewLanesBtn" type="button" class="px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors">Lanes</button>
             <button id="subViewListBtn" type="button" class="px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors">Today's List</button>
           </div>
         </div>
@@ -503,10 +504,16 @@
         </div>
       </div>
 
+      <!-- Day View: Lanes Column Header (visible in Lanes sub-view) -->
+      <div id="lanesHeader" class="hidden border-b border-[#D6D4CC] bg-[#F4F3EE] pl-16 pr-3 py-1.5 shrink-0">
+        <div id="lanesHeaderCols" class="grid gap-1"></div>
+      </div>
+
       <!-- Day View: Scrollable Hour Grid -->
       <div id="timelineScroll" class="flex-1 overflow-y-auto timeline-scroll relative bg-[#FAF9F5]">
         <div id="timelineCanvas" class="relative w-full" style="height: 1728px;">
           <div id="hourGrid" class="absolute inset-0 pointer-events-none"></div>
+          <div id="lanesGridLayer" class="hidden absolute top-0 bottom-0 left-16 right-3 pointer-events-none z-0"></div>
           <!-- Office Entry / Exit markers (above task cards, click-through) -->
           <div id="officeInMarker" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
             <div class="flex-1 border-t border-dashed border-[#141413]"></div>
@@ -982,7 +989,11 @@
       const mainPanelTitle = document.getElementById('mainPanelTitle');
       const daySubViewToggle = document.getElementById('daySubViewToggle');
       const subViewTimelineBtn = document.getElementById('subViewTimelineBtn');
+      const subViewLanesBtn = document.getElementById('subViewLanesBtn');
       const subViewListBtn = document.getElementById('subViewListBtn');
+      const lanesHeader = document.getElementById('lanesHeader');
+      const lanesHeaderCols = document.getElementById('lanesHeaderCols');
+      const lanesGridLayer = document.getElementById('lanesGridLayer');
       const scrollToNowBtn = document.getElementById('scrollToNowBtn');
       const todayListContainer = document.getElementById('todayListContainer');
       const todayListItems = document.getElementById('todayListItems');
@@ -1409,13 +1420,19 @@
         }
       }
 
-      // Compute layout columns for overlapping events
+      // Compute layout columns for overlapping events (accounting for visual min-height so short blocks never collide)
       function layoutEntries(entries) {
-        const items = entries.map(e => ({
-          ...e,
-          startMin: timeToMinutes(e.start),
-          endMin: timeToMinutes(e.end)
-        }));
+        const minVisualMins = Math.max(1, (25 / HOUR_HEIGHT) * 60);
+        const items = entries.map(e => {
+          const startMin = timeToMinutes(e.start);
+          const endMin = timeToMinutes(e.end);
+          return {
+            ...e,
+            startMin,
+            endMin,
+            visualEndMin: Math.max(endMin, startMin + minVisualMins)
+          };
+        });
 
         const clusters = [];
         let currentCluster = [];
@@ -1424,11 +1441,11 @@
         for (const item of items) {
           if (currentCluster.length === 0 || item.startMin < clusterEnd) {
             currentCluster.push(item);
-            clusterEnd = Math.max(clusterEnd, item.endMin);
+            clusterEnd = Math.max(clusterEnd, item.visualEndMin);
           } else {
             clusters.push(currentCluster);
             currentCluster = [item];
-            clusterEnd = item.endMin;
+            clusterEnd = item.visualEndMin;
           }
         }
         if (currentCluster.length > 0) clusters.push(currentCluster);
@@ -1440,9 +1457,9 @@
             let col = colEnds.findIndex(end => end <= item.startMin);
             if (col === -1) {
               col = colEnds.length;
-              colEnds.push(item.endMin);
+              colEnds.push(item.visualEndMin);
             } else {
-              colEnds[col] = item.endMin;
+              colEnds[col] = item.visualEndMin;
             }
             item._col = col;
           }
@@ -2028,6 +2045,8 @@
           daySubViewToggle.classList.add('hidden');
           scrollToNowBtn.classList.add('hidden');
           zoomToggleBtn.classList.add('hidden');
+          lanesHeader.classList.add('hidden');
+          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.add('hidden');
           weekViewContainer.classList.add('hidden');
@@ -2045,6 +2064,8 @@
           daySubViewToggle.classList.add('hidden');
           scrollToNowBtn.classList.add('hidden');
           zoomToggleBtn.classList.add('hidden');
+          lanesHeader.classList.add('hidden');
+          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.add('hidden');
           monthViewContainer.classList.add('hidden');
@@ -2072,11 +2093,14 @@
         if (daySubView === 'list') {
           mainPanelTitle.textContent = "Today's List";
           scrollToNowBtn.classList.add('hidden');
+          lanesHeader.classList.add('hidden');
+          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.remove('hidden');
           renderTodayList(entries);
         } else {
-          mainPanelTitle.textContent = 'Timeline';
+          const isLanes = daySubView === 'lanes';
+          mainPanelTitle.textContent = isLanes ? 'Category Lanes' : 'Timeline';
           scrollToNowBtn.classList.remove('hidden');
           todayListContainer.classList.add('hidden');
           timelineScroll.classList.remove('hidden');
@@ -2084,6 +2108,8 @@
           renderOfficeHours();
 
           if (entries.length === 0) {
+            lanesHeader.classList.add('hidden');
+            lanesGridLayer.classList.add('hidden');
             blocksLayer.innerHTML = `
               <div class="absolute inset-x-0 top-[630px] flex flex-col items-center justify-center text-center px-4 pointer-events-none">
                 <div class="bg-[#F4F3EE] border border-dashed border-[#8A8882] rounded-sm px-6 py-4 max-w-sm">
@@ -2093,15 +2119,68 @@
               </div>
             `;
           } else {
-            const positioned = layoutEntries(entries);
+            let positioned = [];
+            if (isLanes) {
+              const usedCatIds = [];
+              const catTotals = new Map();
+              for (const e of entries) {
+                const cid = getCategory(e.category).id;
+                catTotals.set(cid, (catTotals.get(cid) || 0) + (timeToMinutes(e.end) - timeToMinutes(e.start)));
+              }
+              for (const c of categoriesList) {
+                if (catTotals.has(c.id)) usedCatIds.push(c.id);
+              }
+              if (usedCatIds.length === 0) usedCatIds.push(categoriesList[0].id);
+
+              const numLanes = usedCatIds.length;
+              lanesHeader.classList.remove('hidden');
+              lanesGridLayer.classList.remove('hidden');
+              lanesHeaderCols.style.gridTemplateColumns = `repeat(${numLanes}, minmax(0, 1fr))`;
+              lanesHeaderCols.innerHTML = usedCatIds.map(cid => {
+                const c = getCategory(cid);
+                return `
+                  <div class="flex items-center justify-between gap-1.5 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#D6D4CC] min-w-0">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${c.hex};"></span>
+                      <span class="text-[11px] font-semibold text-[#141413] truncate">${escapeHtml(c.label)}</span>
+                    </span>
+                    <span class="text-[10px] font-mono-num text-[#6B6963] shrink-0">${formatDuration(catTotals.get(cid) || 0)}</span>
+                  </div>
+                `;
+              }).join('');
+              lanesGridLayer.style.display = 'grid';
+              lanesGridLayer.style.gridTemplateColumns = `repeat(${numLanes}, minmax(0, 1fr))`;
+              lanesGridLayer.innerHTML = usedCatIds.map((_, idx) =>
+                `<div class="h-full ${idx < numLanes - 1 ? 'border-r border-dashed border-[#D6D4CC]/60' : ''}"></div>`
+              ).join('');
+
+              const laneWidthPct = 100 / numLanes;
+              usedCatIds.forEach((cid, laneIdx) => {
+                const laneEntries = entries.filter(e => getCategory(e.category).id === cid);
+                const lanePositioned = layoutEntries(laneEntries);
+                for (const item of lanePositioned) {
+                  item._laneLeftPct = laneIdx * laneWidthPct + (item._col / item._totalCols) * laneWidthPct;
+                  item._laneWidthPct = laneWidthPct / item._totalCols;
+                  positioned.push(item);
+                }
+              });
+            } else {
+              lanesHeader.classList.add('hidden');
+              lanesGridLayer.classList.add('hidden');
+              positioned = layoutEntries(entries).map(item => ({
+                ...item,
+                _laneLeftPct: (item._col / item._totalCols) * 100,
+                _laneWidthPct: 100 / item._totalCols
+              }));
+            }
+
             blocksLayer.innerHTML = positioned.map(item => {
               const cat = getCategory(item.category);
               const dur = item.endMin - item.startMin;
               const top = (item.startMin / 60) * HOUR_HEIGHT;
-              const height = Math.max(26, (dur / 60) * HOUR_HEIGHT - 2);
-              const widthPct = 100 / item._totalCols;
-              const leftPct = item._col * widthPct;
-              const isCompact = height < 44;
+              const height = Math.max(22, (dur / 60) * HOUR_HEIGHT - 3);
+              const isCompact = height < 42;
+              const isTall = height >= 66;
               const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
 
               return `
@@ -2109,14 +2188,18 @@
                   type="button"
                   data-entry-id="${escapeHtml(item.id)}"
                   title="${escapeHtml(item.title + (effectiveNotes ? '\nNote: ' + effectiveNotes : ''))}"
-                  style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px); background-color: ${cat.bgMix}; border-color: ${cat.hex};"
-                  class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
+                  style="top: ${top}px; height: ${height}px; left: calc(${item._laneLeftPct}% + 2px); width: calc(${item._laneWidthPct}% - 4px); background-color: ${cat.bgMix}; border-color: var(--border-soft);"
+                  class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} hover:border-[#141413] text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
                 >
-                  <div class="absolute left-0 top-0 bottom-0 w-1" style="background-color: ${cat.hex};"></div>
-                  <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
-                    <div class="flex items-center justify-between gap-2 min-w-0">
-                      <span class="text-xs font-semibold truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(item.title)}</span>${effectiveNotes ? `<span class="note-highlight-badge px-1 py-0.2 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0" title="${escapeHtml(effectiveNotes)}">Note</span>` : ''}</span>
+                  <div class="absolute left-0 top-0 bottom-0 w-[3px]" style="background-color: ${cat.hex};"></div>
+                  <div class="pl-2.5 pr-2 ${isCompact ? 'py-0.5 flex items-center justify-between gap-1.5 h-full' : 'py-1 flex flex-col justify-between h-full'}">
+                    <div class="flex items-center justify-between gap-1.5 min-w-0">
+                      <span class="text-xs font-semibold truncate flex items-center gap-1.5 min-w-0">
+                        <span class="truncate">${escapeHtml(item.title)}</span>
+                        ${effectiveNotes && !isTall ? `<span class="note-highlight-badge px-1 py-0.2 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0">Note</span>` : ''}
+                      </span>
                       <div class="flex items-center gap-1 shrink-0">
+                        ${isCompact ? `<span class="text-[10px] opacity-65 font-mono-num hidden sm:inline">${item.start}</span>` : ''}
                         <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
                           <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
                           <span role="button" tabindex="-1" data-quick-del-id="${escapeHtml(item.id)}" title="Delete entry" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">×</span>
@@ -2124,8 +2207,12 @@
                         <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                       </div>
                     </div>
-                    ${!isCompact && height >= 48 && effectiveNotes ? `<div class="note-highlight-inline px-2 py-0.5 rounded-sm text-[11px] truncate font-medium">${escapeHtml(effectiveNotes)}</div>` : ''}
-                    ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
+                    ${isTall && effectiveNotes ? `<div class="note-highlight-inline px-2 py-0.5 rounded-sm text-[11px] truncate font-medium">${escapeHtml(effectiveNotes)}</div>` : ''}
+                    ${!isCompact ? (
+                      !isTall && effectiveNotes
+                        ? `<div class="flex items-center gap-2 min-w-0"><span class="text-[10px] opacity-70 font-mono-num shrink-0">${item.start} – ${item.end}</span><span class="note-highlight-inline px-1.5 py-0.2 rounded-sm text-[10px] truncate font-medium min-w-0">${escapeHtml(effectiveNotes)}</span></div>`
+                        : `<div class="text-[10px] opacity-70 font-mono-num">${item.start} – ${item.end}</div>`
+                    ) : ''}
                   </div>
                   <div class="resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize"></div>
                 </button>
@@ -2359,13 +2446,11 @@
 
       function setDaySubView(sub) {
         daySubView = sub;
-        if (sub === 'timeline') {
-          subViewTimelineBtn.className = 'px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
-          subViewListBtn.className = 'px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors';
-        } else {
-          subViewListBtn.className = 'px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
-          subViewTimelineBtn.className = 'px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors';
-        }
+        const activeSubCls = 'px-2 py-0.5 text-[11px] font-medium bg-[#141413] text-[#F4F3EE] transition-colors';
+        const idleSubCls = 'px-2 py-0.5 text-[11px] font-medium text-[#575652] hover:text-[#141413] transition-colors';
+        subViewTimelineBtn.className = sub === 'timeline' ? activeSubCls : idleSubCls;
+        subViewLanesBtn.className = sub === 'lanes' ? activeSubCls : idleSubCls;
+        subViewListBtn.className = sub === 'list' ? activeSubCls : idleSubCls;
         renderAll();
       }
 
@@ -2380,6 +2465,7 @@
         setViewMode('day');
       });
       subViewTimelineBtn.addEventListener('click', () => setDaySubView('timeline'));
+      subViewLanesBtn.addEventListener('click', () => setDaySubView('lanes'));
       subViewListBtn.addEventListener('click', () => setDaySubView('list'));
 
       // Quick Notes Toggle & Edit Modal Links Preview
