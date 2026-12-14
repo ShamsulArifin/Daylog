@@ -149,7 +149,8 @@
     }
     /* Custom subtle E-ink scrollbar */
     .timeline-scroll::-webkit-scrollbar {
-      width: 5px;
+      width: 6px;
+      height: 6px;
     }
     .timeline-scroll::-webkit-scrollbar-track {
       background: var(--bg-paper);
@@ -451,11 +452,11 @@
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0">
+  <!-- Main Workspace (Landscape Layout) -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col gap-4 min-h-0">
 
-    <!-- Left/Main: Scrollable Timeline / Today List / Week View -->
-    <section id="mainTimelineSection" class="lg:col-span-8 bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[68vh] lg:h-[calc(100vh-195px)] min-h-[420px]">
+    <!-- Top Main Stage: Full-Width Horizontal Timeline / Lanes / Today List / Week / Month -->
+    <section id="mainTimelineSection" class="w-full bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[360px] lg:h-[400px] min-h-[280px] shrink-0">
       <!-- Panel Header -->
       <div class="px-4 py-2.5 border-b border-[#D6D4CC] flex items-center justify-between bg-[#FAF9F5] shrink-0">
         <div class="flex items-center gap-2.5">
@@ -504,37 +505,40 @@
         </div>
       </div>
 
-      <!-- Day View: Lanes Column Header (visible in Lanes sub-view) -->
-      <div id="lanesHeader" class="hidden border-b border-[#D6D4CC] bg-[#F4F3EE] pl-16 pr-3 py-1.5 shrink-0">
-        <div id="lanesHeaderCols" class="grid gap-1"></div>
-      </div>
-
-      <!-- Day View: Scrollable Hour Grid -->
-      <div id="timelineScroll" class="flex-1 overflow-y-auto timeline-scroll relative bg-[#FAF9F5]">
-        <div id="timelineCanvas" class="relative w-full" style="height: 1728px;">
-          <div id="hourGrid" class="absolute inset-0 pointer-events-none"></div>
-          <div id="lanesGridLayer" class="hidden absolute top-0 bottom-0 left-16 right-3 pointer-events-none z-0"></div>
-          <!-- Office Entry / Exit markers (above task cards, click-through) -->
-          <div id="officeInMarker" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
-            <div class="flex-1 border-t border-dashed border-[#141413]"></div>
-            <span id="officeInBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3 rounded-sm">In</span>
+      <!-- Day View: Horizontal Scrollable Hour Grid (Landscape Time Axis) -->
+      <div id="timelineScroll" class="flex-1 overflow-x-auto overflow-y-auto timeline-scroll relative bg-[#FAF9F5]">
+        <div id="timelineCanvas" class="relative min-h-full" style="width: 3744px;">
+          <!-- Sticky Top Hour Ruler -->
+          <div id="hourRuler" class="sticky top-0 z-30 h-7 bg-[#F4F3EE] border-b border-[#D6D4CC] flex items-center pointer-events-none">
+            <div id="rulerGutter" class="sticky left-0 z-40 h-full bg-[#F4F3EE] border-r border-[#D6D4CC] shrink-0 flex items-center px-2.5 text-[10px] font-mono-num uppercase tracking-wider text-[#6B6963]" style="width: 120px;">Track</div>
+            <div id="hourRulerTicks" class="relative flex-1 h-full"></div>
           </div>
-          <div id="officeOutMarker" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
-            <div class="flex-1 border-t border-dashed border-[#141413]"></div>
-            <span id="officeOutBadge" class="text-[10px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1.5 py-0.5 mr-3 rounded-sm">Out</span>
+          <!-- Vertical Hour Gridlines -->
+          <div id="hourGrid" class="absolute top-7 bottom-0 right-0 pointer-events-none" style="left: 120px;"></div>
+          <!-- Sticky Left Lane Labels (for Lanes & Timeline) -->
+          <div id="lanesLabelsCol" class="sticky left-0 z-20 bg-[#FAF9F5] border-r border-[#D6D4CC] pointer-events-none" style="width: 120px;"></div>
+          <!-- Horizontal Lane Dividers -->
+          <div id="lanesGridLayer" class="absolute top-7 bottom-0 right-0 pointer-events-none z-0" style="left: 120px;"></div>
+          <!-- Office Entry / Exit markers (vertical dashed lines, above cards) -->
+          <div id="officeInMarker" class="hidden absolute top-7 bottom-0 z-20 pointer-events-none flex flex-col items-center -translate-x-1/2">
+            <span id="officeInBadge" class="text-[9px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1 py-0.5 mt-1 rounded-sm whitespace-nowrap">In</span>
+            <div class="flex-1 border-l border-dashed border-[#141413]"></div>
           </div>
-          <!-- Current time indicator -->
-          <div id="nowIndicator" class="hidden absolute left-14 right-0 z-20 pointer-events-none flex items-center -translate-y-1/2">
-            <div class="w-2 h-2 bg-[#141413] -ml-1 shrink-0"></div>
-            <div class="flex-1 h-[1.5px] bg-[#141413]"></div>
-            <span id="nowTimeBadge" class="text-[10px] font-mono-num font-semibold bg-[#141413] text-[#F4F3EE] px-1.5 py-0.5 mr-3 rounded-sm"></span>
+          <div id="officeOutMarker" class="hidden absolute top-7 bottom-0 z-20 pointer-events-none flex flex-col items-center -translate-x-1/2">
+            <span id="officeOutBadge" class="text-[9px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1 py-0.5 mt-1 rounded-sm whitespace-nowrap">Out</span>
+            <div class="flex-1 border-l border-dashed border-[#141413]"></div>
+          </div>
+          <!-- Current time indicator (vertical line) -->
+          <div id="nowIndicator" class="hidden absolute top-7 bottom-0 z-20 pointer-events-none flex flex-col items-center -translate-x-1/2">
+            <span id="nowTimeBadge" class="text-[9px] font-mono-num font-semibold bg-[#141413] text-[#F4F3EE] px-1.5 py-0.5 mt-1 rounded-sm whitespace-nowrap"></span>
+            <div class="flex-1 w-[1.5px] bg-[#141413]"></div>
           </div>
           <!-- Task Blocks Layer (clicking empty area pre-fills gap) -->
-          <div id="blocksLayer" class="absolute top-0 bottom-0 left-16 right-3 z-10 cursor-crosshair"></div>
-          <div id="dragCreateGhost" class="hidden absolute left-16 right-3 z-20 pointer-events-none border border-dashed border-[#141413] bg-[#EAE8E1]/60 rounded-sm px-2.5 py-1 flex items-start justify-between">
-            <span id="dragCreateLabel" class="text-[11px] font-mono-num font-semibold text-[#141413]"></span>
+          <div id="blocksLayer" class="absolute top-7 bottom-0 right-0 z-10 cursor-crosshair" style="left: 120px;"></div>
+          <div id="dragCreateGhost" class="hidden absolute top-9 bottom-3 z-20 pointer-events-none border border-dashed border-[#141413] bg-[#EAE8E1]/60 rounded-sm px-2 py-1 flex items-start">
+            <span id="dragCreateLabel" class="text-[11px] font-mono-num font-semibold text-[#141413] whitespace-nowrap"></span>
           </div>
-          <div id="dragTooltip" class="hidden absolute right-5 z-30 pointer-events-none bg-[#141413] text-[#F4F3EE] text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-sm"></div>
+          <div id="dragTooltip" class="hidden absolute top-9 z-30 pointer-events-none bg-[#141413] text-[#F4F3EE] text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-sm whitespace-nowrap -translate-x-1/2"></div>
         </div>
       </div>
 
@@ -557,10 +561,10 @@
       </div>
     </section>
 
-    <!-- Right Sidebar: At a Glance + Summary -->
-    <aside id="mainSidebar" class="lg:col-span-4 flex flex-col gap-4">
+    <!-- Bottom Landscape Strip: At a Glance + Time by Task / To-Do -->
+    <aside id="mainSidebar" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- Total Summary Card -->
-      <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4">
+      <div class="lg:col-span-5 bg-[#FAF9F5] border border-[#141413] rounded-sm p-4">
         <div class="flex items-baseline justify-between">
           <span id="totalLoggedHeading" class="text-[11px] font-semibold uppercase tracking-wider text-[#6B6963]">Total Logged</span>
           <span id="categoryRatioLabel" class="text-[11px] font-mono-num text-[#6B6963]">Today</span>
@@ -608,7 +612,7 @@
       </div>
 
       <!-- Time Spent Per Task & To-Do List -->
-      <div class="bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex-1 flex flex-col min-h-[260px] max-h-[calc(100vh-380px)]">
+      <div class="lg:col-span-7 bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex flex-col min-h-[260px] max-h-[380px]">
         <!-- Sidebar Tab Header -->
         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#D6D4CC] gap-2">
           <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
@@ -837,9 +841,10 @@
       const TEMPLATES_KEY = 'daylog_templates_v1';
       const CAT_LABELS_KEY = 'daylog_cat_labels_v1';
       const ZOOM_KEY = 'daylog_zoom_v1';
-      const ZOOM_LEVELS = { compact: 42, normal: 72, expanded: 108 };
+      const ZOOM_LEVELS = { compact: 96, normal: 156, expanded: 240 };
       let zoomMode = loadJSON(ZOOM_KEY, 'normal');
-      let HOUR_HEIGHT = ZOOM_LEVELS[zoomMode] || 72;
+      let HOUR_WIDTH = ZOOM_LEVELS[zoomMode] || 156;
+      const LANE_GUTTER = 120;
       const START_HOUR = 0;
       const END_HOUR = 24;
 
@@ -991,8 +996,9 @@
       const subViewTimelineBtn = document.getElementById('subViewTimelineBtn');
       const subViewLanesBtn = document.getElementById('subViewLanesBtn');
       const subViewListBtn = document.getElementById('subViewListBtn');
-      const lanesHeader = document.getElementById('lanesHeader');
-      const lanesHeaderCols = document.getElementById('lanesHeaderCols');
+      const rulerGutter = document.getElementById('rulerGutter');
+      const hourRulerTicks = document.getElementById('hourRulerTicks');
+      const lanesLabelsCol = document.getElementById('lanesLabelsCol');
       const lanesGridLayer = document.getElementById('lanesGridLayer');
       const scrollToNowBtn = document.getElementById('scrollToNowBtn');
       const todayListContainer = document.getElementById('todayListContainer');
@@ -1317,22 +1323,27 @@
         }
       }
 
-      // Build static hour grid
+      // Build horizontal hour ruler & vertical gridlines
       function renderHourGrid() {
-        timelineCanvas.style.height = `${(END_HOUR - START_HOUR) * HOUR_HEIGHT}px`;
-        let html = '';
+        const totalW = LANE_GUTTER + (END_HOUR - START_HOUR) * HOUR_WIDTH;
+        timelineCanvas.style.width = `${totalW}px`;
+        let ticksHtml = '';
+        let gridHtml = '';
         for (let h = START_HOUR; h < END_HOUR; h++) {
-          const top = (h - START_HOUR) * HOUR_HEIGHT;
-          html += `
-            <div class="absolute left-0 right-0 flex items-start" style="top: ${top}px; height: ${HOUR_HEIGHT}px;">
-              <div class="w-16 pr-2.5 -mt-2 text-right text-[11px] font-mono-num text-[#6B6963] select-none">${formatHourLabel(h)}</div>
-              <div class="flex-1 border-t border-[#D6D4CC] h-full relative">
-                <div class="absolute left-0 right-0 top-1/2 border-t border-dotted border-[#E2DFD6]"></div>
-              </div>
+          const left = (h - START_HOUR) * HOUR_WIDTH;
+          ticksHtml += `
+            <div class="absolute top-0 bottom-0 flex items-center pl-1.5 text-[10px] font-mono-num text-[#6B6963] select-none border-l border-[#D6D4CC]" style="left: ${left}px; width: ${HOUR_WIDTH}px;">
+              ${formatHourLabel(h)}
+            </div>
+          `;
+          gridHtml += `
+            <div class="absolute top-0 bottom-0 border-l border-[#D6D4CC]" style="left: ${left}px; width: ${HOUR_WIDTH}px;">
+              <div class="absolute top-0 bottom-0 left-1/2 border-l border-dotted border-[#E2DFD6]"></div>
             </div>
           `;
         }
-        hourGrid.innerHTML = html;
+        hourRulerTicks.innerHTML = ticksHtml;
+        hourGrid.innerHTML = gridHtml;
       }
 
       function formatClockTime(d, withSeconds = false) {
@@ -1360,15 +1371,15 @@
         }
         const now = new Date();
         const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-        const top = (mins / 60) * HOUR_HEIGHT;
-        nowIndicator.style.top = `${top}px`;
+        const left = LANE_GUTTER + (mins / 60) * HOUR_WIDTH;
+        nowIndicator.style.left = `${left}px`;
         nowTimeBadge.textContent = formatClockTime(now, false);
         nowIndicator.classList.remove('hidden');
       }
 
       function scrollToHour(hour, smooth = false) {
-        const target = Math.max(0, hour * HOUR_HEIGHT - 40);
-        timelineScroll.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
+        const target = Math.max(0, hour * HOUR_WIDTH - 80);
+        timelineScroll.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
       }
 
       function renderOfficeHours() {
@@ -1378,8 +1389,8 @@
 
         if (entry) {
           const inMins = timeToMinutes(entry);
-          officeInMarker.style.top = `${(inMins / 60) * HOUR_HEIGHT}px`;
-          officeInBadge.textContent = `Office In · ${entry}`;
+          officeInMarker.style.left = `${LANE_GUTTER + (inMins / 60) * HOUR_WIDTH}px`;
+          officeInBadge.textContent = `In · ${entry}`;
           officeInMarker.classList.remove('hidden');
         } else {
           officeInMarker.classList.add('hidden');
@@ -1387,8 +1398,8 @@
 
         if (exit) {
           const outMins = timeToMinutes(exit);
-          officeOutMarker.style.top = `${(outMins / 60) * HOUR_HEIGHT}px`;
-          officeOutBadge.textContent = `Office Out · ${exit}`;
+          officeOutMarker.style.left = `${LANE_GUTTER + (outMins / 60) * HOUR_WIDTH}px`;
+          officeOutBadge.textContent = `Out · ${exit}`;
           officeOutMarker.classList.remove('hidden');
         } else {
           officeOutMarker.classList.add('hidden');
@@ -1420,9 +1431,9 @@
         }
       }
 
-      // Compute layout columns for overlapping events (accounting for visual min-height so short blocks never collide)
+      // Compute horizontal sub-rows for overlapping events (accounting for min-width so short blocks never collide)
       function layoutEntries(entries) {
-        const minVisualMins = Math.max(1, (25 / HOUR_HEIGHT) * 60);
+        const minVisualMins = Math.max(1, (54 / HOUR_WIDTH) * 60);
         const items = entries.map(e => {
           const startMin = timeToMinutes(e.start);
           const endMin = timeToMinutes(e.end);
@@ -1452,20 +1463,20 @@
 
         const positioned = [];
         for (const cluster of clusters) {
-          const colEnds = [];
+          const rowEnds = [];
           for (const item of cluster) {
-            let col = colEnds.findIndex(end => end <= item.startMin);
-            if (col === -1) {
-              col = colEnds.length;
-              colEnds.push(item.visualEndMin);
+            let row = rowEnds.findIndex(end => end <= item.startMin);
+            if (row === -1) {
+              row = rowEnds.length;
+              rowEnds.push(item.visualEndMin);
             } else {
-              colEnds[col] = item.visualEndMin;
+              rowEnds[row] = item.visualEndMin;
             }
-            item._col = col;
+            item._row = row;
           }
-          const totalCols = colEnds.length;
+          const totalRows = rowEnds.length;
           for (const item of cluster) {
-            item._totalCols = totalCols;
+            item._totalRows = totalRows;
             positioned.push(item);
           }
         }
@@ -2045,8 +2056,6 @@
           daySubViewToggle.classList.add('hidden');
           scrollToNowBtn.classList.add('hidden');
           zoomToggleBtn.classList.add('hidden');
-          lanesHeader.classList.add('hidden');
-          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.add('hidden');
           weekViewContainer.classList.add('hidden');
@@ -2064,8 +2073,6 @@
           daySubViewToggle.classList.add('hidden');
           scrollToNowBtn.classList.add('hidden');
           zoomToggleBtn.classList.add('hidden');
-          lanesHeader.classList.add('hidden');
-          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.add('hidden');
           monthViewContainer.classList.add('hidden');
@@ -2093,14 +2100,13 @@
         if (daySubView === 'list') {
           mainPanelTitle.textContent = "Today's List";
           scrollToNowBtn.classList.add('hidden');
-          lanesHeader.classList.add('hidden');
-          lanesGridLayer.classList.add('hidden');
           timelineScroll.classList.add('hidden');
           todayListContainer.classList.remove('hidden');
           renderTodayList(entries);
         } else {
           const isLanes = daySubView === 'lanes';
           mainPanelTitle.textContent = isLanes ? 'Category Lanes' : 'Timeline';
+          rulerGutter.textContent = isLanes ? 'Category' : 'Day Track';
           scrollToNowBtn.classList.remove('hidden');
           todayListContainer.classList.add('hidden');
           timelineScroll.classList.remove('hidden');
@@ -2108,10 +2114,11 @@
           renderOfficeHours();
 
           if (entries.length === 0) {
-            lanesHeader.classList.add('hidden');
-            lanesGridLayer.classList.add('hidden');
+            lanesLabelsCol.innerHTML = `<div class="h-44 flex flex-col justify-center px-2.5 text-[11px] font-semibold text-[#6B6963]">All Tasks</div>`;
+            lanesGridLayer.innerHTML = '';
+            timelineCanvas.style.height = '100%';
             blocksLayer.innerHTML = `
-              <div class="absolute inset-x-0 top-[630px] flex flex-col items-center justify-center text-center px-4 pointer-events-none">
+              <div class="absolute top-12 left-[1280px] flex flex-col items-center justify-center text-center px-4 pointer-events-none">
                 <div class="bg-[#F4F3EE] border border-dashed border-[#8A8882] rounded-sm px-6 py-4 max-w-sm">
                   <p class="text-xs font-semibold uppercase tracking-wider text-[#141413]">No entries yet</p>
                   <p class="text-xs text-[#575652] mt-1">Type a task above or click any hour slot to log it.</p>
@@ -2120,6 +2127,10 @@
             `;
           } else {
             let positioned = [];
+            let labelsHtml = '';
+            let dividersHtml = '';
+            let totalCanvasBodyH = 0;
+
             if (isLanes) {
               const usedCatIds = [];
               const catTotals = new Map();
@@ -2132,89 +2143,90 @@
               }
               if (usedCatIds.length === 0) usedCatIds.push(categoriesList[0].id);
 
-              const numLanes = usedCatIds.length;
-              lanesHeader.classList.remove('hidden');
-              lanesGridLayer.classList.remove('hidden');
-              lanesHeaderCols.style.gridTemplateColumns = `repeat(${numLanes}, minmax(0, 1fr))`;
-              lanesHeaderCols.innerHTML = usedCatIds.map(cid => {
+              let yOffset = 0;
+              const BASE_ROW_H = 74;
+              usedCatIds.forEach((cid) => {
                 const c = getCategory(cid);
-                return `
-                  <div class="flex items-center justify-between gap-1.5 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#D6D4CC] min-w-0">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${c.hex};"></span>
-                      <span class="text-[11px] font-semibold text-[#141413] truncate">${escapeHtml(c.label)}</span>
-                    </span>
-                    <span class="text-[10px] font-mono-num text-[#6B6963] shrink-0">${formatDuration(catTotals.get(cid) || 0)}</span>
-                  </div>
-                `;
-              }).join('');
-              lanesGridLayer.style.display = 'grid';
-              lanesGridLayer.style.gridTemplateColumns = `repeat(${numLanes}, minmax(0, 1fr))`;
-              lanesGridLayer.innerHTML = usedCatIds.map((_, idx) =>
-                `<div class="h-full ${idx < numLanes - 1 ? 'border-r border-dashed border-[#D6D4CC]/60' : ''}"></div>`
-              ).join('');
-
-              const laneWidthPct = 100 / numLanes;
-              usedCatIds.forEach((cid, laneIdx) => {
                 const laneEntries = entries.filter(e => getCategory(e.category).id === cid);
                 const lanePositioned = layoutEntries(laneEntries);
+                const maxSubRows = lanePositioned.reduce((m, it) => Math.max(m, it._totalRows || 1), 1);
+                const laneH = Math.max(BASE_ROW_H, maxSubRows * 68);
+                const subRowH = laneH / maxSubRows;
+
+                labelsHtml += `
+                  <div class="flex flex-col justify-center px-2.5 border-b border-[#D6D4CC] bg-[#FAF9F5]" style="height: ${laneH}px;">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${c.hex};"></span>
+                      <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(c.label)}</span>
+                    </div>
+                    <span class="text-[10px] font-mono-num text-[#6B6963] mt-0.5 pl-3.5">${formatDuration(catTotals.get(cid) || 0)}</span>
+                  </div>
+                `;
+                dividersHtml += `<div class="border-b border-[#E2DFD6]" style="height: ${laneH}px;"></div>`;
+
                 for (const item of lanePositioned) {
-                  item._laneLeftPct = laneIdx * laneWidthPct + (item._col / item._totalCols) * laneWidthPct;
-                  item._laneWidthPct = laneWidthPct / item._totalCols;
+                  item._topPx = yOffset + item._row * subRowH + 5;
+                  item._heightPx = Math.max(54, subRowH - 10);
                   positioned.push(item);
                 }
+                yOffset += laneH;
               });
+              totalCanvasBodyH = Math.max(260, yOffset);
             } else {
-              lanesHeader.classList.add('hidden');
-              lanesGridLayer.classList.add('hidden');
-              positioned = layoutEntries(entries).map(item => ({
-                ...item,
-                _laneLeftPct: (item._col / item._totalCols) * 100,
-                _laneWidthPct: 100 / item._totalCols
-              }));
+              const allPositioned = layoutEntries(entries);
+              const maxRows = allPositioned.reduce((m, it) => Math.max(m, it._totalRows || 1), 1);
+              const rowH = Math.max(92, Math.floor(260 / maxRows));
+              totalCanvasBodyH = Math.max(260, maxRows * rowH);
+              labelsHtml = `
+                <div class="flex flex-col justify-center px-2.5 border-b border-[#D6D4CC] bg-[#FAF9F5]" style="height: ${totalCanvasBodyH}px;">
+                  <span class="text-xs font-semibold text-[#141413]">All Tasks</span>
+                  <span class="text-[10px] font-mono-num text-[#6B6963] mt-0.5">${entries.length} ${entries.length === 1 ? 'block' : 'blocks'}</span>
+                </div>
+              `;
+              dividersHtml = `<div class="border-b border-[#E2DFD6]" style="height: ${totalCanvasBodyH}px;"></div>`;
+              for (const item of allPositioned) {
+                item._topPx = item._row * rowH + 6;
+                item._heightPx = Math.max(76, rowH - 12);
+                positioned.push(item);
+              }
             }
+
+            timelineCanvas.style.height = `${totalCanvasBodyH + 28}px`;
+            lanesLabelsCol.innerHTML = labelsHtml;
+            lanesGridLayer.innerHTML = dividersHtml;
 
             blocksLayer.innerHTML = positioned.map(item => {
               const cat = getCategory(item.category);
               const dur = item.endMin - item.startMin;
-              const top = (item.startMin / 60) * HOUR_HEIGHT;
-              const height = Math.max(22, (dur / 60) * HOUR_HEIGHT - 3);
-              const isCompact = height < 42;
-              const isTall = height >= 66;
+              const left = (item.startMin / 60) * HOUR_WIDTH;
+              const width = Math.max(54, (dur / 60) * HOUR_WIDTH - 3);
+              const isNarrow = width < 105;
               const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
 
               return `
                 <button
                   type="button"
                   data-entry-id="${escapeHtml(item.id)}"
-                  title="${escapeHtml(item.title + (effectiveNotes ? '\nNote: ' + effectiveNotes : ''))}"
-                  style="top: ${top}px; height: ${height}px; left: calc(${item._laneLeftPct}% + 2px); width: calc(${item._laneWidthPct}% - 4px); background-color: ${cat.bgMix}; border-color: var(--border-soft);"
+                  title="${escapeHtml(item.title + ' (' + item.start + ' – ' + item.end + ')' + (effectiveNotes ? '\nNote: ' + effectiveNotes : ''))}"
+                  style="top: ${item._topPx}px; height: ${item._heightPx}px; left: ${left}px; width: ${width}px; background-color: ${cat.bgMix}; border-color: var(--border-soft);"
                   class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} hover:border-[#141413] text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
                 >
                   <div class="absolute left-0 top-0 bottom-0 w-[3px]" style="background-color: ${cat.hex};"></div>
-                  <div class="pl-2.5 pr-2 ${isCompact ? 'py-0.5 flex items-center justify-between gap-1.5 h-full' : 'py-1 flex flex-col justify-between h-full'}">
-                    <div class="flex items-center justify-between gap-1.5 min-w-0">
-                      <span class="text-xs font-semibold truncate flex items-center gap-1.5 min-w-0">
-                        <span class="truncate">${escapeHtml(item.title)}</span>
-                        ${effectiveNotes && !isTall ? `<span class="note-highlight-badge px-1 py-0.2 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0">Note</span>` : ''}
-                      </span>
+                  <div class="pl-2.5 pr-2 py-1.5 flex flex-col justify-between h-full">
+                    <div class="flex items-start justify-between gap-1 min-w-0">
+                      <span class="text-xs font-semibold leading-tight ${isNarrow ? 'truncate' : 'line-clamp-2'} min-w-0">${escapeHtml(item.title)}</span>
                       <div class="flex items-center gap-1 shrink-0">
-                        ${isCompact ? `<span class="text-[10px] opacity-65 font-mono-num hidden sm:inline">${item.start}</span>` : ''}
                         <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
                           <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
                           <span role="button" tabindex="-1" data-quick-del-id="${escapeHtml(item.id)}" title="Delete entry" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">×</span>
                         </span>
-                        <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+                        <span class="text-[10px] font-mono-num font-semibold px-1 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                       </div>
                     </div>
-                    ${isTall && effectiveNotes ? `<div class="note-highlight-inline px-2 py-0.5 rounded-sm text-[11px] truncate font-medium">${escapeHtml(effectiveNotes)}</div>` : ''}
-                    ${!isCompact ? (
-                      !isTall && effectiveNotes
-                        ? `<div class="flex items-center gap-2 min-w-0"><span class="text-[10px] opacity-70 font-mono-num shrink-0">${item.start} – ${item.end}</span><span class="note-highlight-inline px-1.5 py-0.2 rounded-sm text-[10px] truncate font-medium min-w-0">${escapeHtml(effectiveNotes)}</span></div>`
-                        : `<div class="text-[10px] opacity-70 font-mono-num">${item.start} – ${item.end}</div>`
-                    ) : ''}
+                    ${effectiveNotes ? `<div class="note-highlight-inline px-1.5 py-0.5 rounded-sm text-[10px] truncate font-medium">${isNarrow ? 'Note' : escapeHtml(effectiveNotes)}</div>` : ''}
+                    <div class="text-[10px] opacity-70 font-mono-num truncate">${isNarrow ? item.start : `${item.start} – ${item.end}`}</div>
                   </div>
-                  <div class="resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize"></div>
+                  <div class="resize-handle absolute top-0 bottom-0 right-0 w-2 cursor-ew-resize"></div>
                 </button>
               `;
             }).join('');
@@ -2261,7 +2273,7 @@
             id,
             block,
             mode: isResize ? 'resize' : 'move',
-            startY: e.clientY,
+            startX: e.clientX,
             moved: false,
             origStart: timeToMinutes(item.start),
             origEnd: timeToMinutes(item.end),
@@ -2271,53 +2283,53 @@
           return;
         }
 
-        // Empty timeline area: start drag-to-create
+        // Empty timeline area: start horizontal drag-to-create
         e.preventDefault();
         const rect = blocksLayer.getBoundingClientRect();
-        const y = e.clientY - rect.top;
-        const anchorMin = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
-        createDrag = { startY: e.clientY, anchorMin, curMin: anchorMin, moved: false };
+        const x = e.clientX - rect.left;
+        const anchorMin = Math.max(0, Math.min(23 * 60 + 45, Math.round(((x / HOUR_WIDTH) * 60) / 15) * 15));
+        createDrag = { startX: e.clientX, anchorMin, curMin: anchorMin, moved: false };
       });
 
       document.addEventListener('pointermove', e => {
         if (dragState) {
-          const dy = e.clientY - dragState.startY;
-          if (Math.abs(dy) > 4) dragState.moved = true;
+          const dx = e.clientX - dragState.startX;
+          if (Math.abs(dx) > 4) dragState.moved = true;
           if (!dragState.moved) return;
 
-          const deltaMins = Math.round(((dy / HOUR_HEIGHT) * 60) / 5) * 5;
+          const deltaMins = Math.round(((dx / HOUR_WIDTH) * 60) / 5) * 5;
           if (dragState.mode === 'move') {
             const dur = dragState.origEnd - dragState.origStart;
             const clampedStart = Math.max(0, Math.min(24 * 60 - dur, dragState.origStart + deltaMins));
             dragState.newStart = clampedStart;
             dragState.newEnd = clampedStart + dur;
-            dragState.block.style.top = `${(clampedStart / 60) * HOUR_HEIGHT}px`;
+            dragState.block.style.left = `${(clampedStart / 60) * HOUR_WIDTH}px`;
           } else {
             const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
             dragState.newEnd = clampedEnd;
             const dur = clampedEnd - dragState.origStart;
-            dragState.block.style.height = `${Math.max(26, (dur / 60) * HOUR_HEIGHT - 2)}px`;
+            dragState.block.style.width = `${Math.max(54, (dur / 60) * HOUR_WIDTH - 3)}px`;
           }
-          const tipTop = Math.max(4, (dragState.newStart / 60) * HOUR_HEIGHT - 22);
-          dragTooltip.style.top = `${tipTop}px`;
+          const tipLeft = LANE_GUTTER + (dragState.newStart / 60) * HOUR_WIDTH + 40;
+          dragTooltip.style.left = `${tipLeft}px`;
           dragTooltip.textContent = `${minutesToTime(dragState.newStart)} – ${minutesToTime(dragState.newEnd)} · ${formatDuration(dragState.newEnd - dragState.newStart)}`;
           dragTooltip.classList.remove('hidden');
           return;
         }
 
         if (createDrag) {
-          const dy = e.clientY - createDrag.startY;
-          if (Math.abs(dy) > 6) createDrag.moved = true;
+          const dx = e.clientX - createDrag.startX;
+          if (Math.abs(dx) > 6) createDrag.moved = true;
           if (!createDrag.moved) return;
 
           const rect = blocksLayer.getBoundingClientRect();
-          const y = e.clientY - rect.top;
-          createDrag.curMin = Math.max(0, Math.min(23 * 60 + 55, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
+          const x = e.clientX - rect.left;
+          createDrag.curMin = Math.max(0, Math.min(23 * 60 + 55, Math.round(((x / HOUR_WIDTH) * 60) / 15) * 15));
           const sMin = Math.min(createDrag.anchorMin, createDrag.curMin);
           const eMin = Math.max(createDrag.anchorMin, createDrag.curMin);
           if (eMin > sMin) {
-            dragCreateGhost.style.top = `${(sMin / 60) * HOUR_HEIGHT}px`;
-            dragCreateGhost.style.height = `${Math.max(18, ((eMin - sMin) / 60) * HOUR_HEIGHT)}px`;
+            dragCreateGhost.style.left = `${LANE_GUTTER + (sMin / 60) * HOUR_WIDTH}px`;
+            dragCreateGhost.style.width = `${Math.max(24, ((eMin - sMin) / 60) * HOUR_WIDTH)}px`;
             dragCreateLabel.textContent = `${minutesToTime(sMin)} – ${minutesToTime(eMin)} · ${formatDuration(eMin - sMin)}`;
             dragCreateGhost.classList.remove('hidden');
           }
@@ -2372,8 +2384,8 @@
       blocksLayer.addEventListener('click', e => {
         if (suppressNextBlockClick || e.target.closest('.entry-block') || e.target.closest('.quick-block-action')) return;
         const rect = blocksLayer.getBoundingClientRect();
-        const y = e.clientY - rect.top;
-        const clickedMins = Math.max(0, Math.min(23 * 60 + 45, Math.round(((y / HOUR_HEIGHT) * 60) / 15) * 15));
+        const x = e.clientX - rect.left;
+        const clickedMins = Math.max(0, Math.min(23 * 60 + 45, Math.round(((x / HOUR_WIDTH) * 60) / 15) * 15));
 
         const entries = getEntries();
         const { entry, exit } = getOfficeHours();
@@ -3195,13 +3207,13 @@
         mainSidebar.classList.toggle('hidden', zenMode);
         quickAddWrapper.classList.toggle('hidden', zenMode);
         if (zenMode) {
-          mainTimelineSection.classList.remove('lg:col-span-8');
-          mainTimelineSection.classList.add('lg:col-span-12', 'lg:h-[calc(100vh-110px)]');
+          mainTimelineSection.classList.remove('h-[360px]', 'lg:h-[400px]');
+          mainTimelineSection.classList.add('lg:h-[calc(100vh-110px)]');
           zenModeBtn.textContent = 'Exit Zen';
           zenModeBtn.className = 'text-[11px] font-mono-num bg-[#141413] text-[#F4F3EE] border border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
         } else {
-          mainTimelineSection.classList.remove('lg:col-span-12', 'lg:h-[calc(100vh-110px)]');
-          mainTimelineSection.classList.add('lg:col-span-8');
+          mainTimelineSection.classList.remove('lg:h-[calc(100vh-110px)]');
+          mainTimelineSection.classList.add('h-[360px]', 'lg:h-[400px]');
           zenModeBtn.textContent = 'Zen';
           zenModeBtn.className = 'text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
         }
@@ -3217,7 +3229,7 @@
 
       zoomToggleBtn.addEventListener('click', () => {
         zoomMode = zoomMode === 'normal' ? 'compact' : (zoomMode === 'compact' ? 'expanded' : 'normal');
-        HOUR_HEIGHT = ZOOM_LEVELS[zoomMode];
+        HOUR_WIDTH = ZOOM_LEVELS[zoomMode];
         saveJSON(ZOOM_KEY, zoomMode);
         updateZoomLabel();
         renderHourGrid();
