@@ -318,8 +318,8 @@
       </div>
       <form id="quickAddForm" class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
-          <!-- Task Name -->
-          <div class="flex-1 min-w-[200px] relative">
+          <!-- Task Name + Details Toggle -->
+          <div class="flex-1 min-w-[200px] relative flex items-center gap-1.5">
             <input
               id="taskInput"
               type="text"
@@ -328,6 +328,14 @@
               placeholder="What did you work on?"
               class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-3 py-1.5 text-sm text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white transition-colors"
             />
+            <button
+              id="toggleQuickNotesBtn"
+              type="button"
+              title="Add task details / notes"
+              class="px-2 py-1.5 text-[11px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#575652] hover:text-[#141413] rounded-sm shrink-0 transition-colors"
+            >
+              + Notes
+            </button>
           </div>
 
           <!-- Time Range + Quick Duration + Timer + Add -->
@@ -376,6 +384,16 @@
               <span>Add</span>
             </button>
           </div>
+        </div>
+
+        <!-- Collapsible Quick Details / Notes Input -->
+        <div id="quickNotesRow" class="hidden">
+          <textarea
+            id="taskNotesInput"
+            rows="2"
+            placeholder="Task details, links, PR numbers, or notes (optional)..."
+            class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-3 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white resize-none"
+          ></textarea>
         </div>
 
         <!-- Category Selector Row (wraps cleanly for any number of categories) -->
@@ -625,8 +643,11 @@
   <!-- Edit Entry Modal -->
   <div id="editModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
     <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-md p-5">
-      <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#D6D4CC]">
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-[#141413]">Edit Entry</h3>
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-[#141413]">Task Details</h3>
+          <span id="editDurationBadge" class="text-[11px] font-mono-num border border-[#141413] bg-[#F4F3EE] px-1.5 py-0.5 rounded-sm text-[#141413]"></span>
+        </div>
         <button id="closeEditModalBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -652,8 +673,9 @@
           <div id="editCatGrid" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div>
-          <label for="editNotesInput" class="block text-xs font-medium text-[#575652] mb-1">Notes</label>
-          <textarea id="editNotesInput" rows="2" placeholder="Optional notes, PR links, or takeaways..." class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-3 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white resize-none"></textarea>
+          <label for="editNotesInput" class="block text-xs font-medium text-[#575652] mb-1">Details &amp; Notes</label>
+          <textarea id="editNotesInput" rows="4" placeholder="Add task details, links, PR numbers, or meeting notes..." class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-3 py-2 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none focus:bg-white resize-y"></textarea>
+          <div id="editLinksPreview" class="hidden mt-1.5 flex flex-wrap gap-1.5"></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D6D4CC]">
           <div class="flex items-center gap-2">
@@ -893,6 +915,11 @@
       const toastUndoBtn = document.getElementById('toastUndoBtn');
       const timerModeBtn = document.getElementById('timerModeBtn');
       const editNotesInput = document.getElementById('editNotesInput');
+      const editDurationBadge = document.getElementById('editDurationBadge');
+      const editLinksPreview = document.getElementById('editLinksPreview');
+      const toggleQuickNotesBtn = document.getElementById('toggleQuickNotesBtn');
+      const quickNotesRow = document.getElementById('quickNotesRow');
+      const taskNotesInput = document.getElementById('taskNotesInput');
       const sidebarTabTasksBtn = document.getElementById('sidebarTabTasksBtn');
       const sidebarTabTodoBtn = document.getElementById('sidebarTabTodoBtn');
       const sidebarTasksPanel = document.getElementById('sidebarTasksPanel');
@@ -1517,7 +1544,8 @@
           title: timerObj.title,
           start: timerObj.start,
           end: minutesToTime(endMins),
-          category: timerObj.category || categoriesList[0].id
+          category: timerObj.category || categoriesList[0].id,
+          notes: timerObj.notes || ''
         };
 
         const list = getEntries(targetDate);
@@ -1540,6 +1568,7 @@
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           title: activeTimer.title,
           category: activeTimer.category || categoriesList[0].id,
+          notes: activeTimer.notes || '',
           remainingMs,
           targetMins: tMins
         };
@@ -1570,16 +1599,21 @@
         }
         const now = new Date();
         const startStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const quickNotes = override ? (override.notes || '') : taskNotesInput.value.trim();
         activeTimer = {
           title,
           category: override ? override.category : selectedCategory,
+          notes: quickNotes,
           start: startStr,
           dateKey: toDateKey(now),
           startedAt: Date.now(),
           targetMins: override ? (override.remainingMs > 0 ? Math.ceil(override.remainingMs / 60000) : 0) : timerTargetMins
         };
         saveJSON(TIMER_KEY, activeTimer);
-        if (!override) taskInput.value = '';
+        if (!override) {
+          taskInput.value = '';
+          taskNotesInput.value = '';
+        }
         renderTimerState();
         renderPausedTasks();
         showToast(autoPausedTitle ? `Paused "${autoPausedTitle}" · Started "${title}"` : `Started "${title}"`);
@@ -1770,14 +1804,19 @@
               data-entry-id="${escapeHtml(item.id)}"
               class="list-entry-row w-full text-left p-3 rounded-sm border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] flex items-center justify-between gap-3 transition-colors"
             >
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="text-xs font-mono-num text-[#575652] shrink-0">${item.start} – ${item.end}</span>
-                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
-                <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}${item.notes ? ' <span class="text-[10px] font-normal text-[#6B6963]">· note</span>' : ''}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] text-[#6B6963] hidden sm:inline">${escapeHtml(cat.label)}</span>
-                <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+              <div class="w-full">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-xs font-mono-num text-[#575652] shrink-0">${item.start} – ${item.end}</span>
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
+                    <span class="text-xs font-semibold text-[#141413] truncate">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] text-[#6B6963] hidden sm:inline">${escapeHtml(cat.label)}</span>
+                    <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+                  </div>
+                </div>
+                ${item.notes ? `<p class="mt-1.5 pl-5 text-[11px] text-[#575652] whitespace-pre-line border-l border-[#D6D4CC] ml-2">${escapeHtml(item.notes)}</p>` : ''}
               </div>
             </button>
           `;
@@ -2025,6 +2064,7 @@
                         <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                       </div>
                     </div>
+                    ${!isCompact && height >= 64 && item.notes ? `<div class="text-[11px] opacity-80 truncate">${escapeHtml(item.notes)}</div>` : ''}
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
                   </div>
                   <div class="resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize"></div>
@@ -2238,6 +2278,9 @@
         editStartInput.value = item.start;
         editEndInput.value = item.end;
         editNotesInput.value = item.notes || '';
+        const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
+        editDurationBadge.textContent = formatDuration(dur);
+        renderEditLinksPreview(item.notes || '');
         setEditCategory(item.category || 'focus');
         editModal.classList.remove('hidden');
       }
@@ -2277,6 +2320,28 @@
       });
       subViewTimelineBtn.addEventListener('click', () => setDaySubView('timeline'));
       subViewListBtn.addEventListener('click', () => setDaySubView('list'));
+
+      // Quick Notes Toggle & Edit Modal Links Preview
+      toggleQuickNotesBtn.addEventListener('click', () => {
+        const isHidden = quickNotesRow.classList.toggle('hidden');
+        toggleQuickNotesBtn.textContent = isHidden ? '+ Notes' : '− Notes';
+        if (!isHidden) taskNotesInput.focus();
+      });
+
+      function renderEditLinksPreview(text) {
+        const urls = String(text).match(/https?:\/\/[^\s]+/g);
+        if (!urls || urls.length === 0) {
+          editLinksPreview.classList.add('hidden');
+          editLinksPreview.innerHTML = '';
+          return;
+        }
+        editLinksPreview.classList.remove('hidden');
+        editLinksPreview.innerHTML = Array.from(new Set(urls)).map(u =>
+          `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono-num underline underline-offset-2 text-[#141413] hover:opacity-75 truncate max-w-xs">${escapeHtml(u)}</a>`
+        ).join('');
+      }
+
+      editNotesInput.addEventListener('input', () => renderEditLinksPreview(editNotesInput.value));
 
       // Category Pills
       function setSelectedCategory(cat) {
@@ -2510,12 +2575,14 @@
           return;
         }
 
+        const notes = taskNotesInput.value.trim();
         const newEntry = {
           id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           title,
           start,
           end,
-          category: selectedCategory
+          category: selectedCategory,
+          notes
         };
 
         const entries = getEntries();
@@ -2523,6 +2590,7 @@
         setEntries(entries);
 
         taskInput.value = '';
+        taskNotesInput.value = '';
         syncSmartDefaultTimes();
         if (viewMode === 'week') setViewMode('day');
         else renderAll();
