@@ -1619,6 +1619,28 @@
         if (!silent) showToast(`Paused "${pausedTitle}" — segment logged`);
       }
 
+      function findLatestNotesForTask(title, dateKey = selectedDate) {
+        const norm = (title || '').trim().toLowerCase();
+        if (!norm) return '';
+        const dayList = getEntries(dateKey).slice().sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
+        for (const e of dayList) {
+          if (e.title.trim().toLowerCase() === norm && e.notes && e.notes.trim()) {
+            return e.notes.trim();
+          }
+        }
+        const dateKeys = Object.keys(allEntries || {}).sort().reverse();
+        for (const dk of dateKeys) {
+          if (dk === dateKey) continue;
+          const list = getEntries(dk).slice().sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
+          for (const e of list) {
+            if (e.title.trim().toLowerCase() === norm && e.notes && e.notes.trim()) {
+              return e.notes.trim();
+            }
+          }
+        }
+        return '';
+      }
+
       function startLiveTimer(override = null) {
         const title = override ? override.title : taskInput.value.trim();
         if (!title) {
@@ -1633,7 +1655,8 @@
         }
         const now = new Date();
         const startStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        const quickNotes = override ? (override.notes || '') : taskNotesInput.value.trim();
+        const rawQuickNotes = override ? (override.notes || '') : taskNotesInput.value.trim();
+        const quickNotes = rawQuickNotes || findLatestNotesForTask(title);
         activeTimer = {
           title,
           category: override ? override.category : selectedCategory,
@@ -1832,6 +1855,7 @@
         todayListItems.innerHTML = entries.map(item => {
           const cat = getCategory(item.category);
           const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
+          const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
           return `
             <button
               type="button"
@@ -1850,7 +1874,7 @@
                     <span class="text-[11px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                   </div>
                 </div>
-                ${item.notes ? `<div class="note-highlight-box mt-2 px-2.5 py-1.5 rounded-sm text-[11px] whitespace-pre-line flex items-start gap-2"><span class="note-highlight-badge px-1 py-0.5 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0 mt-0.5">Note</span><span class="min-w-0 break-words">${escapeHtml(item.notes)}</span></div>` : ''}
+                ${effectiveNotes ? `<div class="note-highlight-box mt-2 px-2.5 py-1.5 rounded-sm text-[11px] whitespace-pre-line flex items-start gap-2"><span class="note-highlight-badge px-1 py-0.5 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0 mt-0.5">Note</span><span class="min-w-0 break-words">${escapeHtml(effectiveNotes)}</span></div>` : ''}
               </div>
             </button>
           `;
@@ -2078,18 +2102,20 @@
               const widthPct = 100 / item._totalCols;
               const leftPct = item._col * widthPct;
               const isCompact = height < 44;
+              const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
 
               return `
                 <button
                   type="button"
                   data-entry-id="${escapeHtml(item.id)}"
+                  title="${escapeHtml(item.title + (effectiveNotes ? '\nNote: ' + effectiveNotes : ''))}"
                   style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px); background-color: ${cat.bgMix}; border-color: ${cat.hex};"
                   class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
                 >
                   <div class="absolute left-0 top-0 bottom-0 w-1" style="background-color: ${cat.hex};"></div>
                   <div class="pl-3 pr-2.5 ${isCompact ? 'py-1 flex items-center justify-between gap-2' : 'py-1.5 flex flex-col justify-between h-full'}">
                     <div class="flex items-center justify-between gap-2 min-w-0">
-                      <span class="text-xs font-semibold truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(item.title)}</span>${item.notes ? `<span class="note-highlight-badge px-1 py-0.2 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0" title="${escapeHtml(item.notes)}">Note</span>` : ''}</span>
+                      <span class="text-xs font-semibold truncate flex items-center gap-1.5 min-w-0"><span class="truncate">${escapeHtml(item.title)}</span>${effectiveNotes ? `<span class="note-highlight-badge px-1 py-0.2 rounded-sm text-[9px] font-mono-num font-semibold uppercase tracking-wider shrink-0" title="${escapeHtml(effectiveNotes)}">Note</span>` : ''}</span>
                       <div class="flex items-center gap-1 shrink-0">
                         <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
                           <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
@@ -2098,7 +2124,7 @@
                         <span class="text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                       </div>
                     </div>
-                    ${!isCompact && height >= 64 && item.notes ? `<div class="note-highlight-inline px-2 py-0.5 rounded-sm text-[11px] truncate font-medium">${escapeHtml(item.notes)}</div>` : ''}
+                    ${!isCompact && height >= 48 && effectiveNotes ? `<div class="note-highlight-inline px-2 py-0.5 rounded-sm text-[11px] truncate font-medium">${escapeHtml(effectiveNotes)}</div>` : ''}
                     ${!isCompact ? `<div class="text-[11px] opacity-75 font-mono-num">${item.start} – ${item.end}</div>` : ''}
                   </div>
                   <div class="resize-handle absolute left-0 right-0 bottom-0 h-2 cursor-ns-resize"></div>
@@ -2121,7 +2147,7 @@
           e.stopPropagation();
           e.preventDefault();
           const item = getEntries().find(x => x.id === quickStart.dataset.quickStartId);
-          if (item) startLiveTimer({ title: item.title, category: item.category, remainingMs: 0 });
+          if (item) startLiveTimer({ title: item.title, category: item.category, notes: item.notes || findLatestNotesForTask(item.title), remainingMs: 0 });
           return;
         }
         const quickDel = e.target.closest('[data-quick-del-id]');
@@ -2311,10 +2337,11 @@
         editTitleInput.value = item.title;
         editStartInput.value = item.start;
         editEndInput.value = item.end;
-        editNotesInput.value = item.notes || '';
+        const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title);
+        editNotesInput.value = effectiveNotes;
         const dur = timeToMinutes(item.end) - timeToMinutes(item.start);
         editDurationBadge.textContent = formatDuration(dur);
-        renderEditLinksPreview(item.notes || '');
+        renderEditLinksPreview(effectiveNotes);
         setEditCategory(item.category || 'focus');
         editModal.classList.remove('hidden');
       }
@@ -2609,7 +2636,7 @@
           return;
         }
 
-        const notes = taskNotesInput.value.trim();
+        const notes = taskNotesInput.value.trim() || findLatestNotesForTask(title);
         const newEntry = {
           id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           title,
@@ -2666,9 +2693,17 @@
         }
 
         const notes = editNotesInput.value.trim();
-        const entries = getEntries().map(item =>
-          item.id === id ? { ...item, title, start, end, category: editingCategory, notes } : item
-        );
+        const normTitle = title.toLowerCase();
+        const currentEntries = getEntries();
+        const prevItem = currentEntries.find(x => x.id === id);
+        const prevNotes = prevItem ? (prevItem.notes || '').trim() : '';
+        const entries = currentEntries.map(item => {
+          if (item.id === id) return { ...item, title, start, end, category: editingCategory, notes };
+          if (item.title.trim().toLowerCase() === normTitle && (!(item.notes || '').trim() || (item.notes || '').trim() === prevNotes)) {
+            return { ...item, notes };
+          }
+          return item;
+        });
         setEntries(entries);
         closeEditModal();
         renderAll();
