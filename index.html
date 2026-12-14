@@ -1628,7 +1628,7 @@
             return e.notes.trim();
           }
         }
-        const dateKeys = Object.keys(allEntries || {}).sort().reverse();
+        const dateKeys = Object.keys(allData || {}).sort().reverse();
         for (const dk of dateKeys) {
           if (dk === dateKey) continue;
           const list = getEntries(dk).slice().sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
