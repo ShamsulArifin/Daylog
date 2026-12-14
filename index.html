@@ -241,7 +241,7 @@
 
   <!-- Top Header -->
   <header class="bg-[#F4F3EE] border-b border-[#141413] sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="w-full max-w-[1840px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-sm border border-[#141413] bg-[#141413] text-[#F4F3EE] flex items-center justify-center">
           <i data-lucide="clock" class="w-3.5 h-3.5"></i>
@@ -351,7 +351,7 @@
         <span class="text-[11px] font-semibold uppercase tracking-wider text-[#575652]">Quick Add</span>
         <button id="mobileQuickToggleBtn" type="button" class="text-[11px] font-mono-num text-[#141413] border border-[#D6D4CC] px-2 py-0.5 rounded-sm">Hide ▴</button>
       </div>
-      <form id="quickAddForm" class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
+      <form id="quickAddForm" class="w-full max-w-[1840px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2">
         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
           <!-- Task Name + Details Toggle -->
           <div class="flex-1 min-w-[200px] relative flex items-center gap-1.5">
@@ -453,7 +453,7 @@
   </header>
 
   <!-- Main Workspace (Landscape Layout) -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col gap-4 min-h-0">
+  <main class="w-full max-w-[1840px] mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col gap-4 min-h-0">
 
     <!-- Top Main Stage: Full-Width Horizontal Timeline / Lanes / Today List / Week / Month -->
     <section id="mainTimelineSection" class="w-full bg-[#FAF9F5] border border-[#141413] rounded-sm flex flex-col overflow-hidden h-[360px] lg:h-[400px] min-h-[280px] shrink-0">
@@ -516,9 +516,9 @@
           <!-- Vertical Hour Gridlines -->
           <div id="hourGrid" class="absolute top-7 bottom-0 right-0 pointer-events-none" style="left: 120px;"></div>
           <!-- Sticky Left Lane Labels (for Lanes & Timeline) -->
-          <div id="lanesLabelsCol" class="sticky left-0 z-20 bg-[#FAF9F5] border-r border-[#D6D4CC] pointer-events-none" style="width: 120px;"></div>
+          <div id="lanesLabelsCol" class="sticky left-0 z-20 pt-6 bg-[#FAF9F5] border-r border-[#D6D4CC] pointer-events-none" style="width: 120px;"></div>
           <!-- Horizontal Lane Dividers -->
-          <div id="lanesGridLayer" class="absolute top-7 bottom-0 right-0 pointer-events-none z-0" style="left: 120px;"></div>
+          <div id="lanesGridLayer" class="absolute top-[52px] bottom-0 right-0 pointer-events-none z-0" style="left: 120px;"></div>
           <!-- Office Entry / Exit markers (vertical dashed lines, above cards) -->
           <div id="officeInMarker" class="hidden absolute top-7 bottom-0 z-20 pointer-events-none flex flex-col items-center -translate-x-1/2">
             <span id="officeInBadge" class="text-[9px] font-mono-num font-semibold uppercase tracking-wider bg-[#F4F3EE] text-[#141413] border border-[#141413] px-1 py-0.5 mt-1 rounded-sm whitespace-nowrap">In</span>
@@ -534,7 +534,7 @@
             <div class="flex-1 w-[1.5px] bg-[#141413]"></div>
           </div>
           <!-- Task Blocks Layer (clicking empty area pre-fills gap) -->
-          <div id="blocksLayer" class="absolute top-7 bottom-0 right-0 z-10 cursor-crosshair" style="left: 120px;"></div>
+          <div id="blocksLayer" class="absolute top-[52px] bottom-0 right-0 z-10 cursor-crosshair" style="left: 120px;"></div>
           <div id="dragCreateGhost" class="hidden absolute top-9 bottom-3 z-20 pointer-events-none border border-dashed border-[#141413] bg-[#EAE8E1]/60 rounded-sm px-2 py-1 flex items-start">
             <span id="dragCreateLabel" class="text-[11px] font-mono-num font-semibold text-[#141413] whitespace-nowrap"></span>
           </div>
@@ -841,9 +841,9 @@
       const TEMPLATES_KEY = 'daylog_templates_v1';
       const CAT_LABELS_KEY = 'daylog_cat_labels_v1';
       const ZOOM_KEY = 'daylog_zoom_v1';
-      const ZOOM_LEVELS = { compact: 96, normal: 156, expanded: 240 };
+      const ZOOM_LEVELS = { compact: 120, normal: 192, expanded: 300 };
       let zoomMode = loadJSON(ZOOM_KEY, 'normal');
-      let HOUR_WIDTH = ZOOM_LEVELS[zoomMode] || 156;
+      let HOUR_WIDTH = ZOOM_LEVELS[zoomMode] || 192;
       const LANE_GUTTER = 120;
       const START_HOUR = 0;
       const END_HOUR = 24;
@@ -1433,7 +1433,7 @@
 
       // Compute horizontal sub-rows for overlapping events (accounting for min-width so short blocks never collide)
       function layoutEntries(entries) {
-        const minVisualMins = Math.max(1, (54 / HOUR_WIDTH) * 60);
+        const minVisualMins = Math.max(1, (64 / HOUR_WIDTH) * 60);
         const items = entries.map(e => {
           const startMin = timeToMinutes(e.start);
           const endMin = timeToMinutes(e.end);
@@ -2144,13 +2144,13 @@
               if (usedCatIds.length === 0) usedCatIds.push(categoriesList[0].id);
 
               let yOffset = 0;
-              const BASE_ROW_H = 74;
+              const BASE_ROW_H = 88;
               usedCatIds.forEach((cid) => {
                 const c = getCategory(cid);
                 const laneEntries = entries.filter(e => getCategory(e.category).id === cid);
                 const lanePositioned = layoutEntries(laneEntries);
                 const maxSubRows = lanePositioned.reduce((m, it) => Math.max(m, it._totalRows || 1), 1);
-                const laneH = Math.max(BASE_ROW_H, maxSubRows * 68);
+                const laneH = Math.max(BASE_ROW_H, maxSubRows * 82);
                 const subRowH = laneH / maxSubRows;
 
                 labelsHtml += `
@@ -2175,8 +2175,8 @@
             } else {
               const allPositioned = layoutEntries(entries);
               const maxRows = allPositioned.reduce((m, it) => Math.max(m, it._totalRows || 1), 1);
-              const rowH = Math.max(92, Math.floor(260 / maxRows));
-              totalCanvasBodyH = Math.max(260, maxRows * rowH);
+              const rowH = Math.max(108, Math.floor(276 / maxRows));
+              totalCanvasBodyH = Math.max(276, maxRows * rowH);
               labelsHtml = `
                 <div class="flex flex-col justify-center px-2.5 border-b border-[#D6D4CC] bg-[#FAF9F5]" style="height: ${totalCanvasBodyH}px;">
                   <span class="text-xs font-semibold text-[#141413]">All Tasks</span>
@@ -2186,12 +2186,12 @@
               dividersHtml = `<div class="border-b border-[#E2DFD6]" style="height: ${totalCanvasBodyH}px;"></div>`;
               for (const item of allPositioned) {
                 item._topPx = item._row * rowH + 6;
-                item._heightPx = Math.max(76, rowH - 12);
+                item._heightPx = Math.max(88, rowH - 12);
                 positioned.push(item);
               }
             }
 
-            timelineCanvas.style.height = `${totalCanvasBodyH + 28}px`;
+            timelineCanvas.style.height = `${totalCanvasBodyH + 54}px`;
             lanesLabelsCol.innerHTML = labelsHtml;
             lanesGridLayer.innerHTML = dividersHtml;
 
@@ -2199,8 +2199,8 @@
               const cat = getCategory(item.category);
               const dur = item.endMin - item.startMin;
               const left = (item.startMin / 60) * HOUR_WIDTH;
-              const width = Math.max(54, (dur / 60) * HOUR_WIDTH - 3);
-              const isNarrow = width < 105;
+              const width = Math.max(64, (dur / 60) * HOUR_WIDTH - 3);
+              const isNarrow = width < 110;
               const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
 
               return `
@@ -2212,19 +2212,17 @@
                   class="entry-block absolute rounded-sm border ${cat.dashed ? 'border-dashed' : ''} hover:border-[#141413] text-[#141413] text-left overflow-hidden transition-colors group focus:outline-none cursor-pointer"
                 >
                   <div class="absolute left-0 top-0 bottom-0 w-[3px]" style="background-color: ${cat.hex};"></div>
-                  <div class="pl-2.5 pr-2 py-1.5 flex flex-col justify-between h-full">
-                    <div class="flex items-start justify-between gap-1 min-w-0">
-                      <span class="text-xs font-semibold leading-tight ${isNarrow ? 'truncate' : 'line-clamp-2'} min-w-0">${escapeHtml(item.title)}</span>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-0.5">
-                          <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
-                          <span role="button" tabindex="-1" data-quick-del-id="${escapeHtml(item.id)}" title="Delete entry" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">×</span>
-                        </span>
-                        <span class="text-[10px] font-mono-num font-semibold px-1 py-0.5 rounded-sm" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
-                      </div>
-                    </div>
+                  <span class="quick-block-action opacity-0 group-hover:opacity-100 transition-opacity absolute top-1 right-1 z-10 inline-flex items-center gap-0.5">
+                    <span role="button" tabindex="-1" data-quick-start-id="${escapeHtml(item.id)}" title="Start timer for this task" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">▶</span>
+                    <span role="button" tabindex="-1" data-quick-del-id="${escapeHtml(item.id)}" title="Delete entry" class="px-1 py-0.5 text-[10px] rounded-sm bg-[#FAF9F5] text-[#141413] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE]">×</span>
+                  </span>
+                  <div class="pl-2.5 pr-2 py-1.5 flex flex-col justify-between gap-1 h-full">
+                    <div class="text-xs font-semibold leading-snug ${isNarrow ? 'line-clamp-2' : 'line-clamp-2'} break-words">${escapeHtml(item.title)}</div>
                     ${effectiveNotes ? `<div class="note-highlight-inline px-1.5 py-0.5 rounded-sm text-[10px] truncate font-medium">${isNarrow ? 'Note' : escapeHtml(effectiveNotes)}</div>` : ''}
-                    <div class="text-[10px] opacity-70 font-mono-num truncate">${isNarrow ? item.start : `${item.start} – ${item.end}`}</div>
+                    <div class="flex items-center justify-between gap-1 min-w-0 mt-auto">
+                      <span class="text-[10px] opacity-70 font-mono-num truncate">${isNarrow ? item.start : `${item.start} – ${item.end}`}</span>
+                      <span class="text-[10px] font-mono-num font-semibold px-1 py-0.2 rounded-sm shrink-0" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
+                    </div>
                   </div>
                   <div class="resize-handle absolute top-0 bottom-0 right-0 w-2 cursor-ew-resize"></div>
                 </button>
@@ -2308,7 +2306,7 @@
             const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
             dragState.newEnd = clampedEnd;
             const dur = clampedEnd - dragState.origStart;
-            dragState.block.style.width = `${Math.max(54, (dur / 60) * HOUR_WIDTH - 3)}px`;
+            dragState.block.style.width = `${Math.max(64, (dur / 60) * HOUR_WIDTH - 3)}px`;
           }
           const tipLeft = LANE_GUTTER + (dragState.newStart / 60) * HOUR_WIDTH + 40;
           dragTooltip.style.left = `${tipLeft}px`;
