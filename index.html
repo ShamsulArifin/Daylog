@@ -700,6 +700,10 @@
               <span>To-Do</span>
               <span id="todoCountBadge" class="text-[10px] font-mono-num">0</span>
             </button>
+            <button id="sidebarTabClipBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1">
+              <span>Clipboard</span>
+              <span id="clipCountBadge" class="text-[10px] font-mono-num">0</span>
+            </button>
           </div>
           <span id="filteredTaskTotal" class="hidden text-[10px] font-mono-num font-semibold border border-[#141413] bg-[#EAE8E1] text-[#141413] px-1.5 py-0.5 rounded-sm">0m</span>
         </div>
@@ -755,6 +759,40 @@
             </button>
           </form>
           <div id="todoListContainer" class="flex-1 overflow-y-auto timeline-scroll space-y-1.5 pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Panel C: Clipboard Scratchpad -->
+        <div id="sidebarClipPanel" class="hidden anim-fade-slide flex-1 flex flex-col min-h-0">
+          <form id="clipAddForm" class="space-y-1.5 mb-2.5">
+            <textarea
+              id="clipInput"
+              rows="2"
+              placeholder="Paste or type text, links, or snippets to keep handy... (Ctrl+Enter to save)"
+              class="w-full bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-2.5 py-1.5 text-xs font-mono-num text-[#141413] placeholder:text-[#8A8882] focus:outline-none resize-none"
+            ></textarea>
+            <div class="flex items-center justify-between gap-1.5">
+              <input
+                id="clipSearchInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Filter clips..."
+                class="flex-1 min-w-0 bg-[#F4F3EE] border border-[#D6D4CC] focus:border-[#141413] rounded-sm px-2 py-1 text-[11px] text-[#141413] placeholder:text-[#8A8882] focus:outline-none"
+              />
+              <button id="clearUnpinnedClipsBtn" type="button" title="Clear unpinned clips" class="hidden px-2 py-1 text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] rounded-sm shrink-0">
+                Clear
+              </button>
+              <button id="clipPasteBtn" type="button" title="Paste from system clipboard" class="px-2 py-1 text-[11px] font-mono-num text-[#141413] border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] rounded-sm shrink-0 flex items-center gap-1">
+                <i data-lucide="clipboard-paste" class="w-3 h-3"></i>
+                <span>Paste</span>
+              </button>
+              <button type="submit" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-[11px] font-medium px-2.5 py-1 rounded-sm shrink-0">
+                Save
+              </button>
+            </div>
+          </form>
+          <div id="clipListContainer" class="flex-1 overflow-y-auto timeline-scroll space-y-1.5 pr-1">
             <!-- Populated by JS -->
           </div>
         </div>
@@ -948,6 +986,7 @@
       const GOAL_KEY = 'daylog_goal_hours_v1';
       const NUDGE_KEY = 'daylog_nudge_mins_v1';
       const TODO_KEY = 'daylog_todos_v1';
+      const CLIPBOARD_KEY = 'daylog_clipboard_v1';
       const PAUSED_KEY = 'daylog_paused_v1';
       const TEMPLATES_KEY = 'daylog_templates_v1';
       const CAT_LABELS_KEY = 'daylog_cat_labels_v1';
@@ -1002,6 +1041,8 @@
       let officeHoursData = loadJSON(OFFICE_HOURS_KEY, {});
       let activeTimer = loadJSON(TIMER_KEY, null);
       let todos = loadJSON(TODO_KEY, []);
+      let clipboardItems = loadJSON(CLIPBOARD_KEY, []);
+      if (!Array.isArray(clipboardItems)) clipboardItems = [];
       let pausedTasks = loadJSON(PAUSED_KEY, []);
       let todoCategory = 'focus';
       let sidebarTab = 'tasks'; // 'tasks' | 'todo'
@@ -1081,8 +1122,17 @@
       const quickNotesBulletBtn = document.getElementById('quickNotesBulletBtn');
       const sidebarTabTasksBtn = document.getElementById('sidebarTabTasksBtn');
       const sidebarTabTodoBtn = document.getElementById('sidebarTabTodoBtn');
+      const sidebarTabClipBtn = document.getElementById('sidebarTabClipBtn');
       const sidebarTasksPanel = document.getElementById('sidebarTasksPanel');
       const sidebarTodoPanel = document.getElementById('sidebarTodoPanel');
+      const sidebarClipPanel = document.getElementById('sidebarClipPanel');
+      const clipCountBadge = document.getElementById('clipCountBadge');
+      const clipAddForm = document.getElementById('clipAddForm');
+      const clipInput = document.getElementById('clipInput');
+      const clipPasteBtn = document.getElementById('clipPasteBtn');
+      const clipSearchInput = document.getElementById('clipSearchInput');
+      const clearUnpinnedClipsBtn = document.getElementById('clearUnpinnedClipsBtn');
+      const clipListContainer = document.getElementById('clipListContainer');
       const todoCountBadge = document.getElementById('todoCountBadge');
       const todoAddForm = document.getElementById('todoAddForm');
       const todoInput = document.getElementById('todoInput');
@@ -1784,6 +1834,7 @@
         activeTimer = null;
         saveJSON(TIMER_KEY, null);
         renderTimerState();
+      renderClipboard();
         syncSmartDefaultTimes();
         renderAll();
         if (!silent) showToast(`Paused "${pausedTitle}" — segment logged`);
@@ -3375,12 +3426,18 @@
       function setSidebarTab(tab) {
         sidebarTab = tab;
         const isTasks = tab === 'tasks';
+        const isTodo = tab === 'todo';
+        const isClip = tab === 'clip';
         sidebarTasksPanel.classList.toggle('hidden', !isTasks);
-        sidebarTodoPanel.classList.toggle('hidden', isTasks);
+        sidebarTodoPanel.classList.toggle('hidden', !isTodo);
+        sidebarClipPanel.classList.toggle('hidden', !isClip);
         sidebarTabTasksBtn.className = isTasks
           ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE]'
           : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413]';
-        sidebarTabTodoBtn.className = !isTasks
+        sidebarTabTodoBtn.className = isTodo
+          ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE] flex items-center gap-1'
+          : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1';
+        sidebarTabClipBtn.className = isClip
           ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE] flex items-center gap-1'
           : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1';
       }
@@ -3389,6 +3446,121 @@
       sidebarTabTodoBtn.addEventListener('click', () => {
         setSidebarTab('todo');
         todoInput.focus();
+      });
+      sidebarTabClipBtn.addEventListener('click', () => {
+        setSidebarTab('clip');
+        renderClipboard();
+        clipInput.focus();
+      });
+
+      function addClipboardItem(rawText) {
+        const text = (rawText || '').trim();
+        if (!text) return false;
+        clipboardItems.unshift({
+          id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          text,
+          pinned: false,
+          createdAt: formatClockTime(new Date(), false)
+        });
+        saveJSON(CLIPBOARD_KEY, clipboardItems);
+        renderClipboard();
+        return true;
+      }
+
+      function renderClipboard() {
+        clipCountBadge.textContent = String(clipboardItems.length);
+        const hasUnpinned = clipboardItems.some(c => !c.pinned);
+        clearUnpinnedClipsBtn.classList.toggle('hidden', !hasUnpinned);
+
+        const q = (clipSearchInput.value || '').trim().toLowerCase();
+        const sorted = [...clipboardItems].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        const filtered = q ? sorted.filter(c => c.text.toLowerCase().includes(q)) : sorted;
+
+        clipListContainer.innerHTML = '';
+        if (filtered.length === 0) {
+          clipListContainer.innerHTML = `<div class="text-xs text-[#6B6963] text-center py-6">${clipboardItems.length ? 'No matching clips.' : 'Save snippets, links, or commands here for quick copy & paste.'}</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = `border rounded-sm p-2 transition-colors ${item.pinned ? 'border-[#141413] bg-[#EAE8E1]' : 'border-[#D6D4CC] bg-[#F4F3EE]'}`;
+          card.innerHTML = `
+            <div class="text-xs font-mono-num text-[#141413] whitespace-pre-wrap break-words max-h-20 overflow-y-auto timeline-scroll select-text">${escapeHtml(item.text)}</div>
+            <div class="flex items-center justify-between gap-2 mt-1.5 pt-1 border-t border-[#D6D4CC]/70">
+              <span class="text-[10px] font-mono-num text-[#6B6963]">${escapeHtml(item.createdAt || '')}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" class="clip-pin-btn px-1.5 py-0.5 text-[10px] font-mono-num rounded-sm border ${item.pinned ? 'border-[#141413] bg-[#141413] text-[#F4F3EE]' : 'border-[#D6D4CC] text-[#575652] hover:border-[#141413] hover:text-[#141413]'}">${item.pinned ? 'Pinned' : 'Pin'}</button>
+                <button type="button" class="clip-copy-btn px-2 py-0.5 text-[10px] font-mono-num font-semibold rounded-sm border border-[#141413] bg-[#FAF9F5] text-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] transition-colors">Copy</button>
+                <button type="button" title="Delete clip" class="clip-del-btn px-1 py-0.5 text-[11px] text-[#6B6963] hover:text-[#141413]">×</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.clip-pin-btn').addEventListener('click', () => {
+            item.pinned = !item.pinned;
+            saveJSON(CLIPBOARD_KEY, clipboardItems);
+            renderClipboard();
+          });
+          const copyBtn = card.querySelector('.clip-copy-btn');
+          copyBtn.addEventListener('click', () => {
+            copyText(item.text, 'Copied to clipboard!');
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+          });
+          card.querySelector('.clip-del-btn').addEventListener('click', () => {
+            clipboardItems = clipboardItems.filter(c => c.id !== item.id);
+            saveJSON(CLIPBOARD_KEY, clipboardItems);
+            renderClipboard();
+          });
+          clipListContainer.appendChild(card);
+        });
+      }
+
+      clipAddForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (addClipboardItem(clipInput.value)) {
+          clipInput.value = '';
+          showToast('Saved to clipboard');
+        }
+      });
+
+      clipInput.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (addClipboardItem(clipInput.value)) {
+            clipInput.value = '';
+            showToast('Saved to clipboard');
+          }
+        }
+      });
+
+      clipPasteBtn.addEventListener('click', async () => {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text && text.trim()) {
+              addClipboardItem(text);
+              showToast('Pasted & saved!');
+            } else {
+              clipInput.focus();
+              showToast('Clipboard is empty');
+            }
+          } catch (err) {
+            clipInput.focus();
+            showToast('Press Ctrl+V / Cmd+V in the box to paste');
+          }
+        } else {
+          clipInput.focus();
+          showToast('Press Ctrl+V / Cmd+V in the box to paste');
+        }
+      });
+
+      clipSearchInput.addEventListener('input', renderClipboard);
+      clearUnpinnedClipsBtn.addEventListener('click', () => {
+        clipboardItems = clipboardItems.filter(c => c.pinned);
+        saveJSON(CLIPBOARD_KEY, clipboardItems);
+        renderClipboard();
+        showToast('Cleared unpinned clips');
       });
 
       todoCatCycleBtn.addEventListener('click', () => {
