@@ -1373,6 +1373,7 @@
       }
 
       function formatHourLabel(hour) {
+        if (use24hClock) return `${String(hour).padStart(2, '0')}:00`;
         if (hour === 0) return '12 AM';
         if (hour < 12) return `${hour} AM`;
         if (hour === 12) return '12 PM';
@@ -2392,8 +2393,9 @@
               const cat = getCategory(item.category);
               const dur = item.endMin - item.startMin;
               const left = (item.startMin / 60) * HOUR_WIDTH;
-              const width = Math.max(64, (dur / 60) * HOUR_WIDTH - 3);
-              const isNarrow = width < 110;
+              const width = Math.max(18, (dur / 60) * HOUR_WIDTH - 2);
+              const isNarrow = width < 104;
+              const isTiny = width < 56;
               const effectiveNotes = (item.notes && item.notes.trim()) ? item.notes.trim() : findLatestNotesForTask(item.title, selectedDate);
 
               return `
@@ -2413,7 +2415,7 @@
                     <div class="text-xs font-semibold leading-snug ${isNarrow ? 'line-clamp-2' : 'line-clamp-2'} break-words">${escapeHtml(item.title)}</div>
                     ${effectiveNotes ? `<div class="note-highlight-inline px-1.5 py-0.5 rounded-sm text-[10px] font-medium overflow-hidden ${isNarrow ? 'truncate' : 'space-y-0.5 max-h-12'}">${isNarrow ? 'Note' : formatCardNotesHtml(effectiveNotes)}</div>` : ''}
                     <div class="flex items-center justify-between gap-1 min-w-0 mt-auto">
-                      <span class="text-[10px] opacity-70 font-mono-num truncate">${isNarrow ? item.start : `${item.start} – ${item.end}`}</span>
+                      <span class="text-[10px] opacity-70 font-mono-num truncate">${isTiny ? '' : (isNarrow ? item.start : `${item.start} – ${item.end}`)}</span>
                       <span class="text-[10px] font-mono-num font-semibold px-1 py-0.2 rounded-sm shrink-0" style="background-color: ${cat.hex}; color: var(--bg-surface);">${formatDuration(dur)}</span>
                     </div>
                   </div>
@@ -2424,9 +2426,8 @@
           }
         }
 
-        if (daySubView === 'list') {
-          renderOfficeHours();
-        }
+        renderOfficeHours();
+        updateNowIndicator();
         renderSidebarSummary(entries, selectedDate === toDateKey(new Date()) ? 'Today' : formatDateDisplay(selectedDate));
       }
 
@@ -2499,7 +2500,7 @@
             const clampedEnd = Math.max(dragState.origStart + 5, Math.min(24 * 60 - 1, dragState.origEnd + deltaMins));
             dragState.newEnd = clampedEnd;
             const dur = clampedEnd - dragState.origStart;
-            dragState.block.style.width = `${Math.max(64, (dur / 60) * HOUR_WIDTH - 3)}px`;
+            dragState.block.style.width = `${Math.max(18, (dur / 60) * HOUR_WIDTH - 2)}px`;
           }
           const tipLeft = LANE_GUTTER + (dragState.newStart / 60) * HOUR_WIDTH + 40;
           dragTooltip.style.left = `${tipLeft}px`;
@@ -3670,6 +3671,8 @@
         updateZoomLabel();
         renderHourGrid();
         renderAll();
+        updateNowIndicator();
+        renderOfficeHours();
       });
 
       // Formatted Standup Copy (Markdown & Grouped by #Tag)
@@ -4410,7 +4413,9 @@
         use24hClock = !use24hClock;
         saveJSON(CLOCK_FMT_KEY, use24hClock);
         updateLiveClock();
+        renderHourGrid();
         updateNowIndicator();
+        renderOfficeHours();
         showToast(use24hClock ? 'Clock: 24-hour' : 'Clock: 12-hour');
       });
 
