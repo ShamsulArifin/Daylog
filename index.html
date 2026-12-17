@@ -171,6 +171,26 @@
     html.terminal body {
       text-shadow: 0.4px 0 0 rgba(251, 113, 133, 0.16), -0.4px 0 0 rgba(103, 232, 249, 0.16);
     }
+    html.terminal[data-crt="low"] body::before {
+      background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.22) 100%);
+      box-shadow: none;
+    }
+    html.terminal[data-crt="low"] body::after {
+      opacity: 0.28;
+    }
+    html.terminal[data-crt="low"] body {
+      text-shadow: none;
+    }
+    html.terminal[data-crt="off"] body::before,
+    html.terminal[data-crt="off"] body::after {
+      display: none !important;
+    }
+    html.terminal[data-crt="off"] body {
+      text-shadow: none;
+    }
+    html:not(.terminal) #crtToggleBtn {
+      display: none !important;
+    }
     html.terminal .rounded-sm,
     html.terminal .rounded,
     html.terminal .rounded-l-sm,
@@ -182,13 +202,15 @@
       box-shadow: none;
     }
     html.terminal section,
-    html.terminal aside > div {
+    html.terminal aside > #summaryPanel,
+    html.terminal aside > #tasksPanel {
       position: relative;
       border-style: dashed !important;
       box-shadow: none;
     }
     html.terminal section::before,
-    html.terminal aside > div::before {
+    html.terminal aside > #summaryPanel::before,
+    html.terminal aside > #tasksPanel::before {
       content: "+";
       position: absolute;
       top: -8px;
@@ -202,7 +224,8 @@
       z-index: 5;
     }
     html.terminal section::after,
-    html.terminal aside > div::after {
+    html.terminal aside > #summaryPanel::after,
+    html.terminal aside > #tasksPanel::after {
       content: "+";
       position: absolute;
       bottom: -7px;
@@ -276,18 +299,67 @@
     }
     /* Authentic Terminal Chrome (Term theme only) */
     html.terminal header::before {
-      content: "daylog@desk:~/office$ ./daylog --tui --live   |   TTY0   |   UTF-8   |   STATUS: ONLINE";
+      content: "[_] [^] [x]   daylog@desk:~/office$ ./daylog --tui --live   |   TTY0   |   UTF-8   |   PID: 1042   |   STATUS: ONLINE";
       display: block;
       width: 100%;
-      padding: 3px 16px;
+      padding: 4px 16px;
       font-size: 10px;
       letter-spacing: 0.06em;
       color: var(--ansi-green);
       background: #161B26;
-      border-bottom: 1px dashed var(--border-hair);
+      border-bottom: 1px solid var(--border-hair);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    html.terminal #mainTimelineSection {
+      border-width: 2px !important;
+      border-style: double !important;
+      border-color: var(--ansi-cyan) !important;
+    }
+    html.terminal #totalTimeDisplay {
+      color: var(--ansi-green) !important;
+      letter-spacing: 0.04em;
+    }
+    html.terminal #entryCountBadge,
+    html.terminal #todoCountBadge,
+    html.terminal #clipCountBadge {
+      color: var(--ansi-cyan) !important;
+    }
+    html.terminal #daySubViewToggle button:not(.bg-\[\#141413\]),
+    html.terminal #modeDayBtn:not(.bg-\[\#141413\]),
+    html.terminal #modeWeekBtn:not(.bg-\[\#141413\]),
+    html.terminal #modeMonthBtn:not(.bg-\[\#141413\]) {
+      border-style: dashed;
+    }
+    html.terminal #hourRuler {
+      background: #161B26 !important;
+      border-bottom: 1px double var(--border-hair) !important;
+    }
+    html.terminal #hourRulerTicks > div {
+      color: var(--ansi-cyan) !important;
+      border-left-style: dashed !important;
+    }
+    html.terminal #hourGrid > div {
+      border-left-style: dashed !important;
+    }
+    html.terminal #nowTimeBadge {
+      background: var(--ansi-amber) !important;
+      color: #0B0D12 !important;
+      font-weight: 700 !important;
+    }
+    html.terminal #nowIndicator > div {
+      background: var(--ansi-amber) !important;
+    }
+    html.terminal #officeHoursSection {
+      border-top-style: double !important;
+      border-top-width: 3px !important;
+    }
+    html.terminal #officeInBadge,
+    html.terminal #officeOutBadge {
+      border-color: var(--ansi-cyan) !important;
+      color: var(--ansi-cyan) !important;
+      background: #101620 !important;
     }
     html.terminal #quickAddForm::before {
       content: "user@daylog:~$";
@@ -671,6 +743,17 @@
             <span id="selectedPetsCountBadge">3</span>
           </button>
         </div>
+        <button id="cmdPaletteBtn" type="button" title="Command palette (Ctrl+K)" class="px-2 py-1 text-[#141413] bg-[#FAF9F5] border border-[#D6D4CC] hover:border-[#141413] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num">
+          <span>&gt;_</span>
+        </button>
+        <button id="audioToggleBtn" type="button" title="Ambient focus audio: Off / Lo-Fi Pad / Rain" class="px-2 py-1 text-[#575652] bg-[#FAF9F5] border border-[#D6D4CC] hover:border-[#141413] hover:text-[#141413] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num">
+          <i data-lucide="volume-x" id="audioOffIcon" class="w-3 h-3"></i>
+          <i data-lucide="volume-2" id="audioOnIcon" class="w-3 h-3 hidden"></i>
+          <span id="audioLabel" class="hidden xl:inline">Audio</span>
+        </button>
+        <button id="crtToggleBtn" type="button" title="CRT screen effect: Classic / Low / Off" class="px-2 py-1 text-[#575652] bg-[#FAF9F5] border border-[#D6D4CC] hover:border-[#141413] hover:text-[#141413] rounded-sm transition-colors hidden md:inline-flex items-center gap-1 text-[11px] font-mono-num">
+          <span id="crtLabel">CRT</span>
+        </button>
         <button id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)" class="px-2 py-1 text-xs font-mono-num text-[#575652] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors hidden sm:inline-flex">
           ?
         </button>
@@ -909,10 +992,15 @@
       </div>
     </section>
 
+    <!-- Horizontal Resize Handle: Timeline Height -->
+    <div id="timelineResizeHandle" role="separator" aria-orientation="horizontal" title="Drag to resize timeline height (double-click to reset)" class="w-full h-3 -my-2 flex items-center justify-center cursor-ns-resize group select-none z-10">
+      <div class="w-16 h-1 rounded-full bg-[#D6D4CC] group-hover:bg-[#141413] transition-colors"></div>
+    </div>
+
     <!-- Bottom Landscape Strip: At a Glance + Time by Task / To-Do -->
-    <aside id="mainSidebar" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <aside id="mainSidebar" class="w-full flex flex-col lg:flex-row gap-4 lg:gap-0 items-stretch">
       <!-- Total Summary Card -->
-      <div class="lg:col-span-5 bg-[#FAF9F5] border border-[#141413] rounded-sm p-4">
+      <div id="summaryPanel" class="w-full lg:w-auto lg:shrink-0 bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 overflow-y-auto timeline-scroll min-h-[240px]" style="flex-basis: 42%;">
         <div class="flex items-baseline justify-between">
           <span id="totalLoggedHeading" class="text-[11px] font-semibold uppercase tracking-wider text-[#6B6963]">Total Logged</span>
           <span id="categoryRatioLabel" class="text-[11px] font-mono-num text-[#6B6963]">Today</span>
@@ -977,8 +1065,13 @@
         </div>
       </div>
 
+      <!-- Vertical Resize Handle: Bottom Columns Split -->
+      <div id="sidebarColResizeHandle" role="separator" aria-orientation="vertical" title="Drag to resize panel widths (double-click to reset)" class="hidden lg:flex w-4 shrink-0 items-center justify-center cursor-ew-resize group select-none">
+        <div class="w-1 h-14 rounded-full bg-[#D6D4CC] group-hover:bg-[#141413] transition-colors"></div>
+      </div>
+
       <!-- Time Spent Per Task & To-Do List -->
-      <div class="lg:col-span-7 bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex flex-col min-h-[260px] max-h-[380px]">
+      <div id="tasksPanel" class="w-full lg:flex-1 lg:min-w-[260px] bg-[#FAF9F5] border border-[#141413] rounded-sm p-4 flex flex-col min-h-[240px]">
         <!-- Sidebar Tab Header -->
         <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#D6D4CC] gap-2">
           <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
@@ -992,6 +1085,9 @@
             <button id="sidebarTabClipBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1">
               <span>Clipboard</span>
               <span id="clipCountBadge" class="text-[10px] font-mono-num">0</span>
+            </button>
+            <button id="sidebarTabStatsBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1">
+              <span>Stats</span>
             </button>
           </div>
           <span id="filteredTaskTotal" class="hidden text-[10px] font-mono-num font-semibold border border-[#141413] bg-[#EAE8E1] text-[#141413] px-1.5 py-0.5 rounded-sm">0m</span>
@@ -1085,8 +1181,18 @@
             <!-- Populated by JS -->
           </div>
         </div>
+
+        <!-- Panel D: ASCII Analytics -->
+        <div id="sidebarStatsPanel" class="hidden anim-fade-slide flex-1 overflow-y-auto timeline-scroll pr-1 font-mono-num text-xs space-y-3">
+          <!-- Populated by JS -->
+        </div>
       </div>
     </aside>
+
+    <!-- Horizontal Resize Handle: Bottom Strip Height -->
+    <div id="sidebarHeightResizeHandle" role="separator" aria-orientation="horizontal" title="Drag to resize bottom panels height (double-click to reset)" class="w-full h-3 -my-2 flex items-center justify-center cursor-ns-resize group select-none z-10">
+      <div class="w-16 h-1 rounded-full bg-[#D6D4CC] group-hover:bg-[#141413] transition-colors"></div>
+    </div>
   </main>
 
   <!-- Edit Entry Modal -->
@@ -1231,6 +1337,31 @@
       <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-[#D6D4CC]">
         <span class="text-[11px] text-[#6B6963]">Click any Pokémon to toggle. Selected ones will roam your desk!</span>
         <button id="donePetsModalBtn" type="button" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm shrink-0">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-in Command Palette Modal -->
+  <div id="cmdPaletteModal" class="hidden fixed inset-0 z-50 bg-[#141413]/50 flex items-start justify-center pt-[14vh] p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-xl overflow-hidden shadow-xl">
+      <div class="px-3 py-2 border-b border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between">
+        <span class="text-[11px] font-mono-num font-semibold uppercase tracking-wider text-[#141413]">&gt;_ DayLog Shell</span>
+        <button id="closeCmdPaletteBtn" type="button" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">Esc</button>
+      </div>
+      <form id="cmdPaletteForm" class="flex items-center gap-2 px-3 py-2.5 border-b border-[#D6D4CC]">
+        <span class="text-xs font-mono-num font-semibold text-[#575652] shrink-0">$</span>
+        <input id="cmdPaletteInput" type="text" autocomplete="off" placeholder="log standup 30m | in 09:30 | todo fix bug | theme dark | audio rain | help" class="flex-1 min-w-0 bg-transparent text-xs font-mono-num text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
+        <button type="submit" class="px-2.5 py-1 text-[11px] font-mono-num font-semibold bg-[#141413] text-[#F4F3EE] rounded-sm shrink-0">Run</button>
+      </form>
+      <div id="cmdPaletteOutput" class="px-3 py-2.5 text-[11px] font-mono-num text-[#575652] space-y-1 max-h-56 overflow-y-auto timeline-scroll"></div>
+      <div class="px-3 py-2 border-t border-[#D6D4CC] bg-[#F4F3EE] flex flex-wrap gap-1.5">
+        <button type="button" data-cmd-fill="log Deep Work 45m" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">log 45m</button>
+        <button type="button" data-cmd-fill="in now" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">in now</button>
+        <button type="button" data-cmd-fill="out now" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">out now</button>
+        <button type="button" data-cmd-fill="tab stats" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">tab stats</button>
+        <button type="button" data-cmd-fill="audio lofi" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">audio lofi</button>
+        <button type="button" data-cmd-fill="crt low" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">crt low</button>
+        <button type="button" data-cmd-fill="help" class="px-1.5 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#141413] rounded-sm">help</button>
       </div>
     </div>
   </div>
@@ -3176,10 +3307,16 @@
           closeEditModal();
           clearModal.classList.add('hidden');
           shortcutsModal.classList.add('hidden');
+          if (typeof cmdPaletteModal !== 'undefined') cmdPaletteModal.classList.add('hidden');
           templatesModal.classList.add('hidden');
           labelsModal.classList.add('hidden');
           exportDropdown.classList.add('hidden');
           if (isTyping) document.activeElement.blur();
+          return;
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmdPalette();
           return;
         }
         if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -3726,14 +3863,19 @@
       });
 
       // Sidebar Tabs & To-Do List Listeners
+      const sidebarTabStatsBtn = document.getElementById('sidebarTabStatsBtn');
+      const sidebarStatsPanel = document.getElementById('sidebarStatsPanel');
+
       function setSidebarTab(tab) {
         sidebarTab = tab;
         const isTasks = tab === 'tasks';
         const isTodo = tab === 'todo';
         const isClip = tab === 'clip';
+        const isStats = tab === 'stats';
         sidebarTasksPanel.classList.toggle('hidden', !isTasks);
         sidebarTodoPanel.classList.toggle('hidden', !isTodo);
         sidebarClipPanel.classList.toggle('hidden', !isClip);
+        sidebarStatsPanel.classList.toggle('hidden', !isStats);
         sidebarTabTasksBtn.className = isTasks
           ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE]'
           : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413]';
@@ -3743,6 +3885,10 @@
         sidebarTabClipBtn.className = isClip
           ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE] flex items-center gap-1'
           : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1';
+        sidebarTabStatsBtn.className = isStats
+          ? 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[#141413] text-[#F4F3EE] flex items-center gap-1'
+          : 'px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#575652] hover:text-[#141413] flex items-center gap-1';
+        if (isStats) renderAsciiStats();
       }
 
       sidebarTabTasksBtn.addEventListener('click', () => setSidebarTab('tasks'));
@@ -4012,8 +4158,13 @@
         zenMode = !zenMode;
         mainSidebar.classList.toggle('hidden', zenMode);
         quickAddWrapper.classList.toggle('hidden', zenMode);
+        const tlh = document.getElementById('timelineResizeHandle');
+        const sbh = document.getElementById('sidebarHeightResizeHandle');
+        if (tlh) tlh.classList.toggle('hidden', zenMode);
+        if (sbh) sbh.classList.toggle('hidden', zenMode);
         if (zenMode) {
           mainTimelineSection.classList.remove('h-[360px]', 'lg:h-[400px]');
+          mainTimelineSection.style.height = '';
           mainTimelineSection.classList.add('lg:h-[calc(100vh-110px)]');
           zenModeBtn.textContent = 'Exit Zen';
           zenModeBtn.className = 'text-[11px] font-mono-num bg-[#141413] text-[#F4F3EE] border border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
@@ -4022,6 +4173,7 @@
           mainTimelineSection.classList.add('h-[360px]', 'lg:h-[400px]');
           zenModeBtn.textContent = 'Zen';
           zenModeBtn.className = 'text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors';
+          applyPanelSizes();
         }
       });
 
@@ -4771,6 +4923,493 @@
 
       syncPetsUI();
       if (petsEnabled) startPets();
+
+      // Panel Resizability (persisted in localStorage)
+      const PANEL_SIZES_KEY = 'daylog_panel_sizes_v1';
+      const DEFAULT_PANEL_SIZES = { timelineH: 400, summaryPct: 42, sidebarH: 340 };
+      let panelSizes = { ...DEFAULT_PANEL_SIZES, ...(loadJSON(PANEL_SIZES_KEY, {}) || {}) };
+      const summaryPanel = document.getElementById('summaryPanel');
+      const tasksPanel = document.getElementById('tasksPanel');
+      const timelineResizeHandle = document.getElementById('timelineResizeHandle');
+      const sidebarColResizeHandle = document.getElementById('sidebarColResizeHandle');
+      const sidebarHeightResizeHandle = document.getElementById('sidebarHeightResizeHandle');
+
+      function applyPanelSizes() {
+        if (!zenMode && mainTimelineSection && panelSizes.timelineH) {
+          mainTimelineSection.style.height = `${Math.max(220, Math.min(780, panelSizes.timelineH))}px`;
+        }
+        if (summaryPanel) {
+          const pct = Math.max(24, Math.min(74, Number(panelSizes.summaryPct) || DEFAULT_PANEL_SIZES.summaryPct));
+          summaryPanel.style.flexBasis = window.innerWidth >= 1024 ? `${pct}%` : 'auto';
+        }
+        const sh = Math.max(240, Math.min(720, Number(panelSizes.sidebarH) || DEFAULT_PANEL_SIZES.sidebarH));
+        if (summaryPanel && tasksPanel) {
+          summaryPanel.style.height = window.innerWidth >= 1024 ? `${sh}px` : 'auto';
+          tasksPanel.style.height = window.innerWidth >= 1024 ? `${sh}px` : 'auto';
+        }
+      }
+
+      function savePanelSizes() {
+        saveJSON(PANEL_SIZES_KEY, panelSizes);
+      }
+
+      function attachDragResize(handle, onStart, onMove, onReset) {
+        if (!handle) return;
+        handle.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+          const ctx = onStart(e);
+          document.body.style.userSelect = 'none';
+          const handleMove = ev => onMove(ev, ctx);
+          const handleUp = () => {
+            document.body.style.userSelect = '';
+            handle.removeEventListener('pointermove', handleMove);
+            handle.removeEventListener('pointerup', handleUp);
+            handle.removeEventListener('pointercancel', handleUp);
+            savePanelSizes();
+          };
+          handle.addEventListener('pointermove', handleMove);
+          handle.addEventListener('pointerup', handleUp);
+          handle.addEventListener('pointercancel', handleUp);
+        });
+        handle.addEventListener('dblclick', () => {
+          onReset();
+          savePanelSizes();
+          applyPanelSizes();
+        });
+      }
+
+      attachDragResize(
+        timelineResizeHandle,
+        e => ({ startY: e.clientY, startH: mainTimelineSection.getBoundingClientRect().height }),
+        (ev, ctx) => {
+          panelSizes.timelineH = Math.round(Math.max(220, Math.min(780, ctx.startH + (ev.clientY - ctx.startY))));
+          applyPanelSizes();
+        },
+        () => { panelSizes.timelineH = DEFAULT_PANEL_SIZES.timelineH; showToast('Timeline height reset'); }
+      );
+
+      attachDragResize(
+        sidebarColResizeHandle,
+        e => ({
+          startX: e.clientX,
+          totalW: Math.max(300, mainSidebar.getBoundingClientRect().width),
+          startW: summaryPanel.getBoundingClientRect().width
+        }),
+        (ev, ctx) => {
+          const nextPct = ((ctx.startW + (ev.clientX - ctx.startX)) / ctx.totalW) * 100;
+          panelSizes.summaryPct = Math.round(Math.max(24, Math.min(74, nextPct)) * 10) / 10;
+          applyPanelSizes();
+        },
+        () => { panelSizes.summaryPct = DEFAULT_PANEL_SIZES.summaryPct; showToast('Panel split reset'); }
+      );
+
+      attachDragResize(
+        sidebarHeightResizeHandle,
+        e => ({ startY: e.clientY, startH: tasksPanel.getBoundingClientRect().height }),
+        (ev, ctx) => {
+          panelSizes.sidebarH = Math.round(Math.max(240, Math.min(720, ctx.startH + (ev.clientY - ctx.startY))));
+          applyPanelSizes();
+        },
+        () => { panelSizes.sidebarH = DEFAULT_PANEL_SIZES.sidebarH; showToast('Bottom panel height reset'); }
+      );
+
+      window.addEventListener('resize', applyPanelSizes);
+      applyPanelSizes();
+
+      // === Feature 1: CRT Intensity Toggle ===
+      const CRT_KEY = 'daylog_crt_v1';
+      const CRT_MODES = ['classic', 'low', 'off'];
+      const crtToggleBtn = document.getElementById('crtToggleBtn');
+      const crtLabel = document.getElementById('crtLabel');
+      let crtMode = loadJSON(CRT_KEY, 'classic');
+      if (!CRT_MODES.includes(crtMode)) crtMode = 'classic';
+
+      function applyCrtMode(mode) {
+        crtMode = CRT_MODES.includes(mode) ? mode : 'classic';
+        document.documentElement.setAttribute('data-crt', crtMode);
+        if (crtLabel) crtLabel.textContent = crtMode === 'classic' ? 'CRT' : (crtMode === 'low' ? 'CRT:Low' : 'CRT:Off');
+        if (crtToggleBtn) crtToggleBtn.title = `CRT screen effect: ${crtMode} (click to cycle)`;
+      }
+      applyCrtMode(crtMode);
+      if (crtToggleBtn) {
+        crtToggleBtn.addEventListener('click', () => {
+          const next = CRT_MODES[(CRT_MODES.indexOf(crtMode) + 1) % CRT_MODES.length];
+          saveJSON(CRT_KEY, next);
+          applyCrtMode(next);
+          showToast(`CRT effect: ${next}`);
+        });
+      }
+
+      // === Feature 2: Ambient Focus Audio (Web Audio API synthesizer) ===
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioOffIcon = document.getElementById('audioOffIcon');
+      const audioOnIcon = document.getElementById('audioOnIcon');
+      const audioLabel = document.getElementById('audioLabel');
+      const AUDIO_MODES = ['off', 'lofi', 'rain'];
+      let audioMode = 'off';
+      let audioCtx = null;
+      let audioNodes = [];
+      let audioGain = null;
+
+      function stopAmbientAudio() {
+        audioNodes.forEach(n => {
+          try { if (n.stop) n.stop(); } catch (e) {}
+          try { if (n.disconnect) n.disconnect(); } catch (e) {}
+        });
+        audioNodes = [];
+      }
+
+      function setAmbientAudio(mode) {
+        audioMode = AUDIO_MODES.includes(mode) ? mode : 'off';
+        stopAmbientAudio();
+        const active = audioMode !== 'off';
+        if (audioOffIcon) audioOffIcon.classList.toggle('hidden', active);
+        if (audioOnIcon) audioOnIcon.classList.toggle('hidden', !active);
+        if (audioLabel) audioLabel.textContent = active ? (audioMode === 'lofi' ? 'Lo-Fi' : 'Rain') : 'Audio';
+        if (audioToggleBtn) {
+          audioToggleBtn.className = active
+            ? 'px-2 py-1 text-[#F4F3EE] bg-[#141413] border border-[#141413] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num'
+            : 'px-2 py-1 text-[#575652] bg-[#FAF9F5] border border-[#D6D4CC] hover:border-[#141413] hover:text-[#141413] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num';
+        }
+        if (!active) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { showToast('Audio not supported in this browser'); return; }
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (!audioGain) {
+            audioGain = audioCtx.createGain();
+            audioGain.gain.value = 0.2;
+            audioGain.connect(audioCtx.destination);
+          }
+          if (audioMode === 'lofi') {
+            // Warm soft ambient chord pad (C major 9 drone)
+            const freqs = [130.81, 196.0, 246.94, 293.66];
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 540;
+            lp.Q.value = 0.8;
+            lp.connect(audioGain);
+            audioNodes.push(lp);
+            freqs.forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.value = f;
+              osc.detune.value = (idx - 1.5) * 4;
+              g.gain.value = 0.14;
+              osc.connect(g);
+              g.connect(lp);
+              osc.start();
+              audioNodes.push(osc, g);
+            });
+            // Gentle slow breathing filter LFO
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 180;
+            lfo.connect(lfoGain);
+            lfoGain.connect(lp.frequency);
+            lfo.start();
+            audioNodes.push(lfo, lfoGain);
+          } else {
+            // Calming distant rain: soft pink noise + dual warm low-pass filters + gentle swell
+            const sr = audioCtx.sampleRate;
+            const buf = audioCtx.createBuffer(1, sr * 5, sr);
+            const data = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < data.length; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + w * 0.099046;
+              b1 = 0.96300 * b1 + w * 0.2965164;
+              b2 = 0.57000 * b2 + w * 1.0526913;
+              data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.055;
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const lp1 = audioCtx.createBiquadFilter();
+            lp1.type = 'lowpass';
+            lp1.frequency.value = 680;
+            lp1.Q.value = 0.5;
+            const lp2 = audioCtx.createBiquadFilter();
+            lp2.type = 'lowpass';
+            lp2.frequency.value = 460;
+            lp2.Q.value = 0.45;
+            const rainVol = audioCtx.createGain();
+            rainVol.gain.value = 0.72;
+            const swellLfo = audioCtx.createOscillator();
+            const swellDepth = audioCtx.createGain();
+            swellLfo.frequency.value = 0.08;
+            swellDepth.gain.value = 0.12;
+            swellLfo.connect(swellDepth);
+            swellDepth.connect(rainVol.gain);
+            src.connect(lp1);
+            lp1.connect(lp2);
+            lp2.connect(rainVol);
+            rainVol.connect(audioGain);
+            src.start();
+            swellLfo.start();
+            audioNodes.push(src, lp1, lp2, rainVol, swellLfo, swellDepth);
+          }
+        } catch (err) {
+          showToast('Could not start audio');
+        }
+      }
+
+      if (audioToggleBtn) {
+        audioToggleBtn.addEventListener('click', () => {
+          const next = AUDIO_MODES[(AUDIO_MODES.indexOf(audioMode) + 1) % AUDIO_MODES.length];
+          setAmbientAudio(next);
+          showToast(next === 'off' ? 'Ambient audio: Off' : `Ambient audio: ${next === 'lofi' ? 'Warm Lo-Fi Pad' : 'Soft Rain'}`);
+        });
+      }
+
+      // === Feature 3: ASCII Analytics Tab ===
+      function asciiBar(ratio, width = 14) {
+        const clamped = Math.max(0, Math.min(1, ratio || 0));
+        const filled = Math.round(clamped * width);
+        return '█'.repeat(filled) + '░'.repeat(Math.max(0, width - filled));
+      }
+
+      function renderAsciiStats() {
+        const days = [];
+        const base = new Date();
+        let weekTotal = 0;
+        let activeDays = 0;
+        let maxDay = 1;
+        const catMins = {};
+        let inSum = 0, inCnt = 0, outSum = 0, outCnt = 0;
+
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(base);
+          d.setDate(base.getDate() - i);
+          const dk = toDateKey(d);
+          const list = allData[dk] || [];
+          let mins = 0;
+          for (const e of list) {
+            const dur = Math.max(0, timeToMinutes(e.end) - timeToMinutes(e.start));
+            mins += dur;
+            const cid = getCategory(e.category).id;
+            catMins[cid] = (catMins[cid] || 0) + dur;
+          }
+          const oh = officeHoursData[dk];
+          if (oh && oh.entry) { inSum += timeToMinutes(oh.entry); inCnt++; }
+          if (oh && oh.exit) { outSum += timeToMinutes(oh.exit); outCnt++; }
+          weekTotal += mins;
+          if (mins > 0) activeDays++;
+          if (mins > maxDay) maxDay = mins;
+          days.push({ label: d.toLocaleDateString('en-US', { weekday: 'short' }), mins });
+        }
+
+        const avgDaily = activeDays ? Math.round(weekTotal / activeDays) : 0;
+        let streak = 0;
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() - i);
+          const list = allData[toDateKey(d)] || [];
+          if (list.length > 0) streak++;
+          else if (i > 0) break;
+        }
+        const avgIn = inCnt ? formatHHMMDisplay(minutesToTime(Math.round(inSum / inCnt))) : '--:--';
+        const avgOut = outCnt ? formatHHMMDisplay(minutesToTime(Math.round(outSum / outCnt))) : '--:--';
+
+        const dayRows = days.map(d => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-8 text-[#6B6963]">${escapeHtml(d.label)}</span>
+            <span class="tracking-tight text-[#141413] flex-1 overflow-hidden">${asciiBar(d.mins / maxDay, 16)}</span>
+            <span class="w-14 text-right text-[#575652]">${formatDuration(d.mins)}</span>
+          </div>
+        `).join('');
+
+        const catEntries = Object.entries(catMins).sort((a, b) => b[1] - a[1]);
+        const catRows = catEntries.length
+          ? catEntries.map(([cid, mins]) => {
+              const cat = getCategory(cid);
+              const pct = weekTotal ? Math.round((mins / weekTotal) * 100) : 0;
+              return `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="w-16 truncate" style="color: ${cat.hex};">${escapeHtml(cat.label)}</span>
+                  <span class="tracking-tight flex-1 overflow-hidden" style="color: ${cat.hex};">${asciiBar(mins / Math.max(1, weekTotal), 12)}</span>
+                  <span class="w-10 text-right text-[#575652]">${pct}%</span>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-[#8A8882]">No entries in the last 7 days.</div>';
+
+        sidebarStatsPanel.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2 rounded-sm">
+              <div class="text-[10px] text-[#6B6963] uppercase">7D Total</div>
+              <div class="text-sm font-semibold text-[#141413]">${formatDurationClock(weekTotal)}</div>
+            </div>
+            <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2 rounded-sm">
+              <div class="text-[10px] text-[#6B6963] uppercase">Avg / Day</div>
+              <div class="text-sm font-semibold text-[#141413]">${formatDurationClock(avgDaily)}</div>
+            </div>
+            <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2 rounded-sm">
+              <div class="text-[10px] text-[#6B6963] uppercase">Streak</div>
+              <div class="text-sm font-semibold text-[#141413]">${streak}d</div>
+            </div>
+            <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2 rounded-sm">
+              <div class="text-[10px] text-[#6B6963] uppercase">Avg In/Out</div>
+              <div class="text-[11px] font-semibold text-[#141413] truncate">${avgIn} · ${avgOut}</div>
+            </div>
+          </div>
+          <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2.5 rounded-sm space-y-1">
+            <div class="text-[10px] uppercase tracking-wider text-[#6B6963] mb-1">[ LAST 7 DAYS ]</div>
+            ${dayRows}
+          </div>
+          <div class="border border-[#D6D4CC] bg-[#F4F3EE] p-2.5 rounded-sm space-y-1">
+            <div class="text-[10px] uppercase tracking-wider text-[#6B6963] mb-1">[ CATEGORIES ]</div>
+            ${catRows}
+          </div>
+        `;
+      }
+
+      sidebarTabStatsBtn.addEventListener('click', () => setSidebarTab('stats'));
+
+      // === Feature 4: Built-in Command Palette (Ctrl+K) ===
+      const cmdPaletteBtn = document.getElementById('cmdPaletteBtn');
+      const cmdPaletteModal = document.getElementById('cmdPaletteModal');
+      const closeCmdPaletteBtn = document.getElementById('closeCmdPaletteBtn');
+      const cmdPaletteForm = document.getElementById('cmdPaletteForm');
+      const cmdPaletteInput = document.getElementById('cmdPaletteInput');
+      const cmdPaletteOutput = document.getElementById('cmdPaletteOutput');
+
+      function writeCmdOut(msg) {
+        const line = document.createElement('div');
+        line.textContent = msg;
+        cmdPaletteOutput.prepend(line);
+      }
+
+      function openCmdPalette() {
+        cmdPaletteModal.classList.remove('hidden');
+        if (!cmdPaletteOutput.children.length) {
+          writeCmdOut('Type "help" for available commands.');
+        }
+        cmdPaletteInput.value = '';
+        cmdPaletteInput.focus();
+      }
+
+      function closeCmdPalette() {
+        cmdPaletteModal.classList.add('hidden');
+      }
+
+      function parseDurMins(tok) {
+        const m = String(tok).match(/^(\d+)([mh])$/i);
+        if (!m) return null;
+        return m[2].toLowerCase() === 'h' ? parseInt(m[1], 10) * 60 : parseInt(m[1], 10);
+      }
+
+      function runShellCommand(raw) {
+        const line = (raw || '').trim();
+        if (!line) return;
+        writeCmdOut(`$ ${line}`);
+        const parts = line.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = parts.slice(1).join(' ');
+
+        if (cmd === 'help') {
+          writeCmdOut('log <task> <dur>  |  in <HH:MM|now>  |  out <HH:MM|now>  |  todo <task>');
+          writeCmdOut('clip <text>  |  theme <term|dark|sepia|light>  |  crt <classic|low|off>');
+          writeCmdOut('audio <off|lofi|rain>  |  tab <tasks|todo|clip|stats>  |  zen  |  pets <on|off>');
+        } else if (cmd === 'log' && parts.length >= 2) {
+          const lastDur = parseDurMins(parts[parts.length - 1]);
+          const dur = lastDur || 30;
+          const title = (lastDur ? parts.slice(1, -1) : parts.slice(1)).join(' ').trim();
+          if (!title) { writeCmdOut('! Usage: log <task> <30m|1h>'); return; }
+          const endM = Math.min(23 * 60 + 59, timeToMinutes(getCurrentHHMM()));
+          const startM = Math.max(0, endM - dur);
+          saveUndoSnapshot();
+          const list = getEntries().slice();
+          list.push({
+            id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            title,
+            category: selectedCategory || categoriesList[0].id,
+            start: minutesToTime(startM),
+            end: minutesToTime(endM),
+            notes: ''
+          });
+          setEntries(list);
+          syncSmartDefaultTimes();
+          renderAll();
+          if (sidebarTab === 'stats') renderAsciiStats();
+          writeCmdOut(`✓ Logged "${title}" (${formatDuration(dur)})`);
+        } else if ((cmd === 'in' || cmd === 'out')) {
+          const val = (!arg || arg === 'now') ? getCurrentHHMM() : (/^\d{2}:\d{2}$/.test(arg) ? arg : null);
+          if (!val) { writeCmdOut(`! Usage: ${cmd} now OR ${cmd} HH:MM`); return; }
+          const cur = getOfficeHours();
+          officeHoursData[selectedDate] = { ...cur, [cmd === 'in' ? 'entry' : 'exit']: val };
+          saveJSON(OFFICE_HOURS_KEY, officeHoursData);
+          renderOfficeHours();
+          if (sidebarTab === 'stats') renderAsciiStats();
+          writeCmdOut(`✓ Office ${cmd} set to ${formatHHMMDisplay(val)}`);
+        } else if (cmd === 'todo' && arg) {
+          todos.push({ id: 'todo_' + Date.now(), title: arg, category: selectedCategory || 'focus', done: false });
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+          writeCmdOut(`✓ Added To-Do: "${arg}"`);
+        } else if (cmd === 'clip' && arg) {
+          addClipboardItem(arg);
+          writeCmdOut(`✓ Saved to Clipboard`);
+        } else if (cmd === 'theme' && ['terminal', 'term', 'dark', 'sepia', 'light'].includes(arg.toLowerCase())) {
+          const t = arg.toLowerCase() === 'term' ? 'terminal' : arg.toLowerCase();
+          currentTheme = t;
+          saveJSON(THEME_KEY, currentTheme);
+          applyTheme(currentTheme);
+          rebuildCategoriesMap();
+          renderCategoryControls();
+          renderAll();
+          writeCmdOut(`✓ Theme switched to ${t}`);
+        } else if (cmd === 'crt' && CRT_MODES.includes(arg.toLowerCase())) {
+          saveJSON(CRT_KEY, arg.toLowerCase());
+          applyCrtMode(arg.toLowerCase());
+          writeCmdOut(`✓ CRT effect: ${arg.toLowerCase()}`);
+        } else if (cmd === 'audio' && AUDIO_MODES.includes(arg.toLowerCase())) {
+          setAmbientAudio(arg.toLowerCase());
+          writeCmdOut(`✓ Ambient audio: ${arg.toLowerCase()}`);
+        } else if (cmd === 'tab' && ['tasks', 'todo', 'clip', 'stats'].includes(arg.toLowerCase())) {
+          setSidebarTab(arg.toLowerCase());
+          writeCmdOut(`✓ Opened tab: ${arg.toLowerCase()}`);
+          closeCmdPalette();
+        } else if (cmd === 'zen') {
+          zenModeBtn.click();
+          writeCmdOut(`✓ Zen mode toggled`);
+          closeCmdPalette();
+        } else if (cmd === 'pets' && ['on', 'off'].includes(arg.toLowerCase())) {
+          const target = arg.toLowerCase() === 'on';
+          if (petsEnabled !== target) petsToggleBtn.click();
+          writeCmdOut(`✓ Pets: ${arg.toLowerCase()}`);
+        } else if (cmd === 'now') {
+          scrollToNowBtn.click();
+          writeCmdOut(`✓ Jumped to current time`);
+          closeCmdPalette();
+        } else {
+          writeCmdOut(`! Unknown command: "${cmd}". Try "help".`);
+        }
+      }
+
+      if (cmdPaletteBtn) cmdPaletteBtn.addEventListener('click', openCmdPalette);
+      if (closeCmdPaletteBtn) closeCmdPaletteBtn.addEventListener('click', closeCmdPalette);
+      if (cmdPaletteModal) {
+        cmdPaletteModal.addEventListener('click', e => { if (e.target === cmdPaletteModal) closeCmdPalette(); });
+        cmdPaletteModal.querySelectorAll('[data-cmd-fill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cmdPaletteInput.value = btn.dataset.cmdFill;
+            cmdPaletteInput.focus();
+          });
+        });
+      }
+      if (cmdPaletteForm) {
+        cmdPaletteForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const val = cmdPaletteInput.value;
+          cmdPaletteInput.value = '';
+          runShellCommand(val);
+        });
+      }
 
       // Initialize
       applyCustomLabels();
