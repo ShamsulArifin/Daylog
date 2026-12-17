@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="terminal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -89,6 +89,294 @@
       --note-border: #D49A54;
       --note-ink: #EBD2A4;
       --note-badge-bg: #47361F;
+    }
+    html.terminal {
+      color-scheme: dark;
+      --bg-paper: #0B0D12;
+      --bg-surface: #12151D;
+      --bg-subtle: #1C212D;
+      --bg-hover: #262D3D;
+      --ink: #F2F5FA;
+      --ink-secondary: #C8D1E0;
+      --ink-muted: #A1ACC0;
+      --ink-faint: #8490A6;
+      --border-hair: #4A556E;
+      --border-soft: #323B4F;
+      --btn-hover: #FFFFFF;
+      /* High-Contrast ANSI Multi-Color Terminal Category Palette */
+      --cat-focus: #4ADE80;
+      --cat-focus-bg: #10261B;
+      --cat-meeting: #FBBF24;
+      --cat-meeting-bg: #29200E;
+      --cat-admin: #60A5FA;
+      --cat-admin-bg: #111F36;
+      --cat-break: #FB7185;
+      --cat-break-bg: #2B131B;
+      --note-bg: #29200E;
+      --note-border: #FBBF24;
+      --note-ink: #FDE68A;
+      --note-badge-bg: #3D2E12;
+      --ansi-cyan: #67E8F9;
+      --ansi-green: #4ADE80;
+      --ansi-amber: #FBBF24;
+      --ansi-blue: #60A5FA;
+      --ansi-pink: #FB7185;
+    }
+    @keyframes termBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    html.terminal body {
+      text-shadow: 0 0 1px rgba(230, 180, 80, 0.22);
+      letter-spacing: 0.015em;
+    }
+    @keyframes crtSweep {
+      0% { background-position: 0 0, 0 -180px; }
+      100% { background-position: 0 0, 0 110vh; }
+    }
+    html.terminal body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.42) 88%, rgba(0, 0, 0, 0.72) 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+    }
+    html.terminal body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 1px,
+          rgba(0, 0, 0, 0.28) 2px,
+          rgba(0, 0, 0, 0.28) 3px
+        ),
+        linear-gradient(
+          to bottom,
+          rgba(103, 232, 249, 0) 0%,
+          rgba(103, 232, 249, 0.045) 50%,
+          rgba(103, 232, 249, 0) 100%
+        );
+      background-size: 100% 3px, 100% 180px;
+      background-repeat: repeat, no-repeat;
+      animation: crtSweep 9s linear infinite;
+      opacity: 0.72;
+    }
+    html.terminal body {
+      text-shadow: 0.4px 0 0 rgba(251, 113, 133, 0.16), -0.4px 0 0 rgba(103, 232, 249, 0.16);
+    }
+    html.terminal .rounded-sm,
+    html.terminal .rounded,
+    html.terminal .rounded-l-sm,
+    html.terminal .rounded-r-sm {
+      border-radius: 0px !important;
+    }
+    html.terminal header {
+      border-bottom-style: dashed !important;
+      box-shadow: none;
+    }
+    html.terminal section,
+    html.terminal aside > div {
+      position: relative;
+      border-style: dashed !important;
+      box-shadow: none;
+    }
+    html.terminal section::before,
+    html.terminal aside > div::before {
+      content: "+";
+      position: absolute;
+      top: -8px;
+      left: -4px;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--ansi-cyan);
+      background: var(--bg-paper);
+      padding: 0 1px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    html.terminal section::after,
+    html.terminal aside > div::after {
+      content: "+";
+      position: absolute;
+      bottom: -7px;
+      right: -4px;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--ansi-cyan);
+      background: var(--bg-paper);
+      padding: 0 1px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    html.terminal .border-b,
+    html.terminal .border-t {
+      border-style: dashed !important;
+    }
+    html.terminal .entry-block {
+      border-style: dashed !important;
+    }
+    html.terminal header h1::before {
+      content: "$ ";
+      color: var(--ansi-green);
+      font-weight: 400;
+    }
+    html.terminal header h1::after {
+      content: "█";
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 11px;
+      color: var(--ansi-amber);
+      animation: termBlink 1s step-end infinite;
+    }
+    html.terminal #mainPanelTitle,
+    html.terminal #totalLoggedHeading,
+    html.terminal #officeHoursSection > div:first-child > span:first-child {
+      color: var(--ansi-amber) !important;
+    }
+    html.terminal #liveClockBtn {
+      color: var(--ansi-cyan) !important;
+    }
+    html.terminal #mainPanelTitle::before,
+    html.terminal #totalLoggedHeading::before,
+    html.terminal #officeHoursSection > div:first-child > span:first-child::before {
+      content: "[ ";
+      color: var(--ink-muted);
+    }
+    html.terminal #mainPanelTitle::after,
+    html.terminal #totalLoggedHeading::after,
+    html.terminal #officeHoursSection > div:first-child > span:first-child::after {
+      content: " ]";
+      color: var(--ink-muted);
+    }
+    html.terminal #categoryBar {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 6px,
+        rgba(10, 10, 9, 0.75) 6px,
+        rgba(10, 10, 9, 0.75) 8px
+      );
+    }
+    html.terminal #liveClockBtn::before {
+      content: "[";
+      margin-right: 2px;
+      color: var(--ink-muted);
+    }
+    html.terminal #liveClockBtn::after {
+      content: "]";
+      margin-left: 2px;
+      color: var(--ink-muted);
+    }
+    /* Authentic Terminal Chrome (Term theme only) */
+    html.terminal header::before {
+      content: "daylog@desk:~/office$ ./daylog --tui --live   |   TTY0   |   UTF-8   |   STATUS: ONLINE";
+      display: block;
+      width: 100%;
+      padding: 3px 16px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ansi-green);
+      background: #161B26;
+      border-bottom: 1px dashed var(--border-hair);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html.terminal #quickAddForm::before {
+      content: "user@daylog:~$";
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      font-size: 11px;
+      color: var(--ansi-cyan);
+      pointer-events: none;
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      html.terminal #quickAddForm {
+        position: relative;
+      }
+      html.terminal #quickAddForm::before {
+        display: block;
+      }
+      html.terminal #quickAddForm > div:first-child {
+        padding-left: 108px;
+      }
+    }
+    html.terminal main::after {
+      content: "-- NORMAL --   [/] input   [T] timeline/list   [W] day/week   [N] now   [F] zen   [D] theme   [?] help";
+      display: block;
+      grid-column: 1 / -1;
+      margin-top: 2px;
+      padding: 5px 10px;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      background: #161B26;
+      border: 1px dashed var(--border-hair);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html.terminal #timerToggleBtn::before,
+    html.terminal #quickAddForm button[type="submit"]::before {
+      content: "[";
+      margin-right: 2px;
+      opacity: 0.65;
+    }
+    html.terminal #timerToggleBtn::after,
+    html.terminal #quickAddForm button[type="submit"]::after {
+      content: "]";
+      margin-left: 2px;
+      opacity: 0.65;
+    }
+    html.terminal #timelineScroll {
+      background-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(230, 180, 80, 0.03) 28px
+      );
+      background-size: 100% 28px;
+    }
+    html.terminal input,
+    html.terminal textarea,
+    html.terminal button {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html.terminal #quickAddForm input,
+    html.terminal #groupSearchInput,
+    html.terminal #todoInput,
+    html.terminal #clipInput {
+      caret-color: #66D98F;
+    }
+    html.terminal .border,
+    html.terminal .border-2 {
+      border-style: dashed !important;
+    }
+    html.terminal body {
+      text-shadow: none;
+    }
+    html.terminal #taskInput::placeholder {
+      color: var(--ink-muted) !important;
+    }
+    html.terminal input::selection,
+    html.terminal textarea::selection,
+    html.terminal ::selection {
+      background: #7AA2F7;
+      color: #0F1117;
+    }
+    html.terminal .pet-bubble {
+      background-color: #151821 !important;
+      border-color: #56C2D6 !important;
+      color: #D8DCE6 !important;
     }
     body {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -386,11 +674,12 @@
         <button id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)" class="px-2 py-1 text-xs font-mono-num text-[#575652] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors hidden sm:inline-flex">
           ?
         </button>
-        <button id="themeToggleBtn" type="button" title="Cycle theme: Dark / Sepia / Light (D)" class="px-2 py-1 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num">
-          <i id="themeMoonIcon" data-lucide="moon" class="w-3 h-3"></i>
+        <button id="themeToggleBtn" type="button" title="Cycle theme: Terminal / Dark / Sepia / Light (D)" class="px-2 py-1 text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors flex items-center gap-1 text-[11px] font-mono-num">
+          <i id="themeTermIcon" data-lucide="terminal" class="w-3 h-3"></i>
+          <i id="themeMoonIcon" data-lucide="moon" class="w-3 h-3 hidden"></i>
           <i id="themeSepiaIcon" data-lucide="book-open" class="w-3 h-3 hidden"></i>
           <i id="themeSunIcon" data-lucide="sun" class="w-3 h-3 hidden"></i>
-          <span id="themeLabel">Dark</span>
+          <span id="themeLabel">Term</span>
         </button>
         <button id="clearDayBtn" type="button" title="Clear day" class="p-1.5 text-[#6B6963] hover:text-[#141413] border border-transparent hover:border-[#141413] rounded-sm transition-colors">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -982,7 +1271,7 @@
       const STORAGE_KEY = 'daylog_office_entries_v1';
       const OFFICE_HOURS_KEY = 'daylog_office_hours_v1';
       const TIMER_KEY = 'daylog_active_timer_v1';
-      const THEME_KEY = 'daylog_theme_v1';
+      const THEME_KEY = 'daylog_theme_v2';
       const GOAL_KEY = 'daylog_goal_hours_v1';
       const NUDGE_KEY = 'daylog_nudge_mins_v1';
       const TODO_KEY = 'daylog_todos_v1';
@@ -1022,9 +1311,11 @@
       const CATEGORIES = {};
       function rebuildCategoriesMap() {
         for (const k of Object.keys(CATEGORIES)) delete CATEGORIES[k];
-        const isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('sepia');
+        const isTerminal = document.documentElement.classList.contains('terminal');
+        const isDark = isTerminal || document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('sepia');
+        const termColors = { focus: '#4ADE80', meeting: '#FBBF24', admin: '#60A5FA', break: '#FB7185' };
         for (const c of categoriesList) {
-          const hex = isDark ? (c.dark || c.light) : c.light;
+          const hex = isTerminal && termColors[c.id] ? termColors[c.id] : (isDark ? (c.dark || c.light) : c.light);
           CATEGORIES[c.id] = {
             ...c,
             hex,
@@ -2171,13 +2462,16 @@
         todoListContainer.innerHTML = sorted.map(t => {
           const cat = getCategory(t.category);
           return `
-            <div class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2 ${t.done ? 'opacity-60' : ''}">
+            <div data-todo-row="${escapeHtml(t.id)}" class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2 ${t.done ? 'opacity-60' : ''}">
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 <button type="button" data-todo-toggle="${escapeHtml(t.id)}" title="Mark done" class="w-4 h-4 rounded-sm border border-[#141413] flex items-center justify-center shrink-0 ${t.done ? 'bg-[#141413] text-[#F4F3EE]' : 'bg-[#FAF9F5]'}">
                   ${t.done ? '<span class="text-[10px] leading-none">✓</span>' : ''}
                 </button>
-                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.hex};"></span>
-                <span class="text-xs text-[#141413] truncate ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</span>
+                <button type="button" data-todo-cat="${escapeHtml(t.id)}" title="Cycle category (${escapeHtml(cat.label)})" class="p-0.5 rounded-full hover:ring-1 hover:ring-[#141413] shrink-0">
+                  <span class="block w-2 h-2 rounded-full" style="background-color: ${cat.hex};"></span>
+                </button>
+                <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Click to edit task" class="text-left text-xs text-[#141413] truncate flex-1 min-w-0 hover:underline decoration-dotted underline-offset-2 ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</button>
+                <input type="text" data-todo-edit-input="${escapeHtml(t.id)}" value="${escapeHtml(t.title)}" class="hidden flex-1 min-w-0 bg-[#FAF9F5] border border-[#141413] rounded-sm px-1.5 py-0.5 text-xs text-[#141413] focus:outline-none" />
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" data-todo-schedule="${escapeHtml(t.id)}" title="Send to timeline quick-add" class="text-[10px] font-mono-num font-medium border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-1.5 py-0.5 rounded-sm transition-colors">
@@ -2185,6 +2479,9 @@
                 </button>
                 <button type="button" data-todo-start="${escapeHtml(t.id)}" title="Start timer now" class="text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
                   ▶
+                </button>
+                <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Edit task" class="text-[10px] text-[#6B6963] hover:text-[#141413] px-1">
+                  ✎
                 </button>
                 <button type="button" data-todo-del="${escapeHtml(t.id)}" title="Remove to-do" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">
                   ×
@@ -3393,29 +3690,34 @@
         restoreFileInput.value = '';
       });
 
-      // Theme (E-ink Dark / Sepia / Light)
+      // Theme (Retro Terminal / Dark / Sepia / Light)
       const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeTermIcon = document.getElementById('themeTermIcon');
       const themeMoonIcon = document.getElementById('themeMoonIcon');
       const themeSepiaIcon = document.getElementById('themeSepiaIcon');
       const themeSunIcon = document.getElementById('themeSunIcon');
       const themeLabel = document.getElementById('themeLabel');
+      const THEME_ORDER = ['terminal', 'dark', 'sepia', 'light'];
 
       function applyTheme(theme) {
-        const t = ['dark', 'sepia', 'light'].includes(theme) ? theme : 'dark';
+        const t = THEME_ORDER.includes(theme) ? theme : 'terminal';
+        document.documentElement.classList.toggle('terminal', t === 'terminal');
         document.documentElement.classList.toggle('dark', t === 'dark');
         document.documentElement.classList.toggle('sepia', t === 'sepia');
+        themeTermIcon.classList.toggle('hidden', t !== 'terminal');
         themeMoonIcon.classList.toggle('hidden', t !== 'dark');
         themeSepiaIcon.classList.toggle('hidden', t !== 'sepia');
         themeSunIcon.classList.toggle('hidden', t !== 'light');
-        themeLabel.textContent = t === 'dark' ? 'Dark' : (t === 'sepia' ? 'Sepia' : 'Light');
-        themeToggleBtn.title = `Theme: ${themeLabel.textContent} (click or press D to cycle)`;
+        themeLabel.textContent = t === 'terminal' ? 'Term' : (t === 'dark' ? 'Dark' : (t === 'sepia' ? 'Sepia' : 'Light'));
+        themeToggleBtn.title = `Theme: ${t === 'terminal' ? 'Retro Terminal' : themeLabel.textContent} (click or press D to cycle)`;
       }
 
-      let currentTheme = loadJSON(THEME_KEY, 'dark');
+      let currentTheme = loadJSON(THEME_KEY, 'terminal');
       applyTheme(currentTheme);
 
       themeToggleBtn.addEventListener('click', () => {
-        currentTheme = currentTheme === 'dark' ? 'sepia' : (currentTheme === 'sepia' ? 'light' : 'dark');
+        const idx = THEME_ORDER.indexOf(currentTheme);
+        currentTheme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
         saveJSON(THEME_KEY, currentTheme);
         applyTheme(currentTheme);
         rebuildCategoriesMap();
@@ -3587,6 +3889,51 @@
         showToast('Added to To-Do list');
       });
 
+      function startTodoEdit(id) {
+        const row = todoListContainer.querySelector(`[data-todo-row="${CSS.escape(id)}"]`);
+        if (!row) return;
+        const titleBtn = row.querySelector(`button[data-todo-edit="${CSS.escape(id)}"]`);
+        const inputEl = row.querySelector(`[data-todo-edit-input="${CSS.escape(id)}"]`);
+        if (!inputEl) return;
+        if (titleBtn) titleBtn.classList.add('hidden');
+        inputEl.classList.remove('hidden');
+        inputEl.focus();
+        inputEl.select();
+      }
+
+      function finishTodoEdit(id, inputEl, save) {
+        if (inputEl.dataset.editingDone === '1') return;
+        inputEl.dataset.editingDone = '1';
+        if (save) {
+          const nextTitle = inputEl.value.trim();
+          if (nextTitle) {
+            todos = todos.map(t => t.id === id ? { ...t, title: nextTitle } : t);
+            saveJSON(TODO_KEY, todos);
+            showToast('To-Do updated');
+          }
+        }
+        renderTodos();
+      }
+
+      todoListContainer.addEventListener('keydown', e => {
+        const inputEl = e.target.closest('[data-todo-edit-input]');
+        if (!inputEl) return;
+        const id = inputEl.dataset.todoEditInput;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          finishTodoEdit(id, inputEl, true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          finishTodoEdit(id, inputEl, false);
+        }
+      });
+
+      todoListContainer.addEventListener('focusout', e => {
+        const inputEl = e.target.closest('[data-todo-edit-input]');
+        if (!inputEl) return;
+        finishTodoEdit(inputEl.dataset.todoEditInput, inputEl, true);
+      });
+
       todoListContainer.addEventListener('click', e => {
         const toggleBtn = e.target.closest('[data-todo-toggle]');
         if (toggleBtn) {
@@ -3594,6 +3941,28 @@
           todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
           saveJSON(TODO_KEY, todos);
           renderTodos();
+          return;
+        }
+
+        const catBtn = e.target.closest('[data-todo-cat]');
+        if (catBtn) {
+          const id = catBtn.dataset.todoCat;
+          const ids = categoriesList.map(c => c.id);
+          if (ids.length > 0) {
+            todos = todos.map(t => {
+              if (t.id !== id) return t;
+              const curIdx = ids.indexOf(t.category);
+              return { ...t, category: ids[(curIdx + 1) % ids.length] };
+            });
+            saveJSON(TODO_KEY, todos);
+            renderTodos();
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-todo-edit]');
+        if (editBtn) {
+          startTodoEdit(editBtn.dataset.todoEdit);
           return;
         }
 
