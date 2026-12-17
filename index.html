@@ -1414,15 +1414,25 @@
   <div id="petsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
     <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-2xl p-5">
       <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Choose Desk Pokémon</h3>
           <span id="petsModalCount" class="text-[11px] font-mono-num text-[#575652] bg-[#F4F3EE] border border-[#D6D4CC] px-1.5 py-0.5 rounded-sm">3 selected</span>
-          <span id="pokeXpBadge" class="text-[11px] font-mono-num text-[#141413] bg-[#EAE8E1] border border-[#141413] px-1.5 py-0.5 rounded-sm">Lv.1 · 0 XP</span>
-          <button id="shinyToggleBtn" type="button" title="Toggle Shiny Pokémon sprites (unlocks at Lv.2)" class="text-[11px] font-mono-num px-1.5 py-0.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#575652] rounded-sm">✦ Shiny: Off</button>
         </div>
         <button id="closePetsModalBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
+      </div>
+      <div class="mb-3 p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="pokeXpBadge" class="text-[11px] font-mono-num font-semibold text-[#141413] bg-[#EAE8E1] border border-[#141413] px-1.5 py-0.5 rounded-sm whitespace-nowrap">Team Lv.1 · 0/100 XP</span>
+            <div class="w-28 sm:w-40 h-2 bg-[#D6D4CC] rounded-sm overflow-hidden border border-[#141413]/30 shrink-0">
+              <div id="pokeXpBarFill" class="h-full bg-[#141413] transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+          <button id="shinyToggleBtn" type="button" title="Toggle Shiny sprites for all roaming Pokémon (unlocks at Lv.2)" class="text-[11px] font-mono-num px-2 py-0.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#575652] rounded-sm whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed">🔒 Shiny (Lv.2)</button>
+        </div>
+        <div id="pokeXpHint" class="text-[10px] font-mono-num text-[#6B6963]">Shared team XP · +25 XP per logged task · +15 XP per To-Do. At Lv.2, toggle ✦ All Shiny or individual ✦ per selected Pokémon.</div>
       </div>
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <input id="petSearchInput" type="text" autocomplete="off" placeholder="Filter Pokémon by name..." class="flex-1 min-w-[160px] bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
@@ -3661,7 +3671,8 @@
         else renderAll();
         scrollToHour(Math.max(0, Math.floor(sMin / 60) - 1), true);
         taskInput.focus();
-        showToast(`Added "${title}" (${formatDuration(eMin - sMin)})`);
+        if (typeof awardPokeXp === 'function') awardPokeXp(25);
+        showToast(`Added "${title}" (${formatDuration(eMin - sMin)}) · +25 XP`);
       });
 
       function setEditCategory(cat) {
@@ -4245,8 +4256,9 @@
         if (toggleBtn) {
           const id = toggleBtn.dataset.todoToggle;
           const prevT = todos.find(t => t.id === id);
-          todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
-          if (prevT && !prevT.done && typeof awardPokeXp === 'function') awardPokeXp(15);
+          const shouldAward = Boolean(prevT && !prevT.done && !prevT.xpAwarded);
+          todos = todos.map(t => t.id === id ? { ...t, done: !t.done, xpAwarded: shouldAward ? true : t.xpAwarded } : t);
+          if (shouldAward && typeof awardPokeXp === 'function') awardPokeXp(15);
           saveJSON(TODO_KEY, todos);
           renderTodos();
           return;
@@ -4617,15 +4629,21 @@
         zorua: { name: 'Zorua', dex: 570, facing: -1, quips: ['yip~', '*trickster*', 'sneaky!', 'nice!'] }
       };
 
-      function getPokeSpriteUrl(spec, forceShiny = false) {
-        let savedShiny = false;
-        try { savedShiny = Boolean(window._daylogPokeShiny); } catch (e) {}
-        const useShiny = forceShiny || savedShiny;
+      function isPokeShiny(speciesKey, forceShiny = false) {
+        if (forceShiny) return true;
+        const lv = Math.floor((Number(window._daylogPokeXp) || 0) / 100) + 1;
+        if (lv < 2) return false;
+        if (Boolean(window._daylogPokeShiny)) return true;
+        return Boolean(speciesKey && window._daylogPokeShinySet && window._daylogPokeShinySet.has(speciesKey));
+      }
+
+      function getPokeSpriteUrl(spec, forceShiny = false, speciesKey = null) {
+        const useShiny = isPokeShiny(speciesKey, forceShiny);
         return `${POKE_SPRITE_BASE}${useShiny ? 'shiny/' : ''}${spec.dex}.gif`;
       }
 
-      function petSpriteHtml(spec) {
-        const url = getPokeSpriteUrl(spec, Math.random() < 0.08);
+      function petSpriteHtml(spec, isShiny = false) {
+        const url = `${POKE_SPRITE_BASE}${isShiny ? 'shiny/' : ''}${spec.dex}.gif`;
         return `<img src="${url}" alt="${spec.name}" draggable="false" class="w-12 h-12 object-contain select-none pointer-events-none" style="image-rendering: pixelated;" />`;
       }
 
@@ -4697,15 +4715,18 @@
         const spec = PET_SPECIES[speciesKey];
         const surface = pickSurface(true);
         const startX = Math.floor(surface.minX + Math.random() * Math.max(10, surface.maxX - surface.minX));
+        const baseShiny = isPokeShiny(speciesKey, false);
+        const isWildShiny = !baseShiny && Math.random() < 0.08;
+        const showShiny = baseShiny || isWildShiny;
         const el = document.createElement('button');
         el.type = 'button';
-        el.title = `${spec.name} (${speciesKey}) — click to boop, drag to move!`;
+        el.title = `${showShiny ? '✦ ' : ''}${spec.name}${isWildShiny ? ' (Wild shiny!)' : ''} — click to boop, drag to move!`;
         el.className = 'fixed top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing focus:outline-none select-none';
         el.innerHTML = `
           <div class="relative flex flex-col items-center">
-            <div class="pet-bubble hidden mb-1 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#141413] text-[#141413] text-[10px] font-mono-num font-semibold whitespace-nowrap"></div>
+            <div class="pet-bubble ${isWildShiny ? '' : 'hidden'} mb-1 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#141413] text-[#141413] text-[10px] font-mono-num font-semibold whitespace-nowrap">${isWildShiny ? '✦ Wild shiny!' : ''}</div>
             <div class="pet-particles absolute -top-3 left-1/2 -translate-x-1/2 pointer-events-none"></div>
-            <div class="pet-sprite">${petSpriteHtml(spec)}</div>
+            <div class="pet-sprite">${petSpriteHtml(spec, showShiny)}</div>
           </div>
         `;
         petStage.appendChild(el);
@@ -4985,11 +5006,26 @@
           card.className = isSel
             ? 'relative flex flex-col items-center justify-center p-2 rounded-sm border-2 border-[#141413] bg-[#EAE8E1] text-[#141413] transition-colors'
             : 'relative flex flex-col items-center justify-center p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] hover:border-[#141413] text-[#575652] hover:text-[#141413] transition-colors';
+          const lvNow = Math.floor((Number(window._daylogPokeXp) || 0) / 100) + 1;
+          const cardShiny = isPokeShiny(key, false);
+          const indivOn = Boolean(window._daylogPokeShinySet && window._daylogPokeShinySet.has(key));
+          const spriteUrl = getPokeSpriteUrl(spec, false, key);
+          const shinyBadge = (lvNow >= 2 && isSel)
+            ? `<span data-shiny-toggle="${key}" title="Toggle shiny for ${spec.name}" class="absolute top-0.5 left-1 text-[11px] px-1 rounded-sm cursor-pointer ${(cardShiny) ? 'text-[#D97706] font-bold' : 'text-[#8A8882] hover:text-[#141413]'}">${indivOn || window._daylogPokeShiny ? '✦' : '✧'}</span>`
+            : (cardShiny ? `<span class="absolute top-1 left-1.5 text-[10px] text-[#D97706]">✦</span>` : '');
           card.innerHTML = `
+            ${shinyBadge}
             <span class="absolute top-1 right-1.5 text-[10px] font-mono-num font-bold ${isSel ? 'text-[#141413]' : 'text-transparent'}">✓</span>
-            <img src="${POKE_SPRITE_BASE}${spec.dex}.gif" alt="${spec.name}" draggable="false" class="w-10 h-10 object-contain select-none pointer-events-none" style="image-rendering: pixelated;" />
-            <span class="mt-1 text-[11px] font-mono-num font-medium truncate w-full text-center">${spec.name}</span>
+            <img src="${spriteUrl}" alt="${spec.name}" draggable="false" class="w-10 h-10 object-contain select-none pointer-events-none" style="image-rendering: pixelated;" />
+            <span class="mt-1 text-[11px] font-mono-num font-medium truncate w-full text-center">${cardShiny ? '✦ ' : ''}${spec.name}</span>
           `;
+          const shinySpan = card.querySelector('[data-shiny-toggle]');
+          if (shinySpan) {
+            shinySpan.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof toggleIndividualShiny === 'function') toggleIndividualShiny(key);
+            });
+          }
           const imgEl = card.querySelector('img');
           if (imgEl) {
             imgEl.addEventListener('error', () => { imgEl.outerHTML = POKE_FALLBACK_SVG; });
@@ -5520,6 +5556,7 @@
             notes: ''
           });
           setEntries(list);
+          if (typeof awardPokeXp === 'function') awardPokeXp(25);
           syncSmartDefaultTimes();
           renderAll();
           if (sidebarTab === 'stats') renderAsciiStats();
@@ -5621,6 +5658,7 @@
       const STICKY_KEY = 'daylog_stickies_v1';
       const POKE_XP_KEY = 'daylog_poke_xp_v1';
       const POKE_SHINY_KEY = 'daylog_poke_shiny_v1';
+      const POKE_SHINY_LIST_KEY = 'daylog_poke_shiny_list_v1';
 
       let termPreset = loadJSON(PRESET_KEY, 'default');
       let fontScale = loadJSON(FONT_KEY, 'md');
@@ -5628,7 +5666,11 @@
       if (!Array.isArray(stickies)) stickies = [];
       let pokeXp = Number(loadJSON(POKE_XP_KEY, 0)) || 0;
       let pokeShinyOn = Boolean(loadJSON(POKE_SHINY_KEY, false));
+      const savedShinyList = loadJSON(POKE_SHINY_LIST_KEY, []);
+      const pokeShinySet = new Set(Array.isArray(savedShinyList) ? savedShinyList : []);
+      window._daylogPokeXp = pokeXp;
       window._daylogPokeShiny = pokeShinyOn;
+      window._daylogPokeShinySet = pokeShinySet;
       let pendingEditImages = [];
 
       function applyTermPreset(p) {
@@ -5647,24 +5689,52 @@
 
       // Pokémon XP & Shiny
       const pokeXpBadge = document.getElementById('pokeXpBadge');
+      const pokeXpBarFill = document.getElementById('pokeXpBarFill');
       const shinyToggleBtn = document.getElementById('shinyToggleBtn');
       function getPokeLevel() { return Math.floor(pokeXp / 100) + 1; }
       function syncPokeXpUI() {
         const lv = getPokeLevel();
-        if (pokeXpBadge) pokeXpBadge.textContent = `Lv.${lv} · ${pokeXp} XP`;
+        const xpInLv = pokeXp % 100;
+        window._daylogPokeXp = pokeXp;
+        if (pokeXpBadge) pokeXpBadge.textContent = `Team Lv.${lv} · ${xpInLv}/100 XP`;
+        if (pokeXpBarFill) pokeXpBarFill.style.width = `${xpInLv}%`;
         if (shinyToggleBtn) {
-          shinyToggleBtn.textContent = lv >= 2 ? (pokeShinyOn ? '✦ Shiny: On' : '✦ Shiny: Off') : '🔒 Shiny (Lv.2)';
+          shinyToggleBtn.textContent = lv >= 2
+            ? (pokeShinyOn ? '✦ All Shiny: On' : '✦ All Shiny: Off')
+            : `🔒 Shiny (${100 - xpInLv} XP to Lv.2)`;
           shinyToggleBtn.disabled = lv < 2;
         }
+      }
+      function toggleIndividualShiny(speciesKey) {
+        if (getPokeLevel() < 2) return;
+        if (pokeShinyOn) {
+          // Switching from All Shiny to individual customization
+          pokeShinyOn = false;
+          window._daylogPokeShiny = false;
+          saveJSON(POKE_SHINY_KEY, false);
+          getValidSelectedPets().forEach(k => { if (k !== speciesKey) pokeShinySet.add(k); });
+        } else if (pokeShinySet.has(speciesKey)) {
+          pokeShinySet.delete(speciesKey);
+        } else {
+          pokeShinySet.add(speciesKey);
+        }
+        saveJSON(POKE_SHINY_LIST_KEY, Array.from(pokeShinySet));
+        syncPokeXpUI();
+        if (petsEnabled) startPets();
+        renderPetsPickerGrid();
       }
       function awardPokeXp(amount) {
         const oldLv = getPokeLevel();
         pokeXp += amount;
+        window._daylogPokeXp = pokeXp;
         saveJSON(POKE_XP_KEY, pokeXp);
         syncPokeXpUI();
         const newLv = getPokeLevel();
         if (newLv > oldLv) {
-          showToast(`🎉 Desk Pokémon reached Lv.${newLv}!${newLv === 2 ? ' Shiny mode unlocked!' : ''}`);
+          showToast(`🎉 Desk team reached Lv.${newLv}!${newLv === 2 ? ' Shiny mode unlocked!' : ''}`);
+          if (typeof renderPetsPickerGrid === 'function' && !petsModal.classList.contains('hidden')) {
+            renderPetsPickerGrid();
+          }
         }
       }
       if (shinyToggleBtn) {
