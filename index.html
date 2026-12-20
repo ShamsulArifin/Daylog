@@ -1509,6 +1509,58 @@
   <!-- Floating Sticky Notes Stage -->
   <div id="stickyStage" class="pointer-events-none fixed inset-0 z-40"></div>
 
+  <!-- To-Do Details & Notes Modal -->
+  <div id="todoDetailsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-lg p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+        <div class="flex items-center gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">To-Do Details</h3>
+          <label class="flex items-center gap-1.5 text-[11px] font-mono-num text-[#575652] cursor-pointer">
+            <input id="todoDetailDoneChk" type="checkbox" class="accent-[#141413]" />
+            <span>Done</span>
+          </label>
+        </div>
+        <button id="closeTodoDetailsBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="todoDetailsForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#575652] mb-1">Task Title</label>
+          <input id="todoDetailTitleInput" type="text" required class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#575652] mb-1">Category</label>
+          <select id="todoDetailCatSelect" class="w-full bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] focus:outline-none"></select>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#575652]">Notes / Details</label>
+            <div class="flex items-center gap-1.5">
+              <label class="px-2 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#141413] rounded-sm cursor-pointer transition-colors" title="Attach image (or Ctrl+V paste in notes)">
+                + Image
+                <input id="todoDetailImageInput" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+              <button id="todoDetailBulletBtn" type="button" title="Toggle bullet list (- )" class="px-2 py-0.5 text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#141413] rounded-sm transition-colors">• Bullet</button>
+            </div>
+          </div>
+          <textarea id="todoDetailNotesInput" rows="5" placeholder="Add details, checklist items (- ), links, or Ctrl+V paste images..." class="note-highlight-input w-full border rounded-sm px-3 py-2 text-xs placeholder:text-[#8A8882] focus:outline-none resize-y"></textarea>
+          <div id="todoDetailImagesPreview" class="hidden mt-2 flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D6D4CC]">
+          <div class="flex items-center gap-2">
+            <button id="todoDetailDeleteBtn" type="button" class="text-xs font-medium text-[#141413] underline underline-offset-4 hover:opacity-70 py-1 transition">Delete</button>
+            <button id="todoDetailScheduleBtn" type="button" class="text-[11px] font-mono-num border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-2 py-1 rounded-sm transition-colors">→ Timeline</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="todoDetailCancelBtn" type="button" class="px-3 py-1.5 text-xs text-[#575652] hover:text-[#141413] border border-[#D6D4CC] rounded-sm">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] rounded-sm">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Image Lightbox Modal -->
   <div id="imgLightboxModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="relative max-w-4xl max-h-[88vh] flex flex-col items-center gap-2">
@@ -2756,32 +2808,45 @@
         const sorted = todos.slice().sort((a, b) => Number(a.done) - Number(b.done));
         todoListContainer.innerHTML = sorted.map(t => {
           const cat = getCategory(t.category);
+          const hasNotes = Boolean(t.notes && t.notes.trim());
+          const imgCount = Array.isArray(t.images) ? t.images.length : 0;
+          const notePreview = hasNotes ? t.notes.trim().split(/\r?\n/)[0].slice(0, 72) : '';
+          const hasDetails = hasNotes || imgCount > 0;
           return `
-            <div data-todo-row="${escapeHtml(t.id)}" class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] flex items-center justify-between gap-2 ${t.done ? 'opacity-60' : ''}">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
-                <button type="button" data-todo-toggle="${escapeHtml(t.id)}" title="Mark done" class="w-4 h-4 rounded-sm border border-[#141413] flex items-center justify-center shrink-0 ${t.done ? 'bg-[#141413] text-[#F4F3EE]' : 'bg-[#FAF9F5]'}">
-                  ${t.done ? '<span class="text-[10px] leading-none">✓</span>' : ''}
-                </button>
-                <button type="button" data-todo-cat="${escapeHtml(t.id)}" title="Cycle category (${escapeHtml(cat.label)})" class="p-0.5 rounded-full hover:ring-1 hover:ring-[#141413] shrink-0">
-                  <span class="block w-2 h-2 rounded-full" style="background-color: ${cat.hex};"></span>
-                </button>
-                <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Click to edit task" class="text-left text-xs text-[#141413] truncate flex-1 min-w-0 hover:underline decoration-dotted underline-offset-2 ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</button>
-                <input type="text" data-todo-edit-input="${escapeHtml(t.id)}" value="${escapeHtml(t.title)}" class="hidden flex-1 min-w-0 bg-[#FAF9F5] border border-[#141413] rounded-sm px-1.5 py-0.5 text-xs text-[#141413] focus:outline-none" />
+            <div data-todo-row="${escapeHtml(t.id)}" class="p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] ${t.done ? 'opacity-60' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <button type="button" data-todo-toggle="${escapeHtml(t.id)}" title="Mark done" class="w-4 h-4 rounded-sm border border-[#141413] flex items-center justify-center shrink-0 ${t.done ? 'bg-[#141413] text-[#F4F3EE]' : 'bg-[#FAF9F5]'}">
+                    ${t.done ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+                  </button>
+                  <button type="button" data-todo-cat="${escapeHtml(t.id)}" title="Cycle category (${escapeHtml(cat.label)})" class="p-0.5 rounded-full hover:ring-1 hover:ring-[#141413] shrink-0">
+                    <span class="block w-2 h-2 rounded-full" style="background-color: ${cat.hex};"></span>
+                  </button>
+                  <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Click to rename task" class="text-left text-xs text-[#141413] truncate flex-1 min-w-0 hover:underline decoration-dotted underline-offset-2 ${t.done ? 'line-through' : 'font-medium'}">${escapeHtml(t.title)}</button>
+                  <input type="text" data-todo-edit-input="${escapeHtml(t.id)}" value="${escapeHtml(t.title)}" class="hidden flex-1 min-w-0 bg-[#FAF9F5] border border-[#141413] rounded-sm px-1.5 py-0.5 text-xs text-[#141413] focus:outline-none" />
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-todo-notes="${escapeHtml(t.id)}" title="${hasDetails ? 'View/edit details & notes' : 'Add details & notes'}" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-sm border transition-colors ${hasDetails ? 'border-[#141413] bg-[#EAE8E1] text-[#141413] font-semibold' : 'border-[#D6D4CC] hover:border-[#141413] text-[#575652] hover:text-[#141413]'}">
+                    ${hasDetails ? 'Notes •' : 'Notes'}
+                  </button>
+                  <button type="button" data-todo-schedule="${escapeHtml(t.id)}" title="Send to timeline quick-add" class="text-[10px] font-mono-num font-medium border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-1.5 py-0.5 rounded-sm transition-colors">
+                    → Timeline
+                  </button>
+                  <button type="button" data-todo-start="${escapeHtml(t.id)}" title="Start timer now" class="text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
+                    ▶
+                  </button>
+                  <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Rename task" class="text-[10px] text-[#6B6963] hover:text-[#141413] px-1">
+                    ✎
+                  </button>
+                  <button type="button" data-todo-del="${escapeHtml(t.id)}" title="Remove to-do" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">
+                    ×
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-todo-schedule="${escapeHtml(t.id)}" title="Send to timeline quick-add" class="text-[10px] font-mono-num font-medium border border-[#141413] bg-[#FAF9F5] hover:bg-[#141413] hover:text-[#F4F3EE] px-1.5 py-0.5 rounded-sm transition-colors">
-                  → Timeline
-                </button>
-                <button type="button" data-todo-start="${escapeHtml(t.id)}" title="Start timer now" class="text-[10px] font-mono-num border border-[#D6D4CC] hover:border-[#141413] px-1.5 py-0.5 rounded-sm transition-colors">
-                  ▶
-                </button>
-                <button type="button" data-todo-edit="${escapeHtml(t.id)}" title="Edit task" class="text-[10px] text-[#6B6963] hover:text-[#141413] px-1">
-                  ✎
-                </button>
-                <button type="button" data-todo-del="${escapeHtml(t.id)}" title="Remove to-do" class="text-xs text-[#6B6963] hover:text-[#141413] px-1">
-                  ×
-                </button>
-              </div>
+              ${hasDetails ? `<button type="button" data-todo-notes="${escapeHtml(t.id)}" class="mt-1 pl-8 w-full text-left flex items-center gap-1.5 text-[10px] font-mono-num text-[#6B6963] hover:text-[#141413] truncate">
+                ${notePreview ? `<span class="truncate">${escapeHtml(notePreview)}</span>` : ''}
+                ${imgCount > 0 ? `<span class="shrink-0 px-1 border border-[#D6D4CC] rounded-sm">🖼 ${imgCount}</span>` : ''}
+              </button>` : ''}
             </div>
           `;
         }).join('');
@@ -4280,6 +4345,12 @@
           return;
         }
 
+        const notesBtn = e.target.closest('[data-todo-notes]');
+        if (notesBtn) {
+          if (typeof openTodoDetails === 'function') openTodoDetails(notesBtn.dataset.todoNotes);
+          return;
+        }
+
         const editBtn = e.target.closest('[data-todo-edit]');
         if (editBtn) {
           startTodoEdit(editBtn.dataset.todoEdit);
@@ -4301,6 +4372,7 @@
           const item = todos.find(t => t.id === id);
           if (!item) return;
           taskInput.value = item.title;
+          if (item.notes && taskNotesInput) taskNotesInput.value = item.notes;
           setSelectedCategory(item.category || 'focus');
           if (viewMode === 'week') setViewMode('day');
           taskInput.focus();
@@ -4314,6 +4386,7 @@
           const item = todos.find(t => t.id === id);
           if (!item) return;
           taskInput.value = item.title;
+          if (item.notes && taskNotesInput) taskNotesInput.value = item.notes;
           setSelectedCategory(item.category || 'focus');
           startLiveTimer();
         }
@@ -6143,6 +6216,189 @@
       if (window.lucide) {
         window.lucide.createIcons();
       }
+
+      // === To-Do Details & Notes Modal ===
+      const todoDetailsModal = document.getElementById('todoDetailsModal');
+      const todoDetailsForm = document.getElementById('todoDetailsForm');
+      const todoDetailDoneChk = document.getElementById('todoDetailDoneChk');
+      const todoDetailTitleInput = document.getElementById('todoDetailTitleInput');
+      const todoDetailCatSelect = document.getElementById('todoDetailCatSelect');
+      const todoDetailNotesInput = document.getElementById('todoDetailNotesInput');
+      const todoDetailImageInput = document.getElementById('todoDetailImageInput');
+      const todoDetailImagesPreview = document.getElementById('todoDetailImagesPreview');
+      const todoDetailBulletBtn = document.getElementById('todoDetailBulletBtn');
+      const todoDetailDeleteBtn = document.getElementById('todoDetailDeleteBtn');
+      const todoDetailScheduleBtn = document.getElementById('todoDetailScheduleBtn');
+      const todoDetailCancelBtn = document.getElementById('todoDetailCancelBtn');
+      const closeTodoDetailsBtn = document.getElementById('closeTodoDetailsBtn');
+
+      let activeTodoDetailId = null;
+      let pendingTodoImages = [];
+
+      function renderTodoDetailImages() {
+        if (!todoDetailImagesPreview) return;
+        if (!pendingTodoImages.length) {
+          todoDetailImagesPreview.classList.add('hidden');
+          todoDetailImagesPreview.innerHTML = '';
+          return;
+        }
+        todoDetailImagesPreview.classList.remove('hidden');
+        todoDetailImagesPreview.innerHTML = pendingTodoImages.map((src, i) => `
+          <div class="relative group w-16 h-16 border border-[#D6D4CC] rounded-sm overflow-hidden bg-[#141413]">
+            <img src="${src}" data-todo-img-idx="${i}" class="w-full h-full object-cover cursor-zoom-in" alt="Attachment" />
+            <button type="button" data-todo-img-rm="${i}" title="Remove image" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-sm bg-black/75 text-white text-[10px] leading-none flex items-center justify-center">×</button>
+          </div>
+        `).join('');
+        todoDetailImagesPreview.querySelectorAll('[data-todo-img-idx]').forEach(img => {
+          img.addEventListener('click', () => {
+            if (typeof openLightbox === 'function') openLightbox(pendingTodoImages[Number(img.dataset.todoImgIdx)]);
+          });
+        });
+        todoDetailImagesPreview.querySelectorAll('[data-todo-img-rm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingTodoImages.splice(Number(btn.dataset.todoImgRm), 1);
+            renderTodoDetailImages();
+          });
+        });
+      }
+
+      function openTodoDetails(id) {
+        const item = todos.find(t => t.id === id);
+        if (!item || !todoDetailsModal) return;
+        activeTodoDetailId = id;
+        todoDetailDoneChk.checked = Boolean(item.done);
+        todoDetailTitleInput.value = item.title || '';
+        todoDetailNotesInput.value = item.notes || '';
+        pendingTodoImages = Array.isArray(item.images) ? item.images.slice() : [];
+        todoDetailCatSelect.innerHTML = categoriesList.map(c =>
+          `<option value="${escapeHtml(c.id)}" ${c.id === item.category ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+        ).join('');
+        renderTodoDetailImages();
+        todoDetailsModal.classList.remove('hidden');
+        todoDetailNotesInput.focus();
+      }
+
+      function closeTodoDetails() {
+        activeTodoDetailId = null;
+        pendingTodoImages = [];
+        if (todoDetailsModal) todoDetailsModal.classList.add('hidden');
+      }
+
+      if (closeTodoDetailsBtn) closeTodoDetailsBtn.addEventListener('click', closeTodoDetails);
+      if (todoDetailCancelBtn) todoDetailCancelBtn.addEventListener('click', closeTodoDetails);
+      if (todoDetailsModal) {
+        todoDetailsModal.addEventListener('click', e => {
+          if (e.target === todoDetailsModal) closeTodoDetails();
+        });
+      }
+
+      if (todoDetailBulletBtn) {
+        todoDetailBulletBtn.addEventListener('click', () => {
+          const el = todoDetailNotesInput;
+          const start = el.selectionStart || 0;
+          const val = el.value;
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          if (val.slice(lineStart, lineStart + 2) === '- ') {
+            el.value = val.slice(0, lineStart) + val.slice(lineStart + 2);
+            el.selectionStart = el.selectionEnd = Math.max(lineStart, start - 2);
+          } else {
+            el.value = val.slice(0, lineStart) + '- ' + val.slice(lineStart);
+            el.selectionStart = el.selectionEnd = start + 2;
+          }
+          el.focus();
+        });
+      }
+
+      async function handleTodoImageFiles(fileList) {
+        if (typeof compressImageFile !== 'function') return;
+        for (const f of Array.from(fileList || [])) {
+          if (!f.type || !f.type.startsWith('image/')) continue;
+          try {
+            const dataUrl = await compressImageFile(f);
+            pendingTodoImages.push(dataUrl);
+          } catch (err) {
+            showToast('Could not attach image');
+          }
+        }
+        renderTodoDetailImages();
+      }
+
+      if (todoDetailImageInput) {
+        todoDetailImageInput.addEventListener('change', async () => {
+          await handleTodoImageFiles(todoDetailImageInput.files);
+          todoDetailImageInput.value = '';
+        });
+      }
+
+      if (todoDetailNotesInput) {
+        todoDetailNotesInput.addEventListener('paste', async e => {
+          const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+          const imgItems = items.filter(it => it.type && it.type.startsWith('image/'));
+          if (!imgItems.length) return;
+          e.preventDefault();
+          const files = imgItems.map(it => it.getAsFile()).filter(Boolean);
+          await handleTodoImageFiles(files);
+          showToast('Image attached to To-Do note');
+        });
+      }
+
+      if (todoDetailsForm) {
+        todoDetailsForm.addEventListener('submit', e => {
+          e.preventDefault();
+          if (!activeTodoDetailId) return;
+          const title = todoDetailTitleInput.value.trim();
+          if (!title) return;
+          const prevT = todos.find(t => t.id === activeTodoDetailId);
+          const nowDone = todoDetailDoneChk.checked;
+          const shouldAward = Boolean(prevT && !prevT.done && nowDone && !prevT.xpAwarded);
+          todos = todos.map(t => t.id === activeTodoDetailId ? {
+            ...t,
+            title,
+            category: todoDetailCatSelect.value || t.category,
+            done: nowDone,
+            xpAwarded: shouldAward ? true : t.xpAwarded,
+            notes: todoDetailNotesInput.value.trim(),
+            images: pendingTodoImages.slice()
+          } : t);
+          if (shouldAward && typeof awardPokeXp === 'function') awardPokeXp(15);
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+          closeTodoDetails();
+          showToast('To-Do details saved');
+        });
+      }
+
+      if (todoDetailDeleteBtn) {
+        todoDetailDeleteBtn.addEventListener('click', () => {
+          if (!activeTodoDetailId) return;
+          todos = todos.filter(t => t.id !== activeTodoDetailId);
+          saveJSON(TODO_KEY, todos);
+          renderTodos();
+          closeTodoDetails();
+          showToast('To-Do deleted');
+        });
+      }
+
+      if (todoDetailScheduleBtn) {
+        todoDetailScheduleBtn.addEventListener('click', () => {
+          const title = todoDetailTitleInput.value.trim();
+          if (!title) return;
+          taskInput.value = title;
+          if (taskNotesInput) taskNotesInput.value = todoDetailNotesInput.value.trim();
+          setSelectedCategory(todoDetailCatSelect.value || 'focus');
+          closeTodoDetails();
+          if (viewMode === 'week') setViewMode('day');
+          taskInput.focus();
+          showToast('Ready in quick-add — adjust time & press Add');
+        });
+      }
+      // Escape closes To-Do Details modal
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && todoDetailsModal && !todoDetailsModal.classList.contains('hidden')) {
+          closeTodoDetails();
+        }
+      });
+
     })();
   </script>
 </body>
