@@ -4316,9 +4316,6 @@
           taskInput.value = item.title;
           setSelectedCategory(item.category || 'focus');
           startLiveTimer();
-          todos = todos.map(t => t.id === id ? { ...t, done: true } : t);
-          saveJSON(TODO_KEY, todos);
-          renderTodos();
         }
       });
 
