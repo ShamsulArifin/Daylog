@@ -1,0 +1,340 @@
+/* === Workspace & Window Tile Layout === */
+/* === Collapsible Window Tile Layout === */
+.daylog-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.daylog-panel {
+  position: relative;
+}
+.daylog-landscape-strip {
+  gap: 14px;
+}
+
+/* Uniform window chrome */
+.daylog-win-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px dashed var(--border-hair);
+}
+.daylog-win-toggle,
+.daylog-win-max {
+  width: 22px;
+  height: 20px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-hair);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.daylog-win-toggle:hover,
+.daylog-win-max:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--bg-subtle);
+}
+.daylog-win-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.daylog-win-badge {
+  font-size: 10px;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-hair);
+  padding: 1px 5px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.daylog-win-status {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.daylog-panel.win-collapsed .daylog-win-bar {
+  border-bottom: none;
+}
+.daylog-panel.win-collapsed > :not(.daylog-win-bar) {
+  display: none !important;
+}
+#mainTimelineSection.win-collapsed #daySubViewToggle,
+#mainTimelineSection.win-collapsed #zoomToggleBtn,
+#mainTimelineSection.win-collapsed #scrollToNowBtn,
+#mainTimelineSection.win-collapsed #zenModeBtn,
+#mainTimelineSection.win-collapsed .daylog-win-max,
+#tasksPanel.win-collapsed .daylog-win-max,
+#quickAddWrapper.win-collapsed .daylog-win-max,
+#summaryPanel.win-collapsed .daylog-win-max {
+  display: none !important;
+}
+#mainTimelineSection.win-collapsed {
+  height: 40px !important;
+  min-height: 40px;
+}
+#summaryPanel.win-collapsed {
+  min-height: 0;
+}
+body[data-maximize="timeline"] #mainTimelineSection {
+  height: calc(100vh - 210px) !important;
+}
+body[data-maximize="glance"] #mainSidebar,
+body[data-maximize="workbench"] #mainSidebar {
+  min-height: calc(100vh - 180px);
+}
+body[data-maximize="glance"] #summaryPanel,
+body[data-maximize="workbench"] #tasksPanel {
+  flex: 1 1 100% !important;
+}
+body[data-maximize="glance"] #tasksPanel.win-collapsed,
+body[data-maximize="workbench"] #summaryPanel.win-collapsed {
+  flex: 0 0 0 !important;
+  width: 0;
+  overflow: hidden;
+}
+body[data-maximize="capture"] #quickAddWrapper {
+  min-height: 180px;
+}
+
+/* Heights & landscape proportions */
+#mainTimelineSection {
+  height: clamp(320px, 46vh, 460px);
+  min-height: 280px;
+}
+#mainSidebar {
+  min-height: 0;
+}
+#summaryPanel:not(.win-collapsed),
+#tasksPanel:not(.win-collapsed) {
+  min-height: 260px;
+}
+#summaryPanel {
+  flex: 0 0 38%;
+  min-width: 0;
+  min-height: 0;
+}
+#tasksPanel {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+#tasksPanel:not(.tab-tasks) #workbenchFilterBtn {
+  display: none;
+}
+
+/* Capture essentials + secondary drawer */
+#quickAddForm {
+  gap: 10px;
+}
+#quickAddForm .dur-pill {
+  min-height: 28px;
+}
+#captureMore {
+  padding: 2px 0;
+}
+header button,
+header h1,
+#mainTimelineSection .daylog-win-bar,
+#mainTimelineSection .daylog-win-bar button,
+#mainPanelTitle,
+#entryCountBadge,
+#liveClockBtn,
+#todayBtn {
+  white-space: nowrap;
+}
+#mainTimelineSection .daylog-win-bar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+#mainTimelineSection.win-collapsed .daylog-win-bar {
+  flex-wrap: nowrap;
+}
+.daylog-tools {
+  background: var(--bg-surface);
+  border-color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+#toolsPopover {
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#toolsPopover > button,
+#toolsPopover > div:not(.relative),
+#toolsPopover > .inline-flex {
+  width: 100%;
+}
+#toolsPopover > button,
+#toolsPopover .inline-flex > button {
+  min-height: 28px;
+  justify-content: flex-start;
+  text-align: left;
+}
+#toolsPopover #clearDayBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#toolsPopover .inline-flex > button {
+  flex: 1;
+  justify-content: center;
+}
+#toolsPopover #audioToggleBtn,
+#toolsPopover #crtToggleBtn,
+#toolsPopover #shortcutsBtn {
+  display: inline-flex !important;
+}
+#toolsPopover #audioLabel {
+  display: inline !important;
+}
+#toolsPopover #clearDayBtn::after {
+  content: " Clear day";
+}
+#toolsPopover #exportDropdown {
+  position: static;
+  width: 100%;
+  margin-top: 4px;
+  box-shadow: none;
+}
+#summaryPanel #officeHoursSection .grid > div {
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  #summaryPanel #officeHoursSection .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1023px) {
+  #mainSidebar {
+    flex-direction: column !important;
+  }
+  #summaryPanel,
+  #tasksPanel {
+    flex: none;
+    width: 100%;
+  }
+}
+body.zen-active #quickAddWrapper,
+body.zen-active #mainSidebar,
+body.zen-active #toolsMenuBtn {
+  display: none !important;
+}
+body.zen-active #mainTimelineSection {
+  height: calc(100vh - 165px) !important;
+  min-height: 360px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ansi-cyan, #67E8F9);
+  outline-offset: 1px;
+}
+/* === Visual Refinement (e-ink / TUI identity preserved) === */
+.daylog-panel:not(.win-collapsed) > .daylog-win-bar {
+  border-left: 3px solid var(--ansi-cyan, var(--ink));
+}
+.daylog-panel.win-focused:not(.win-collapsed) > .daylog-win-bar {
+  background: var(--bg-subtle);
+}
+.daylog-win-title {
+  color: var(--ansi-amber, var(--ink));
+}
+html:not(.terminal) .daylog-win-title {
+  color: var(--ink);
+}
+.daylog-win-status {
+  border: 1px dashed var(--border-hair);
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+.daylog-win-toggle,
+.daylog-win-max {
+  border-radius: 2px;
+}
+@media (min-width: 768px) {
+  header > div > div:nth-child(2),
+  header > div > div:nth-child(3) {
+    padding-left: 14px;
+    border-left: 1px dashed var(--border-hair);
+  }
+}
+#officeCheckInBtn,
+#officeCheckOutBtn,
+#officeCheckInBtn span,
+#officeCheckOutBtn span,
+#officeCheckInBtn i,
+#officeCheckOutBtn i {
+  background-color: var(--ink) !important;
+  color: var(--bg-paper) !important;
+}
+#officeCheckInBtn:hover,
+#officeCheckOutBtn:hover {
+  background-color: var(--btn-hover) !important;
+}
+#officeInBadge {
+  border-color: var(--ansi-cyan, #2B4C7E) !important;
+  color: var(--ansi-cyan, #2B4C7E) !important;
+}
+#officeOutBadge {
+  border-color: var(--ansi-amber, #9A5B13) !important;
+  color: var(--ansi-amber, #9A5B13) !important;
+}
+#nowIndicator > div {
+  box-shadow: 0 0 6px var(--ansi-amber, rgba(20, 20, 19, 0.35));
+}
+html.terminal #hourGrid > div:nth-child(even) {
+  background-color: rgba(103, 232, 249, 0.015);
+}
+html.terminal #categoryLegend > div {
+  border-left-width: 3px;
+}
+#toolsPopover .preset-btn.is-active,
+#toolsPopover .font-btn.is-active {
+  background-color: var(--ink) !important;
+  color: var(--bg-paper) !important;
+  border-color: var(--ink) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  #toolsMenuBtn, #toolsPopover, #captureMoreBtn, #workbenchFilterBtn,
+  .daylog-win-toggle, .daylog-win-max, .daylog-win-status,
+  #daySubViewToggle, #scrollToNowBtn, #doingNowBanner,
+  #sampleDayBtn, #copySummaryBtn, #exportMenuBtn, #clearDayBtn,
+  #shortcutsBtn, #themeToggleBtn, #prevDayBtn, #nextDayBtn,
+  #groupSortBtn, #groupSearchInput, #clearGroupSearchBtn, .group-cat-btn,
+  #editModal, #clearModal, #shortcutsModal, #toast, #petStage {
+    display: none !important;
+  }
+  header { position: static !important; border-bottom: 1px solid #000 !important; background: #fff !important; }
+  main, .daylog-landscape-strip { display: block !important; padding: 12px 0 !important; }
+  .daylog-panel, section, aside > div { border: 1px solid #000 !important; height: auto !important; max-height: none !important; margin-bottom: 12px !important; background: #fff !important; }
+  #mainSidebar { display: flex !important; flex-direction: column !important; }
+  #summaryPanel, #tasksPanel { display: flex !important; }
+  .daylog-panel.win-collapsed > :not(.daylog-win-bar) { display: flex !important; }
+  #mainTimelineSection.win-collapsed { height: auto !important; }
+  #timelineScroll { overflow: visible !important; height: auto !important; }
+}
