@@ -459,7 +459,7 @@
   }
 
   function getValidSelectedPets() {
-    return selectedPetKeys.filter(k => PET_SPECIES[k]);
+    return selectedPetKeys.filter(k => PET_SPECIES[k] && (typeof unlockedPetKeys === 'undefined' || unlockedPetKeys.includes(k)));
   }
 
   function syncPetsUI() {
@@ -553,5 +553,4 @@
   donePetsModalBtn.addEventListener('click', closePetsModal);
   petsModal.addEventListener('click', e => { if (e.target === petsModal) closePetsModal(); });
 
-  syncPetsUI();
-  if (petsEnabled) startPets();
+  // Pets spawn after pet-rpg.js initializes and reconciles the unlocked roster.

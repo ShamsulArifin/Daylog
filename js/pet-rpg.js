@@ -229,6 +229,14 @@
     if (!silent) showToast('Wild encounter dismissed');
   }
   function renderWildCard() {
+    document.querySelectorAll('.ball-btn').forEach(btn => {
+      const kind = btn.dataset.ball;
+      const count = pokeballs[kind] || 0;
+      const label = { poke: 'Ball', great: 'Great', ultra: 'Ultra' }[kind];
+      btn.innerHTML = `${ballSpriteHtml(kind)} <span>${label} ×${count}</span>`;
+      btn.disabled = count <= 0 || captureBusy;
+      btn.style.opacity = count <= 0 ? '0.45' : '1';
+    });
     if (!currentWild) return;
     const spec = PET_SPECIES[currentWild.key];
     wildSprite.innerHTML = `<img src="${getPokeSpriteUrl(spec, currentWild.shiny, currentWild.key)}" alt="${spec.name}" class="w-12 h-12 object-contain" style="image-rendering:pixelated;" />`;
@@ -240,14 +248,6 @@
     wildHint.textContent = `Balls: Poké ${pokeballs.poke} · Great ${pokeballs.great} · Ultra ${pokeballs.ultra}  |  ${currentWild.shiny ? '✦ Rare shiny!' : 'Weaken first for better odds'}`;
     const wildCard = document.getElementById('wildEncounterCard');
     if (wildCard) wildCard.style.bottom = autoBattleEnabled && !battlePanel.classList.contains('hidden') ? '230px' : '40px';
-    document.querySelectorAll('.ball-btn').forEach(btn => {
-      const kind = btn.dataset.ball;
-      const count = pokeballs[kind] || 0;
-      const label = { poke: 'Ball', great: 'Great', ultra: 'Ultra' }[kind];
-      btn.innerHTML = `${ballSpriteHtml(kind)} <span>${label} ×${count}</span>`;
-      btn.disabled = count <= 0 || captureBusy;
-      btn.style.opacity = count <= 0 ? '0.45' : '1';
-    });
     const msg = document.getElementById('wildCaptureMsg');
     if (msg && !captureBusy) {
       const pct = Math.round((currentWild.hp / currentWild.maxHp) * 100);
@@ -291,13 +291,21 @@
   }
   const BALL_LABELS = { poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball' };
   const BALL_MULT = { poke: 1, great: 1.5, ultra: 2 };
+  const ballSvgData = top =>
+    'data:image/svg+xml,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">` +
+      `<circle cx="8" cy="8" r="7" fill="#FAF9F5" stroke="#141413" stroke-width="1.5"/>` +
+      `<path d="M1 8a7 7 0 0 1 14 0z" fill="${top}"/>` +
+      `<rect x="1" y="7" width="14" height="2" fill="#141413"/>` +
+      `<circle cx="8" cy="8" r="2.3" fill="#FAF9F5" stroke="#141413" stroke-width="1.2"/></svg>`
+    );
   const BALL_SPRITES = {
-    poke: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png',
-    great: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/great-ball.png',
-    ultra: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ultra-ball.png'
+    poke: ballSvgData('#E0534A'),
+    great: ballSvgData('#6E95D1'),
+    ultra: ballSvgData('#FBBF24')
   };
   const ballSpriteHtml = (kind, cls = 'w-4 h-4') =>
-    `<img src="${BALL_SPRITES[kind] || BALL_SPRITES.poke}" alt="${BALL_LABELS[kind] || 'Poké Ball'}" class="${cls} object-contain" style="image-rendering:pixelated;" onerror="this.outerHTML='◎'" />`;
+    `<img src="${BALL_SPRITES[kind] || BALL_SPRITES.poke}" alt="${BALL_LABELS[kind] || 'Poké Ball'}" class="${cls} object-contain" style="image-rendering:pixelated;" />`;
   const captureAnim = document.getElementById('captureAnim');
   const captureBall = document.getElementById('captureBall');
   const captureMsg = document.getElementById('captureMsg');
@@ -723,4 +731,13 @@
     }
   }, 30000);
   if (autoBattleEnabled) scheduleAutoBattle();
+
+  // Reconcile saved desk selection with the unlocked roster (old localStorage may
+  // contain pets that were never caught in the new RPG system).
+  selectedPetKeys = selectedPetKeys.filter(k => unlockedPetKeys.includes(k) && PET_SPECIES[k]).slice(0, DESK_LIMIT);
+  if (!selectedPetKeys.length) selectedPetKeys = unlockedPetKeys.slice(0, DESK_LIMIT);
+  saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
   syncRpgUI();
+  renderWildCard();
+  syncPetsUI();
+  if (petsEnabled) startPets();
