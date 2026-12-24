@@ -118,10 +118,15 @@ body[data-maximize="capture"] #quickAddWrapper {
 }
 #mainSidebar {
   min-height: 0;
+  align-items: flex-start;
 }
 #summaryPanel:not(.win-collapsed),
 #tasksPanel:not(.win-collapsed) {
   min-height: 260px;
+  align-self: stretch;
+}
+.daylog-panel.win-collapsed {
+  align-self: flex-start;
 }
 #summaryPanel {
   flex: 0 0 38%;
@@ -164,15 +169,44 @@ header h1,
 #mainTimelineSection.win-collapsed .daylog-win-bar {
   flex-wrap: nowrap;
 }
+header {
+  z-index: 60 !important;
+}
 .daylog-tools {
-  background: var(--bg-surface);
+  background: var(--bg-surface) !important;
   border-color: var(--ink);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 #toolsPopover {
-  max-height: calc(100vh - 120px);
+  z-index: 70;
+  max-height: calc(100vh - 110px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  max-width: calc(100vw - 24px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--bg-paper);
+}
+#toolsPopover::-webkit-scrollbar { width: 6px; }
+#toolsPopover::-webkit-scrollbar-track { background: var(--bg-paper); }
+#toolsPopover::-webkit-scrollbar-thumb { background: var(--border-hair); }
+@media (max-width: 1023px) {
+  header > div {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  header > div > div:nth-child(2),
+  header > div > div:nth-child(3) {
+    padding-left: 0;
+    border-left: none;
+    flex-wrap: wrap;
+  }
+  #toolsPopover {
+    position: fixed;
+    right: 12px;
+    top: 120px;
+    width: 264px;
+    max-height: calc(100vh - 136px);
+  }
 }
 #toolsPopover > button,
 #toolsPopover > div:not(.relative),
@@ -181,7 +215,7 @@ header h1,
 }
 #toolsPopover > button,
 #toolsPopover .inline-flex > button {
-  min-height: 28px;
+  min-height: 24px;
   justify-content: flex-start;
   text-align: left;
 }
@@ -268,7 +302,7 @@ html:not(.terminal) .daylog-win-title {
 .daylog-win-max {
   border-radius: 2px;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   header > div > div:nth-child(2),
   header > div > div:nth-child(3) {
     padding-left: 14px;
@@ -312,6 +346,123 @@ html.terminal #categoryLegend > div {
   border-color: var(--ink) !important;
 }
 
+/* === Pet RPG (capture, leveling, evolution, auto-battle) === */
+.pet-roster-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  min-height: 108px;
+}
+.pet-roster-card.pet-locked {
+  opacity: 0.55;
+  cursor: default !important;
+}
+.pet-roster-card.pet-locked img {
+  filter: grayscale(1) brightness(0.25);
+}
+.pet-roster-card.pet-shiny {
+  border-color: var(--ansi-amber, #C48B1C) !important;
+}
+.pet-lv-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 3px;
+  border: 1px solid var(--border-hair);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+}
+.pet-train-star {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 10px;
+  color: var(--ansi-amber, #C48B1C);
+}
+.pet-xp-mini {
+  width: 100%;
+  height: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hair);
+  margin-top: 2px;
+}
+.pet-xp-mini > div {
+  height: 100%;
+  background: var(--ansi-cyan, var(--ink));
+}
+.pet-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+.pet-card-actions button {
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px solid var(--border-hair);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+}
+.pet-card-actions button.is-on {
+  background: var(--ink);
+  color: var(--bg-paper);
+  border-color: var(--ink);
+}
+.pet-card-actions button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.pet-card-actions button.is-on:hover {
+  color: var(--bg-paper);
+}
+.pet-wild-badge {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ansi-amber, #9A5B13);
+  white-space: nowrap;
+}
+.pet-hp-ascii {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: -0.04em;
+}
+@keyframes ballThrow {
+  0% { transform: translate(-70px, 24px) scale(1.2) rotate(-25deg); opacity: 0; }
+  35% { transform: translate(-20px, -18px) scale(1) rotate(10deg); opacity: 1; }
+  70% { transform: translate(0, 6px) scale(0.9) rotate(0deg); opacity: 1; }
+  100% { transform: translate(0, 12px) scale(0.85) rotate(0deg); opacity: 1; }
+}
+@keyframes ballShake {
+  0%, 100% { transform: translate(0, 12px) rotate(0deg); }
+  25% { transform: translate(-8px, 12px) rotate(-18deg); }
+  75% { transform: translate(8px, 12px) rotate(18deg); }
+}
+@keyframes ballCatch {
+  0% { transform: translate(0, 12px) scale(0.85); }
+  50% { transform: translate(0, 12px) scale(1.15); }
+  100% { transform: translate(0, 12px) scale(1); }
+}
+.capture-ball {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+.capture-ball.is-thrown { animation: ballThrow 520ms ease-out forwards; }
+.capture-ball.is-shaking { animation: ballShake 520ms ease-in-out 1; }
+.capture-ball.is-caught { animation: ballCatch 480ms ease-out 1; }
+.capture-ball.ball-great { color: #67E8F9; }
+.capture-ball.ball-ultra { color: #FBBF24; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -326,7 +477,8 @@ html.terminal #categoryLegend > div {
   #sampleDayBtn, #copySummaryBtn, #exportMenuBtn, #clearDayBtn,
   #shortcutsBtn, #themeToggleBtn, #prevDayBtn, #nextDayBtn,
   #groupSortBtn, #groupSearchInput, #clearGroupSearchBtn, .group-cat-btn,
-  #editModal, #clearModal, #shortcutsModal, #toast, #petStage {
+  #editModal, #clearModal, #shortcutsModal, #toast, #petStage,
+  #wildEncounterCard, #petBattlePanel {
     display: none !important;
   }
   header { position: static !important; border-bottom: 1px solid #000 !important; background: #fff !important; }

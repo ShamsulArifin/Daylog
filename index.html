@@ -73,7 +73,7 @@
           <button id="toolsMenuBtn" type="button" title="Tools &amp; settings" aria-expanded="false" aria-controls="toolsPopover" class="px-2.5 py-1 text-[11px] font-mono-num text-[#141413] bg-[#FAF9F5] border border-[#141413] hover:bg-[#141413] hover:text-[#F4F3EE] rounded-sm transition-colors flex items-center gap-1">
             <span>Tools</span><span aria-hidden="true">▾</span>
           </button>
-          <div id="toolsPopover" class="daylog-tools hidden absolute right-0 top-full mt-1.5 w-64 bg-[#FAF9F5] border border-[#141413] rounded-sm z-40 p-2 space-y-1">
+          <div id="toolsPopover" class="daylog-tools hidden absolute right-0 top-full mt-1.5 w-64 bg-[#FAF9F5] border border-[#141413] rounded-sm z-40 p-2 space-y-0.5">
             <div class="px-1 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B6963]">Quick Actions</div>
         <button id="sampleDayBtn" type="button" class="text-xs font-medium text-[#575652] hover:text-[#141413] hover:underline underline-offset-4 px-2 py-1 transition-colors">
           Load sample
@@ -756,39 +756,74 @@
     </div>
   </div>
 
-  <!-- Choose Desk Pets Modal -->
-  <div id="petsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4">
-    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-2xl p-5">
-      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC]">
+  <!-- Pet RPG: Desk, Pokébox & Pokédex Modal -->
+  <div id="petsModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="petsModalTitle">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-3xl p-5 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D4CC] gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Choose Desk Pokémon</h3>
-          <span id="petsModalCount" class="text-[11px] font-mono-num text-[#575652] bg-[#F4F3EE] border border-[#D6D4CC] px-1.5 py-0.5 rounded-sm">3 selected</span>
+          <h3 id="petsModalTitle" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">Desk Pets</h3>
+          <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC]">
+            <button id="petsTabBoxBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold bg-[#141413] text-[#F4F3EE]">Desk &amp; Box</button>
+            <button id="petsTabDexBtn" type="button" class="px-2 py-0.5 text-[11px] font-semibold text-[#575652] hover:text-[#141413]">Pokédex</button>
+          </div>
+          <span id="petsModalCount" class="text-[11px] font-mono-num text-[#575652] bg-[#F4F3EE] border border-[#D6D4CC] px-1.5 py-0.5 rounded-sm">0 captured</span>
         </div>
-        <button id="closePetsModalBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]">
+        <button id="closePetsModalBtn" type="button" class="p-1 text-[#6B6963] hover:text-[#141413]" aria-label="Close pets panel">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="mb-3 p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE]">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+
+      <!-- Player Progression & Inventory Bar -->
+      <div class="mb-3 p-2.5 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="pokeXpBadge" class="text-[11px] font-mono-num font-semibold text-[#141413] bg-[#EAE8E1] border border-[#141413] px-1.5 py-0.5 rounded-sm whitespace-nowrap">Team Lv.1 · 0/100 XP</span>
-            <div class="w-28 sm:w-40 h-2 bg-[#D6D4CC] rounded-sm overflow-hidden border border-[#141413]/30 shrink-0">
+            <span id="pokeXpBadge" class="text-[11px] font-mono-num font-semibold text-[#141413] bg-[#EAE8E1] border border-[#141413] px-1.5 py-0.5 rounded-sm whitespace-nowrap">Player Lv.1 · 0/100 XP</span>
+            <div class="w-24 sm:w-40 h-2 bg-[#D6D4CC] rounded-sm overflow-hidden border border-[#141413]/30 shrink-0">
               <div id="pokeXpBarFill" class="h-full bg-[#141413] transition-all duration-300" style="width:0%"></div>
             </div>
+            <span id="petBoxBadge" class="text-[10px] font-mono-num text-[#575652] border border-[#D6D4CC] bg-[#FAF9F5] px-1.5 py-0.5 rounded-sm whitespace-nowrap">Box: 0/6</span>
           </div>
-          <button id="shinyToggleBtn" type="button" title="Toggle Shiny sprites for all roaming Pokémon (unlocks at Lv.2)" class="text-[11px] font-mono-num px-2 py-0.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] text-[#575652] rounded-sm whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed">🔒 Shiny (Lv.2)</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="petOrbsBadge" class="text-[10px] font-mono-num text-[#141413] bg-[#FAF9F5] border border-[#141413] px-1.5 py-0.5 rounded-sm">◎ Balls: 3</span>
+            <span id="petsEncounterBadge" class="text-[10px] font-mono-num text-[#575652] border border-[#D6D4CC] bg-[#FAF9F5] px-1.5 py-0.5 rounded-sm">Encounters: 0</span>
+            <button id="shinyToggleBtn" type="button" disabled title="Shiny Pokémon only appear in wild encounters (~8%)" class="text-[10px] font-mono-num px-1.5 py-0.5 border border-[#D6D4CC] bg-[#FAF9F5] text-[#6B6963] rounded-sm opacity-80 cursor-default">✦ Shiny: Wild</button>
+          </div>
         </div>
-        <div id="pokeXpHint" class="text-[10px] font-mono-num text-[#6B6963]">Shared team XP · +25 XP per logged task · +15 XP per To-Do. At Lv.2, toggle ✦ All Shiny or individual ✦ per selected Pokémon.</div>
+        <div id="pokeXpHint" class="text-[10px] font-mono-num text-[#6B6963]">Work XP raises your Player Level (+2 Pokébox slots per level) and earns Poké Balls (Great at Lv.3+, Ultra at Lv.6+). Weaken wild Pokémon in battle, then throw a Ball!</div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <label class="flex items-center gap-1.5 cursor-pointer text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] bg-[#FAF9F5] px-2 py-0.5 rounded-sm">
+            <input id="petAutoBattleChk" type="checkbox" class="accent-[#141413]" />
+            <span>Auto-battle</span>
+          </label>
+          <button id="petBattleNowBtn" type="button" class="text-[11px] font-mono-num text-[#575652] hover:text-[#141413] border border-[#D6D4CC] hover:border-[#141413] bg-[#FAF9F5] px-2 py-0.5 rounded-sm">Battle now</button>
+          <span id="petsRosterHint" class="ml-auto text-[10px] font-mono-num text-[#6B6963]"></span>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 mb-3">
-        <input id="petSearchInput" type="text" autocomplete="off" placeholder="Filter Pokémon by name..." class="flex-1 min-w-[160px] bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
-        <button id="petsDefaultBtn" type="button" class="text-[11px] font-mono-num px-2.5 py-1.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#141413] rounded-sm">Default (3)</button>
-        <button id="petsRandomBtn" type="button" class="text-[11px] font-mono-num px-2.5 py-1.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#141413] rounded-sm">Random 3</button>
-        <button id="petsClearBtn" type="button" class="text-[11px] font-mono-num px-2.5 py-1.5 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#575652] hover:text-[#141413] rounded-sm">Clear</button>
+
+      <!-- Tab: Desk & Pokébox -->
+      <div id="petsTabBox" class="flex-1 flex flex-col min-h-0">
+        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+          <input id="petSearchInput" type="text" autocomplete="off" placeholder="Filter by name..." class="flex-1 min-w-[140px] bg-[#F4F3EE] border border-[#141413] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
+          <div class="flex items-center border border-[#D6D4CC] rounded-sm bg-[#F4F3EE] divide-x divide-[#D6D4CC] text-[10px] font-mono-num">
+            <button type="button" data-box-filter="all" class="pet-filter-btn px-2 py-1 bg-[#141413] text-[#F4F3EE]">All</button>
+            <button type="button" data-box-filter="desk" class="pet-filter-btn px-2 py-1 text-[#575652] hover:text-[#141413]">Desk</button>
+            <button type="button" data-box-filter="box" class="pet-filter-btn px-2 py-1 text-[#575652] hover:text-[#141413]">Box</button>
+          </div>
+          <button id="petsDefaultBtn" type="button" class="text-[10px] font-mono-num px-2 py-1 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#141413] rounded-sm">Fill desk</button>
+          <button id="petsClearBtn" type="button" class="text-[10px] font-mono-num px-2 py-1 border border-[#D6D4CC] hover:border-[#141413] bg-[#F4F3EE] text-[#575652] hover:text-[#141413] rounded-sm">Box all</button>
+        </div>
+        <div id="petsPickerGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 overflow-y-auto timeline-scroll pr-1"></div>
       </div>
-      <div id="petsPickerGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-[52vh] overflow-y-auto timeline-scroll pr-1"></div>
+
+      <!-- Tab: Pokédex -->
+      <div id="petsTabDex" class="hidden flex-1 flex flex-col min-h-0">
+        <div id="petDexSummary" class="mb-2.5 text-[11px] font-mono-num text-[#575652]"></div>
+        <input id="petDexSearchInput" type="text" autocomplete="off" placeholder="Search Pokédex..." class="mb-2.5 w-full bg-[#F4F3EE] border border-[#D6D4CC] rounded-sm px-2.5 py-1.5 text-xs text-[#141413] placeholder:text-[#8A8882] focus:outline-none" />
+        <div id="petDexGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 overflow-y-auto timeline-scroll pr-1"></div>
+      </div>
+
       <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-[#D6D4CC]">
-        <span class="text-[11px] text-[#6B6963]">Click any Pokémon to toggle. Selected ones will roam your desk!</span>
+        <span class="text-[11px] text-[#6B6963]">★ Train picks who gets XP · Desk holds up to 3 · Box grows as you work</span>
         <button id="donePetsModalBtn" type="button" class="bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] text-xs font-semibold px-4 py-1.5 rounded-sm shrink-0">Done</button>
       </div>
     </div>
@@ -890,6 +925,99 @@
         <button id="downloadWeeklyReviewBtn" type="button" class="px-3 py-1.5 text-xs font-mono-num border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] rounded-sm">Download .md</button>
         <button id="copyWeeklyReviewBtn" type="button" class="px-3 py-1.5 text-xs font-semibold bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] rounded-sm">Copy Markdown</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Wild Encounter Card -->
+  <div id="wildEncounterCard" class="hidden fixed bottom-10 left-4 z-40 w-72 bg-[#FAF9F5] border-2 border-[#141413] rounded-sm p-3 shadow-lg">
+    <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono-num uppercase tracking-wider text-[#D99B4E]">
+      <span>✦ Wild Encounter</span>
+      <button id="wildDismissBtn" type="button" class="text-[#6B6963] hover:text-[#141413]" aria-label="Dismiss encounter">×</button>
+    </div>
+    <div class="flex items-center gap-3">
+      <div id="wildSprite" class="w-12 h-12 shrink-0 flex items-center justify-center"></div>
+      <div class="min-w-0 flex-1">
+        <div id="wildName" class="text-xs font-semibold text-[#141413] truncate">Wild Pokémon</div>
+        <div id="wildLevel" class="text-[10px] font-mono-num text-[#6B6963]">Lv.1</div>
+        <div id="wildHpBar" class="mt-1 h-1.5 bg-[#EAE8E1] border border-[#D6D4CC] overflow-hidden"><div id="wildHpFill" class="h-full bg-[#66B38F] transition-all" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div id="wildCaptureMsg" class="mt-2 min-h-[26px] px-2 py-1 border border-dashed border-[#D6D4CC] bg-[#F4F3EE] text-[10px] font-mono-num text-[#575652]">Weaken it in battle, then throw a Poké Ball!</div>
+    <div class="grid grid-cols-3 gap-1 mt-2">
+      <button type="button" data-ball="poke" class="ball-btn flex items-center justify-center gap-1 text-[10px] font-mono-num bg-[#141413] hover:bg-[#2E2E2B] text-[#F4F3EE] px-1 py-1 rounded-sm"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="" class="w-4 h-4 object-contain" style="image-rendering:pixelated;" />Ball ×3</button>
+      <button type="button" data-ball="great" class="ball-btn flex items-center justify-center gap-1 text-[10px] font-mono-num border border-[#D6D4CC] bg-[#F4F3EE] hover:border-[#141413] text-[#575652] px-1 py-1 rounded-sm"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/great-ball.png" alt="" class="w-4 h-4 object-contain" style="image-rendering:pixelated;" />Great ×0</button>
+      <button type="button" data-ball="ultra" class="ball-btn flex items-center justify-center gap-1 text-[10px] font-mono-num border border-[#D6D4CC] bg-[#F4F3EE] hover:border-[#141413] text-[#575652] px-1 py-1 rounded-sm"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ultra-ball.png" alt="" class="w-4 h-4 object-contain" style="image-rendering:pixelated;" />Ultra ×0</button>
+    </div>
+    <div class="flex items-center gap-1.5 mt-1.5">
+      <button id="wildBattleBtn" type="button" class="flex-1 text-[11px] font-mono-num border border-[#141413] bg-[#FAF9F5] hover:bg-[#EAE8E1] text-[#141413] px-2 py-1 rounded-sm">⚔ Battle</button>
+      <button id="wildDismissBtn2" type="button" class="text-[10px] font-mono-num text-[#6B6963] hover:text-[#141413] border border-[#D6D4CC] px-2 py-1 rounded-sm">Run</button>
+    </div>
+    <div id="wildHint" class="mt-1.5 text-[10px] font-mono-num text-[#6B6963]"></div>
+  </div>
+
+  <!-- Classic Capture Animation Overlay -->
+  <div id="captureAnim" class="hidden fixed bottom-24 left-4 z-40 w-72 h-28 pointer-events-none flex flex-col items-center justify-center bg-[#141413]/90 border-2 border-[#67E8F9] rounded-sm text-[#EAE8E1]">
+    <div class="relative w-full h-16 flex items-center justify-center">
+      <div id="captureBall" class="capture-ball text-2xl leading-none">◎</div>
+    </div>
+    <div id="captureMsg" class="text-[10px] font-mono-num text-[#67E8F9] px-2 text-center">You threw a Poké Ball!</div>
+  </div>
+
+  <!-- Classic GBA-Style Battle Screen -->
+  <div id="petBattlePanel" class="hidden fixed bottom-10 right-4 z-40 w-[340px] bg-[#F4F3EE] border-2 border-[#141413] rounded-sm shadow-xl overflow-hidden">
+    <div class="flex items-center justify-between px-2 py-1 border-b border-[#D6D4CC] bg-[#FAF9F5] text-[10px] font-mono-num uppercase tracking-wider text-[#575652]">
+      <span id="battleTitle">⚔ Battle · AUTO</span>
+      <button id="battleCloseBtn" type="button" class="text-[#6B6963] hover:text-[#141413]" aria-label="Close battle screen">×</button>
+    </div>
+    <!-- Battlefield: enemy top-right + HP box top-left, player bottom-left + HP box bottom-right -->
+    <div class="relative h-40 bg-[#EAE8E1] border-b-2 border-[#141413] overflow-hidden" style="background-image:repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(20,20,19,0.04) 3px, rgba(20,20,19,0.04) 4px);">
+      <!-- Enemy status box (top-left) -->
+      <div class="absolute left-2 top-2 w-36 bg-[#FAF9F5] border-2 border-[#141413] rounded-sm px-2 py-1 shadow-sm">
+        <div class="flex items-baseline justify-between gap-1">
+          <span id="battleEnemyName" class="text-[10px] font-bold text-[#141413] truncate">WILD</span>
+          <span id="battleEnemyLv" class="text-[10px] font-mono-num text-[#575652] shrink-0">Lv.1</span>
+        </div>
+        <div class="flex items-center gap-1 mt-0.5">
+          <span class="text-[8px] font-mono-num font-bold text-[#D99B4E]">HP</span>
+          <div class="flex-1 h-1.5 bg-[#D6D4CC] border border-[#141413]/40 overflow-hidden"><div id="battleEnemyHpBar" class="h-full bg-[#66B38F]" style="width:100%"></div></div>
+        </div>
+        <div id="battleEnemyHpNum" class="text-right text-[9px] font-mono-num text-[#575652] mt-0.5"></div>
+      </div>
+      <!-- Enemy sprite + platform (top-right) -->
+      <div class="absolute right-4 top-3 flex flex-col items-center">
+        <div id="battleEnemySprite" class="w-16 h-16 flex items-center justify-center"></div>
+        <div class="w-20 h-3 rounded-full bg-[#D6D4CC]/80 border border-[#8A8882]/40 -mt-1"></div>
+      </div>
+      <!-- Player sprite + platform (bottom-left) -->
+      <div class="absolute left-5 bottom-1 flex flex-col items-center">
+        <div id="battlePlayerSprite" class="w-16 h-16 flex items-center justify-center"></div>
+        <div class="w-20 h-3 rounded-full bg-[#D6D4CC]/80 border border-[#8A8882]/40 -mt-1"></div>
+      </div>
+      <!-- Player status box (bottom-right) -->
+      <div class="absolute right-2 bottom-2 w-36 bg-[#FAF9F5] border-2 border-[#141413] rounded-sm px-2 py-1 shadow-sm">
+        <div class="flex items-baseline justify-between gap-1">
+          <span id="battlePlayerName" class="text-[10px] font-bold text-[#141413] truncate">TEAM</span>
+          <span id="battlePlayerLv" class="text-[10px] font-mono-num text-[#575652] shrink-0">Lv.1</span>
+        </div>
+        <div class="flex items-center gap-1 mt-0.5">
+          <span class="text-[8px] font-mono-num font-bold text-[#D99B4E]">HP</span>
+          <div class="flex-1 h-1.5 bg-[#D6D4CC] border border-[#141413]/40 overflow-hidden"><div id="battlePlayerHpBar" class="h-full bg-[#66B38F]" style="width:100%"></div></div>
+        </div>
+        <div id="battlePlayerHpNum" class="text-right text-[9px] font-mono-num text-[#575652] mt-0.5"></div>
+      </div>
+    </div>
+    <!-- Classic dialogue box -->
+    <div class="p-2.5 bg-[#2E5C5A] border-t-2 border-[#C48B1C]">
+      <div id="battleLog" class="text-[11px] font-mono-num font-semibold text-[#F4F3EE] leading-relaxed min-h-[36px]"></div>
+    </div>
+  </div>
+
+  <!-- Evolution Choice Modal (Eevee) -->
+  <div id="petEvolveModal" class="hidden fixed inset-0 z-50 bg-[#141413]/35 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="petEvolveTitle">
+    <div class="bg-[#FAF9F5] rounded-sm border-2 border-[#141413] w-full max-w-sm p-5">
+      <h3 id="petEvolveTitle" class="text-xs font-semibold uppercase tracking-wider text-[#141413]">✦ Evolution Ready!</h3>
+      <p id="petEvolveDesc" class="text-xs text-[#575652] mt-1.5">Your Eevee is ready to evolve. Choose a path:</p>
+      <div id="petEvolveChoices" class="grid grid-cols-3 gap-2 mt-3"></div>
     </div>
   </div>
 
@@ -1008,6 +1136,7 @@
 
   <script src="js/core.js"></script>
   <script src="js/pets.js"></script>
+  <script src="js/pet-rpg.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/features.js"></script>
   <script src="js/main.js"></script>

@@ -46,57 +46,25 @@
     const lv = getPokeLevel();
     const xpInLv = pokeXp % 100;
     window._daylogPokeXp = pokeXp;
-    if (pokeXpBadge) pokeXpBadge.textContent = `Team Lv.${lv} · ${xpInLv}/100 XP`;
+    if (pokeXpBadge) pokeXpBadge.textContent = `Player Lv.${lv} · ${xpInLv}/100 XP`;
     if (pokeXpBarFill) pokeXpBarFill.style.width = `${xpInLv}%`;
-    if (shinyToggleBtn) {
-      shinyToggleBtn.textContent = lv >= 2
-        ? (pokeShinyOn ? '✦ All Shiny: On' : '✦ All Shiny: Off')
-        : `🔒 Shiny (${100 - xpInLv} XP to Lv.2)`;
-      shinyToggleBtn.disabled = lv < 2;
-    }
+    if (typeof syncRpgUI === 'function') syncRpgUI();
   }
-  function toggleIndividualShiny(speciesKey) {
-    if (getPokeLevel() < 2) return;
-    if (pokeShinyOn) {
-      // Switching from All Shiny to individual customization
-      pokeShinyOn = false;
-      window._daylogPokeShiny = false;
-      saveJSON(POKE_SHINY_KEY, false);
-      getValidSelectedPets().forEach(k => { if (k !== speciesKey) pokeShinySet.add(k); });
-    } else if (pokeShinySet.has(speciesKey)) {
-      pokeShinySet.delete(speciesKey);
-    } else {
-      pokeShinySet.add(speciesKey);
-    }
-    saveJSON(POKE_SHINY_LIST_KEY, Array.from(pokeShinySet));
-    syncPokeXpUI();
-    if (petsEnabled) startPets();
-    renderPetsPickerGrid();
-  }
-  function awardPokeXp(amount) {
+  function awardPokeXp(amount, opts = {}) {
     const oldLv = getPokeLevel();
     pokeXp += amount;
     window._daylogPokeXp = pokeXp;
     saveJSON(POKE_XP_KEY, pokeXp);
     syncPokeXpUI();
+    if (!opts.noPetXp && typeof awardPetXp === 'function') awardPetXp(amount);
     const newLv = getPokeLevel();
     if (newLv > oldLv) {
-      showToast(`🎉 Desk team reached Lv.${newLv}!${newLv === 2 ? ' Shiny mode unlocked!' : ''}`);
+      showToast(`✦ Player reached Lv.${newLv}! Pokébox +2 slots`);
       if (typeof renderPetsPickerGrid === 'function' && !petsModal.classList.contains('hidden')) {
         renderPetsPickerGrid();
+        renderPetDexGrid();
       }
     }
-  }
-  if (shinyToggleBtn) {
-    shinyToggleBtn.addEventListener('click', () => {
-      if (getPokeLevel() < 2) return;
-      pokeShinyOn = !pokeShinyOn;
-      window._daylogPokeShiny = pokeShinyOn;
-      saveJSON(POKE_SHINY_KEY, pokeShinyOn);
-      syncPokeXpUI();
-      if (petsEnabled) startPets();
-      renderPetsPickerGrid();
-    });
   }
   syncPokeXpUI();
 

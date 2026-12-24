@@ -5,7 +5,7 @@
   // ==========================================
   const PETS_KEY = 'daylog_pets_v1';
   const SELECTED_PETS_KEY = 'daylog_selected_pets_v1';
-  const DEFAULT_PET_KEYS = ['pikachu', 'eevee', 'bulbasaur'];
+  const DEFAULT_PET_KEYS = ['pichu', 'eevee', 'bulbasaur'];
   let petsEnabled = loadJSON(PETS_KEY, true);
   let selectedPetKeys = loadJSON(SELECTED_PETS_KEY, DEFAULT_PET_KEYS);
   if (!Array.isArray(selectedPetKeys)) selectedPetKeys = [...DEFAULT_PET_KEYS];
@@ -54,15 +54,78 @@
     mudkip: { name: 'Mudkip', dex: 258, facing: -1, quips: ['mudkip!', '*splash*', 'nice pace!', 'boop?'] },
     piplup: { name: 'Piplup', dex: 393, facing: -1, quips: ['pip-lup!', '*waddle*', 'stay sharp!', 'cool!'] },
     riolu: { name: 'Riolu', dex: 447, facing: -1, quips: ['aura!', '*focus*', 'you got this!', 'hi-ya!'] },
-    zorua: { name: 'Zorua', dex: 570, facing: -1, quips: ['yip~', '*trickster*', 'sneaky!', 'nice!'] }
+    zorua: { name: 'Zorua', dex: 570, facing: -1, quips: ['yip~', '*trickster*', 'sneaky!', 'nice!'] },
+    // Evolved forms
+    pichuEvo: undefined,
+    raichu: { name: 'Raichu', dex: 26, facing: -1, quips: ['raichu!', '*bolt!*', 'charged up!', 'pika-pika!!'] },
+    ivysaur: { name: 'Ivysaur', dex: 2, facing: -1, quips: ['ivy~', '*bud grow*', 'rooted focus!', 'steady!'] },
+    venusaur: { name: 'Venusaur', dex: 3, facing: -1, quips: ['venu~', '*bloom*', 'in full bloom!', 'sunlight~'] },
+    charmeleon: { name: 'Charmeleon', dex: 5, facing: -1, quips: ['char~!', '*blaze*', 'heating up!', 'ready!'] },
+    charizard: { name: 'Charizard', dex: 6, facing: -1, quips: ['CHAR!', '*roar*', 'full power!', 'soar~!'] },
+    wartortle: { name: 'Wartortle', dex: 8, facing: -1, quips: ['war~', '*shell guard*', 'cool head!', 'keep going!'] },
+    blastoise: { name: 'Blastoise', dex: 9, facing: -1, quips: ['blastoise!', '*cannon*', 'steady flow!', 'splash!!'] },
+    bayleef: { name: 'Bayleef', dex: 153, facing: -1, quips: ['bay~', '*leaf scent*', 'fresh energy!', 'nice!'] },
+    meganium: { name: 'Meganium', dex: 154, facing: -1, quips: ['mega~', '*petal bloom*', 'gentle strength', 'bloom!'] },
+    quilava: { name: 'Quilava', dex: 156, facing: -1, quips: ['quila~', '*flame ring*', 'warm focus!', 'go!'] },
+    typhlosion: { name: 'Typhlosion', dex: 157, facing: -1, quips: ['typhlo!', '*inferno*', 'blazing pace!', 'woohoo!'] },
+    croconaw: { name: 'Croconaw', dex: 159, facing: -1, quips: ['croco~', '*snap*', 'bite-sized tasks!', 'yay!'] },
+    feraligatr: { name: 'Feraligatr', dex: 160, facing: -1, quips: ['feral!', '*hydro*', 'power surge!', 'roar~'] },
+    combusken: { name: 'Combusken', dex: 256, facing: -1, quips: ['comb~', '*kick!*', 'sharp focus!', 'hi-ya!'] },
+    blaziken: { name: 'Blaziken', dex: 257, facing: -1, quips: ['BLAZE!', '*flame kick*', 'on fire!!', 'yess!'] },
+    marshtomp: { name: 'Marshtomp', dex: 259, facing: -1, quips: ['marsh~', '*mud splash*', 'grounded!', 'steady!'] },
+    swampert: { name: 'Swampert', dex: 260, facing: -1, quips: ['swamp~', '*wave*', 'unstoppable!', 'splash!!'] },
+    prinplup: { name: 'Prinplup', dex: 394, facing: -1, quips: ['prin~', '*waddle*', 'practice makes', 'perfect!'] },
+    empoleon: { name: 'Empoleon', dex: 395, facing: -1, quips: ['empoleon!', '*aqua blade*', 'dignified focus', 'splendid!'] },
+    wigglytuff: { name: 'Wigglytuff', dex: 40, facing: -1, quips: ['wiggly~', '♪ lullaby ♪', 'break time!', '*puff*'] },
+    persian: { name: 'Persian', dex: 53, facing: -1, quips: ['meow~', '*purr*', 'smooth operator', 'cha-ching!'] },
+    arcanine: { name: 'Arcanine', dex: 59, facing: -1, quips: ['ARF!', '*flame mane*', 'legendary pace!', 'go go!'] },
+    slowbro: { name: 'Slowbro', dex: 80, facing: -1, quips: ['slow~', '*yawn*', 'deep focus', 'chill~'] },
+    dragonair: { name: 'Dragonair', dex: 148, facing: -1, quips: ['dra~', '*glide*', 'mystic flow', 'soar~'] },
+    dragonite: { name: 'Dragonite', dex: 149, facing: -1, quips: ['DRAGONITE!', '*wing gust*', 'heroic focus!', 'yay!!'] },
+    togetic: { name: 'Togetic', dex: 180, facing: -1, quips: ['toge~', '✦ lucky ✦', 'joyful work!', '*float*'] },
+    lucario: { name: 'Lucario', dex: 448, facing: -1, quips: ['aura!!', '*aura sphere*', 'sense the goal!', 'focus!'] },
+    zoroark: { name: 'Zoroark', dex: 571, facing: -1, quips: ['zoro~', '*illusion*', 'clever focus!', 'nice!'] }
+  };
+  delete PET_SPECIES.pichuEvo;
+
+  const PET_EVOLUTIONS = {
+    pichu: [{ at: 8, to: 'pikachu' }],
+    pikachu: [{ at: 16, to: 'raichu' }],
+    bulbasaur: [{ at: 12, to: 'ivysaur' }],
+    ivysaur: [{ at: 24, to: 'venusaur' }],
+    charmander: [{ at: 12, to: 'charmeleon' }],
+    charmeleon: [{ at: 24, to: 'charizard' }],
+    squirtle: [{ at: 12, to: 'wartortle' }],
+    wartortle: [{ at: 24, to: 'blastoise' }],
+    eevee: [{ at: 16, choices: ['vaporeon', 'jolteon', 'flareon'] }],
+    chikorita: [{ at: 12, to: 'bayleef' }],
+    bayleef: [{ at: 24, to: 'meganium' }],
+    cyndaquil: [{ at: 12, to: 'quilava' }],
+    quilava: [{ at: 24, to: 'typhlosion' }],
+    totodile: [{ at: 12, to: 'croconaw' }],
+    croconaw: [{ at: 24, to: 'feraligatr' }],
+    torchic: [{ at: 16, to: 'combusken' }],
+    combusken: [{ at: 30, to: 'blaziken' }],
+    mudkip: [{ at: 16, to: 'marshtomp' }],
+    marshtomp: [{ at: 30, to: 'swampert' }],
+    piplup: [{ at: 16, to: 'prinplup' }],
+    prinplup: [{ at: 30, to: 'empoleon' }],
+    jigglypuff: [{ at: 18, to: 'wigglytuff' }],
+    meowth: [{ at: 18, to: 'persian' }],
+    growlithe: [{ at: 20, to: 'arcanine' }],
+    slowpoke: [{ at: 18, to: 'slowbro' }],
+    dratini: [{ at: 18, to: 'dragonair' }],
+    dragonair: [{ at: 30, to: 'dragonite' }],
+    togepi: [{ at: 14, to: 'togetic' }],
+    riolu: [{ at: 20, to: 'lucario' }],
+    zorua: [{ at: 20, to: 'zoroark' }]
   };
 
+  // Shiny is earned only from rare wild encounters (~8%), stored per pet in petRoster.
   function isPokeShiny(speciesKey, forceShiny = false) {
     if (forceShiny) return true;
-    const lv = Math.floor((Number(window._daylogPokeXp) || 0) / 100) + 1;
-    if (lv < 2) return false;
-    if (Boolean(window._daylogPokeShiny)) return true;
-    return Boolean(speciesKey && window._daylogPokeShinySet && window._daylogPokeShinySet.has(speciesKey));
+    if (!speciesKey || typeof petRoster === 'undefined' || !petRoster) return false;
+    return Boolean(petRoster[speciesKey] && petRoster[speciesKey].shiny);
   }
 
   function getPokeSpriteUrl(spec, forceShiny = false, speciesKey = null) {
@@ -137,20 +200,18 @@
     return best;
   }
 
-  function createPetInstance(speciesKey) {
+  function createPetInstance(speciesKey, opts = {}) {
     const spec = PET_SPECIES[speciesKey];
     const surface = pickSurface(true);
     const startX = Math.floor(surface.minX + Math.random() * Math.max(10, surface.maxX - surface.minX));
-    const baseShiny = isPokeShiny(speciesKey, false);
-    const isWildShiny = !baseShiny && Math.random() < 0.08;
-    const showShiny = baseShiny || isWildShiny;
+    const showShiny = opts.shiny !== undefined ? Boolean(opts.shiny) : isPokeShiny(speciesKey, false);
     const el = document.createElement('button');
     el.type = 'button';
-    el.title = `${showShiny ? '✦ ' : ''}${spec.name}${isWildShiny ? ' (Wild shiny!)' : ''} — click to boop, drag to move!`;
+    el.title = `${showShiny ? '✦ ' : ''}${spec.name}${opts.wild ? ' (Wild!)' : ''} — click to boop, drag to move!`;
     el.className = 'fixed top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing focus:outline-none select-none';
     el.innerHTML = `
       <div class="relative flex flex-col items-center">
-        <div class="pet-bubble ${isWildShiny ? '' : 'hidden'} mb-1 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#141413] text-[#141413] text-[10px] font-mono-num font-semibold whitespace-nowrap">${isWildShiny ? '✦ Wild shiny!' : ''}</div>
+        <div class="pet-bubble ${showShiny ? '' : 'hidden'} mb-1 px-2 py-0.5 rounded-sm bg-[#FAF9F5] border border-[#141413] text-[#141413] text-[10px] font-mono-num font-semibold whitespace-nowrap">${showShiny ? '✦ Wild shiny!' : ''}</div>
         <div class="pet-particles absolute -top-3 left-1/2 -translate-x-1/2 pointer-events-none"></div>
         <div class="pet-sprite">${petSpriteHtml(spec, showShiny)}</div>
       </div>
@@ -179,7 +240,8 @@
       el,
       spriteEl: el.querySelector('.pet-sprite'),
       bubbleEl: el.querySelector('.pet-bubble'),
-      particlesEl: el.querySelector('.pet-particles')
+      particlesEl: el.querySelector('.pet-particles'),
+      isWild: Boolean(opts.wild)
     };
 
     let dragInfo = null;
@@ -415,57 +477,19 @@
   }
 
   function renderPetsPickerGrid() {
-    const query = (petSearchInput.value || '').trim().toLowerCase();
-    const selectedSet = new Set(getValidSelectedPets());
-    const entries = Object.entries(PET_SPECIES).filter(([, spec]) =>
-      !query || spec.name.toLowerCase().includes(query)
-    );
-    petsPickerGrid.innerHTML = '';
-    if (entries.length === 0) {
-      petsPickerGrid.innerHTML = '<div class="col-span-full text-center text-xs text-[#6B6963] py-6">No matching Pokémon found.</div>';
+    if (typeof window.renderPetRosterGrid === 'function') {
+      window.renderPetRosterGrid();
       return;
     }
-    entries.forEach(([key, spec]) => {
-      const isSel = selectedSet.has(key);
+    // Fallback before pet-rpg.js loads: show starters only
+    petsPickerGrid.innerHTML = '';
+    getValidSelectedPets().forEach(key => {
+      const spec = PET_SPECIES[key];
+      if (!spec) return;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = isSel
-        ? 'relative flex flex-col items-center justify-center p-2 rounded-sm border-2 border-[#141413] bg-[#EAE8E1] text-[#141413] transition-colors'
-        : 'relative flex flex-col items-center justify-center p-2 rounded-sm border border-[#D6D4CC] bg-[#F4F3EE] hover:border-[#141413] text-[#575652] hover:text-[#141413] transition-colors';
-      const lvNow = Math.floor((Number(window._daylogPokeXp) || 0) / 100) + 1;
-      const cardShiny = isPokeShiny(key, false);
-      const indivOn = Boolean(window._daylogPokeShinySet && window._daylogPokeShinySet.has(key));
-      const spriteUrl = getPokeSpriteUrl(spec, false, key);
-      const shinyBadge = (lvNow >= 2 && isSel)
-        ? `<span data-shiny-toggle="${key}" title="Toggle shiny for ${spec.name}" class="absolute top-0.5 left-1 text-[11px] px-1 rounded-sm cursor-pointer ${(cardShiny) ? 'text-[#D97706] font-bold' : 'text-[#8A8882] hover:text-[#141413]'}">${indivOn || window._daylogPokeShiny ? '✦' : '✧'}</span>`
-        : (cardShiny ? `<span class="absolute top-1 left-1.5 text-[10px] text-[#D97706]">✦</span>` : '');
-      card.innerHTML = `
-        ${shinyBadge}
-        <span class="absolute top-1 right-1.5 text-[10px] font-mono-num font-bold ${isSel ? 'text-[#141413]' : 'text-transparent'}">✓</span>
-        <img src="${spriteUrl}" alt="${spec.name}" draggable="false" class="w-10 h-10 object-contain select-none pointer-events-none" style="image-rendering: pixelated;" />
-        <span class="mt-1 text-[11px] font-mono-num font-medium truncate w-full text-center">${cardShiny ? '✦ ' : ''}${spec.name}</span>
-      `;
-      const shinySpan = card.querySelector('[data-shiny-toggle]');
-      if (shinySpan) {
-        shinySpan.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          if (typeof toggleIndividualShiny === 'function') toggleIndividualShiny(key);
-        });
-      }
-      const imgEl = card.querySelector('img');
-      if (imgEl) {
-        imgEl.addEventListener('error', () => { imgEl.outerHTML = POKE_FALLBACK_SVG; });
-      }
-      card.addEventListener('click', () => {
-        if (selectedSet.has(key)) {
-          selectedPetKeys = selectedPetKeys.filter(k => k !== key);
-        } else {
-          selectedPetKeys = [...getValidSelectedPets(), key];
-        }
-        saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
-        syncPetsUI();
-        renderPetsPickerGrid();
-      });
+      card.className = 'pet-roster-card rounded-sm border-2 border-[#141413] bg-[#EAE8E1] text-[#141413]';
+      card.innerHTML = `<img src="${getPokeSpriteUrl(spec, false, key)}" alt="${spec.name}" class="w-10 h-10 object-contain" style="image-rendering:pixelated;" /><span class="text-[11px] font-mono-num">${spec.name}</span>`;
       petsPickerGrid.appendChild(card);
     });
   }
@@ -473,7 +497,8 @@
   function openPetsModal() {
     petSearchInput.value = '';
     syncPetsUI();
-    renderPetsPickerGrid();
+    if (typeof syncRpgUI === 'function') syncRpgUI();
+    setPetsTab('box');
     petsModal.classList.remove('hidden');
     petSearchInput.focus();
   }
@@ -508,8 +533,8 @@
 
   petsToggleBtn.addEventListener('click', () => {
     petsEnabled = !petsEnabled;
-    if (petsEnabled && getValidSelectedPets().length === 0) {
-      selectedPetKeys = [...DEFAULT_PET_KEYS];
+    if (petsEnabled && getValidSelectedPets().length === 0 && typeof unlockedPetKeys !== 'undefined') {
+      selectedPetKeys = unlockedPetKeys.slice(0, DESK_LIMIT);
       saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
     }
     saveJSON(PETS_KEY, petsEnabled);
@@ -527,30 +552,6 @@
   closePetsModalBtn.addEventListener('click', closePetsModal);
   donePetsModalBtn.addEventListener('click', closePetsModal);
   petsModal.addEventListener('click', e => { if (e.target === petsModal) closePetsModal(); });
-  petSearchInput.addEventListener('input', renderPetsPickerGrid);
-  petsDefaultBtn.addEventListener('click', () => {
-    selectedPetKeys = [...DEFAULT_PET_KEYS];
-    saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
-    syncPetsUI();
-    renderPetsPickerGrid();
-  });
-  petsRandomBtn.addEventListener('click', () => {
-    const keys = Object.keys(PET_SPECIES);
-    for (let i = keys.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [keys[i], keys[j]] = [keys[j], keys[i]];
-    }
-    selectedPetKeys = keys.slice(0, 3);
-    saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
-    syncPetsUI();
-    renderPetsPickerGrid();
-  });
-  petsClearBtn.addEventListener('click', () => {
-    selectedPetKeys = [];
-    saveJSON(SELECTED_PETS_KEY, selectedPetKeys);
-    syncPetsUI();
-    renderPetsPickerGrid();
-  });
 
   syncPetsUI();
   if (petsEnabled) startPets();
